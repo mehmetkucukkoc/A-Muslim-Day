@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Hilal / Crescent -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2C11.6,2 11.2,2.05 10.8,2.15C11.55,3.05 12,4.2 12,5.5C12,8.54 9.54,11 6.5,11C5.7,11 4.95,10.82 4.25,10.5C4.08,11 4,11.5 4,12C4,16.42 7.58,20 12,20C16.42,20 20,16.42 20,12C20,7.58 16.42,2 12,2Z"
+        android:fillAlpha="0.0" />
+    
+    <!-- Mosque dome, minarets, and crescent silhouette for crisp notification icon -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3c-0.3,0 -0.5,0.2 -0.5,0.5v1.1C9.6,5.1 8,6.8 8,9v2H7c-0.6,0 -1,0.4 -1,1v8c0,0.6 0.4,1 1,1h10c0.6,0 1,-0.4 1,-1v-8c0,-0.6 -0.4,-1 -1,-1h-1V9c0,-2.2 -1.6,-3.9 -3.5,-4.4V3.5C12.5,3.2 12.3,3 12,3z M4,8c-0.6,0 -1,0.4 -1,1v11c0,0.6 0.4,1 1,1h2V9c0,-0.6 -0.4,-1 -1,-1H4z M20,8c-0.6,0 -1,0.4 -1,1v12h2c0.6,0 1,-0.4 1,-1V9c0,-0.6 -0.4,-1 -1,-1H20z M12,6.5c1.4,0 2.5,1.1 2.5,2.5v2h-5V9C9.5,7.6 10.6,6.5 12,6.5z M12,14c1.1,0 2,0.9 2,2v4h-4v-4C10,14.9 10.9,14 12,14z" />
+    <!-- Crescent on top of central dome -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,1.5c-0.8,0 -1.5,0.7 -1.5,1.5c0,0.4 0.2,0.8 0.5,1c-0.1,-0.3 -0.1,-0.7 0.1,-1c0.3,-0.4 0.8,-0.6 1.3,-0.5c-0.2,-0.6 -0.8,-1 -1.4,-1z" />
+</vector>

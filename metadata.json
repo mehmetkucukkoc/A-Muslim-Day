@@ -1,0 +1,6 @@
+{
+  "name": "A Muslim Day",
+  "description": "Daily Islamic worship tracker, prayer times, Quran, and Duas",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

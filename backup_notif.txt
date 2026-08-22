@@ -1,0 +1,300 @@
+     1	package com.example.ui.components
+     2	
+     3	import androidx.compose.material3.MaterialTheme
+     4	
+     5	import android.Manifest
+     6	import android.content.pm.PackageManager
+     7	import android.os.Build
+     8	import androidx.activity.compose.rememberLauncherForActivityResult
+     9	import androidx.activity.result.contract.ActivityResultContracts
+    10	import androidx.compose.foundation.background
+    11	import androidx.compose.foundation.layout.*
+    12	import androidx.compose.foundation.lazy.LazyColumn
+    13	import androidx.compose.foundation.lazy.items
+    14	import androidx.compose.foundation.shape.CircleShape
+    15	import androidx.compose.foundation.shape.RoundedCornerShape
+    16	import androidx.compose.material.icons.Icons
+    17	import androidx.compose.material.icons.automirrored.filled.ArrowBack
+    18	import androidx.compose.material.icons.filled.*
+    19	import androidx.compose.material3.*
+    20	import androidx.compose.runtime.*
+    21	import androidx.compose.ui.Alignment
+    22	import androidx.compose.ui.Modifier
+    23	import androidx.compose.ui.draw.clip
+    24	import androidx.compose.ui.graphics.Color
+    25	import androidx.compose.ui.graphics.vector.ImageVector
+    26	import androidx.compose.ui.platform.LocalContext
+    27	import androidx.compose.ui.text.font.FontWeight
+    28	import androidx.compose.ui.unit.dp
+    29	import androidx.compose.ui.unit.sp
+    30	import androidx.core.content.ContextCompat
+    31	import com.example.ui.theme.LocalAppStrings
+    32	import com.example.data.local.PrayerNotificationEntity
+    33	import com.example.ui.theme.*
+    34	import com.example.util.PrayerTimesData
+    35	
+    36	@Composable
+    37	fun NotificationSettingsScreen(
+    38	    notificationSettings: List<PrayerNotificationEntity>,
+    39	    prayerTimes: PrayerTimesData,
+    40	    onUpdateSetting: (PrayerNotificationEntity) -> Unit,
+    41	    onEnableAll: (Boolean) -> Unit,
+    42	    onTestNotification: (PrayerNotificationEntity) -> Unit,
+    43	    onClose: () -> Unit,
+    44	    modifier: Modifier = Modifier
+    45	) {
+    46	    val context = LocalContext.current
+    47	    val strings = LocalAppStrings.current
+    48	    androidx.activity.compose.BackHandler(onBack = onClose)
+    49	    
+    50	    var hasNotificationPermission by remember {
+    51	        mutableStateOf(
+    52	            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    53	                ContextCompat.checkSelfPermission(
+    54	                    context,
+    55	                    Manifest.permission.POST_NOTIFICATIONS
+    56	                ) == PackageManager.PERMISSION_GRANTED
+    57	            } else {
+    58	                true
+    59	            }
+    60	        )
+    61	    }
+    62	    
+    63	    val permissionLauncher = rememberLauncherForActivityResult(
+    64	        contract = ActivityResultContracts.RequestPermission()
+    65	    ) { isGranted ->
+    66	        hasNotificationPermission = isGranted
+    67	    }
+    68	    
+    69	    val allEnabled = notificationSettings.isNotEmpty() && notificationSettings.all { it.isEnabled }
+    70	    
+    71	    // Group configurations statically so we never show duplicates from the DB.
+    72	    val groupedKeys = remember(strings) {
+    73	        listOf(
+    74	            Pair(strings.notifBadgeFard, listOf("FAJR", "SUNRISE", "DHUHR", "ASR", "MAGHRIB", "ISHA")),
+    75	            Pair(strings.notifBadgeSunnahNafl, listOf("TAHAJJUD", "DUHA", "AWWABIN")),
+    76	            Pair(strings.notifBadgeFasting, listOf("SAHUR", "IFTAR", "FASTING_SUNNAH")),
+    77	            Pair(strings.notifBadgeDhikr, listOf("FRIDAY_KAHF", "MORNING_DHIKR", "EVENING_DHIKR", "NIGHT_MULK"))
+    78	        )
+    79	    }
+    80	
+    81	    LazyColumn(
+    82	        modifier = modifier
+    83	            .fillMaxSize()
+    84	            .padding(horizontal = 14.dp),
+    85	        verticalArrangement = Arrangement.spacedBy(10.dp)
+    86	    ) {
+    87	        // 1. Üst Başlık & Geri Butonu
+    88	        item(key = "header_section") {
+    89	            Spacer(modifier = Modifier.height(4.dp))
+    90	            Row(
+    91	                verticalAlignment = Alignment.CenterVertically,
+    92	                modifier = Modifier.fillMaxWidth()
+    93	            ) {
+    94	                IconButton(
+    95	                    onClick = onClose,
+    96	                    modifier = Modifier
+    97	                        .size(36.dp)
+    98	                        .background(MaterialTheme.colorScheme.surface, CircleShape)
+    99	                ) {
+   100	                    Icon(
+   101	                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+   102	                        contentDescription = strings.notifBack,
+   103	                        tint = MaterialTheme.colorScheme.onSurface,
+   104	                        modifier = Modifier.size(20.dp)
+   105	                    )
+   106	                }
+   107	                
+   108	                Spacer(modifier = Modifier.width(10.dp))
+   109	                
+   110	                Text(
+   111	                    text = strings.notificationScreenTitle,
+   112	                    fontSize = 20.sp,
+   113	                    fontWeight = FontWeight.Bold,
+   114	                    color = MaterialTheme.colorScheme.onSurface
+   115	                )
+   116	            }
+   117	        }
+   118	        
+   119	        // 2. İzin Uyarısı
+   120	        if (!hasNotificationPermission) {
+   121	            item(key = "permission_warning") {
+   122	                Card(
+   123	                    shape = RoundedCornerShape(12.dp),
+   124	                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+   125	                ) {
+   126	                    Row(
+   127	                        modifier = Modifier
+   128	                            .fillMaxWidth()
+   129	                            .padding(12.dp),
+   130	                        verticalAlignment = Alignment.CenterVertically
+   131	                    ) {
+   132	                        Icon(
+   133	                            imageVector = Icons.Default.Warning,
+   134	                            contentDescription = null,
+   135	                            tint = MaterialTheme.colorScheme.onErrorContainer
+   136	                        )
+   137	                        Spacer(modifier = Modifier.width(10.dp))
+   138	                        Column(modifier = Modifier.weight(1f)) {
+   139	                            Text(
+   140	                                text = strings.notifPermissionNeededTitle,
+   141	                                fontSize = 13.sp,
+   142	                                fontWeight = FontWeight.SemiBold,
+   143	                                color = MaterialTheme.colorScheme.onErrorContainer
+   144	                            )
+   145	                            Text(
+   146	                                text = strings.notifPermissionNeededDesc,
+   147	                                fontSize = 11.sp,
+   148	                                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
+   149	                            )
+   150	                        }
+   151	                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+   152	                            TextButton(onClick = {
+   153	                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+   154	                            }) {
+   155	                                Text(strings.notifGrantPermission, color = MaterialTheme.colorScheme.onErrorContainer, fontWeight = FontWeight.Bold)
+   156	                            }
+   157	                        }
+   158	                    }
+   159	                }
+   160	            }
+   161	        }
+   162	        
+   163	        // 3. Genel Kontrol (Tümünü Aç/Kapat)
+   164	        item(key = "master_toggle") {
+   165	            Card(
+   166	                shape = RoundedCornerShape(16.dp),
+   167	                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+   168	                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+   169	            ) {
+   170	                Column(modifier = Modifier.padding(14.dp)) {
+   171	                    Row(
+   172	                        modifier = Modifier.fillMaxWidth(),
+   173	                        verticalAlignment = Alignment.CenterVertically,
+   174	                        horizontalArrangement = Arrangement.SpaceBetween
+   175	                    ) {
+   176	                        Row(verticalAlignment = Alignment.CenterVertically) {
+   177	                            Box(
+   178	                                modifier = Modifier
+   179	                                    .size(42.dp)
+   180	                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), CircleShape),
+   181	                                contentAlignment = Alignment.Center
+   182	                            ) {
+   183	                                Icon(
+   184	                                    imageVector = Icons.Default.NotificationsActive,
+   185	                                    contentDescription = null,
+   186	                                    tint = MaterialTheme.colorScheme.primary,
+   187	                                    modifier = Modifier.size(24.dp)
+   188	                                )
+   189	                            }
+   190	                            Spacer(modifier = Modifier.width(10.dp))
+   191	                            Column {
+   192	                                Text(
+   193	                                    text = strings.notifEnableAllTitle,
+   194	                                    fontSize = 15.sp,
+   195	                                    fontWeight = FontWeight.Bold,
+   196	                                    color = MaterialTheme.colorScheme.onSurface
+   197	                                )
+   198	                                Text(
+   199	                                    text = if (allEnabled) strings.notifAllActiveDesc else strings.notifSomeInactiveDesc,
+   200	                                    fontSize = 12.sp,
+   201	                                    color = if (allEnabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+   202	                                )
+   203	                            }
+   204	                        }
+   205	                        
+   206	                        Switch(
+   207	                            checked = allEnabled,
+   208	                            onCheckedChange = { enable ->
+   209	                                onEnableAll(enable)
+   210	                            },
+   211	                            colors = SwitchDefaults.colors(
+   212	                                checkedThumbColor = Color.White,
+   213	                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+   214	                                uncheckedThumbColor = Color.White,
+   215	                                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
+   216	                            )
+   217	                        )
+   218	                    }
+   219	                }
+   220	            }
+   221	        }
+   222	
+   223	        // 4. Kategori Grupları (Yeni Tasarım)
+   224	        groupedKeys.forEach { (groupName, keys) ->
+   225	            // Filtreleme: Yalnızca known/tanımlı keyleri getirir ve sıraya uygun dizer, 
+   226	            // böylece db'deki mükerrer/çöp kayıtlar ekrana gelmez.
+   227	            val groupSettings = keys.mapNotNull { key -> 
+   228	                notificationSettings.find { it.prayerKey == key } 
+   229	            }
+   230	            
+   231	            if (groupSettings.isNotEmpty()) {
+   232	                item(key = "header_$groupName") {
+   233	                    Text(
+   234	                        text = groupName,
+   235	                        fontSize = 14.sp,
+   236	                        fontWeight = FontWeight.Bold,
+   237	                        color = MaterialTheme.colorScheme.primary,
+   238	                        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp, start = 8.dp)
+   239	                    )
+   240	                }
+   241	                
+   242	                items(
+   243	                    items = groupSettings,
+   244	                    key = { it.prayerKey }
+   245	                ) { setting ->
+   246	                    EnhancedNotificationCard(
+   247	                        setting = setting,
+   248	                        timeString = getCalculatedTimeString(setting.prayerKey, prayerTimes, strings),
+   249	                        strings = strings,
+   250	                        onUpdate = onUpdateSetting,
+   251	                        onTest = { onTestNotification(setting) }
+   252	                    )
+   253	                }
+   254	            }
+   255	        }
+   256	        
+   257	        item(key = "bottom_spacer") {
+   258	            Spacer(modifier = Modifier.height(30.dp))
+   259	        }
+   260	    }
+   261	}
+   262	
+   263	@Composable
+   264	private fun EnhancedNotificationCard(
+   265	    setting: PrayerNotificationEntity,
+   266	    timeString: String,
+   267	    strings: AppStrings,
+   268	    onUpdate: (PrayerNotificationEntity) -> Unit,
+   269	    onTest: () -> Unit
+   270	) {
+   271	    var expandedOffsetMenu by remember { mutableStateOf(false) }
+   272	    val offsetOptions = listOf(0, 10, 15, 30, 45, 60)
+   273	
+   274	    val icon = getNotificationIcon(setting.prayerKey)
+   275	    val categoryBadge = getCategoryBadge(setting.prayerKey, strings)
+   276	    val localizedDisplayName = getNotificationDisplayName(setting.prayerKey, setting.displayName, strings)
+   277	
+   278	    Card(
+   279	        shape = RoundedCornerShape(16.dp),
+   280	        colors = CardDefaults.cardColors(
+   281	            containerColor = if (setting.isEnabled) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
+   282	        ),
+   283	        elevation = CardDefaults.cardElevation(defaultElevation = if (setting.isEnabled) 1.dp else 0.dp),
+   284	        border = androidx.compose.foundation.BorderStroke(
+   285	            1.dp,
+   286	            if (setting.isEnabled) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+   287	        )
+   288	    ) {
+   289	        Column(modifier = Modifier.padding(14.dp)) {
+   290	            // Ana Başlık Satırı & Switch
+   291	            Row(
+   292	                modifier = Modifier.fillMaxWidth(),
+   293	                verticalAlignment = Alignment.CenterVertically,
+   294	                horizontalArrangement = Arrangement.SpaceBetween
+   295	            ) {
+   296	                Row(
+   297	                    verticalAlignment = Alignment.CenterVertically,
+   298	                    modifier = Modifier.weight(1f)
+   299	                ) {
+   300	                    Box(

@@ -1,0 +1,249 @@
+ 852 |  57 | }
+ 853 |  56 | }
+ 854 |  55 | }
+ 855 |  54 | }
+ 856 |  53 | }
+ 857 |  52 | }
+ 858 |  51 | }
+ 859 |  50 | }
+ 860 |  49 | }
+ 861 |  48 | }
+ 862 |  47 | }
+ 863 |  46 | }
+ 864 |  45 | }
+ 865 |  44 | }
+ 866 |  43 | }
+ 867 |  42 | }
+ 868 |  41 | }
+ 869 |  40 | }
+ 870 |  39 | }
+ 871 |  38 | }
+ 872 |  37 | }
+ 873 |  36 | }
+ 874 |  35 | }
+ 875 |  34 | }
+ 876 |  33 | }
+ 877 |  32 | }
+ 878 |  31 | }
+ 879 |  30 | }
+ 880 |  29 | }
+ 881 |  28 | }
+ 882 |  27 | }
+ 883 |  26 | }
+ 884 |  25 | }
+ 885 |  24 | }
+ 886 |  23 | }
+ 887 |  22 | }
+ 888 |  21 | }
+ 889 |  20 | }
+ 890 |  19 | }
+ 891 |  18 | }
+ 892 |  17 | }
+ 893 |  16 | }
+ 894 |  15 | }
+ 895 |  14 | }
+ 896 |  13 | }
+ 897 |  12 | }
+ 898 |  11 | }
+ 899 |  10 | }
+ 900 |   9 | }
+ 901 |   8 | }
+ 902 |   7 | }
+ 903 |   6 | }
+ 904 |   5 | }
+ 905 |   4 | }
+ 906 |   3 | }
+ 907 |   2 | }
+ 908 |   1 | }
+ 909 |   0 | }
+ 910 |   0 | 
+ 911 |   0 | @Composable
+ 912 |   0 | fun AddCustomDhikrDialog(
+ 913 |   0 |     onDismiss: () -> Unit,
+ 914 |   0 |     onConfirm: (title: String, arabic: String, meaning: String, target: Int) -> Unit
+ 915 |   1 | ) {
+ 916 |   1 |         val strings = LocalAppStrings.current
+ 917 |   1 |     var title by remember { mutableStateOf("") }
+ 918 |   1 |     var arabic by remember { mutableStateOf("") }
+ 919 |   1 |     var meaning by remember { mutableStateOf("") }
+ 920 |   1 |     var targetText by remember { mutableStateOf("100") }
+ 921 |   1 | 
+ 922 |   1 |     val presetTemplates = listOf(
+ 923 |   1 |         Triple("1000 İhlâs-ı Şerif", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ قُلْ هُوَ اللَّهُ أَحَدٌ", 1000),
+ 924 |   1 |         Triple("500 Salavât-ı Şerife", "اللَّهُمَّ صَلِّ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ", 500),
+ 925 |   1 |         Triple("313 Âyetü'l-Kürsî", "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ", 313),
+ 926 |   1 |         Triple("70 İstiğfâr", "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", 70),
+ 927 |   1 |         Triple("1000 Lâ Havle", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ", 1000),
+ 928 |   1 |         Triple("1000 Hasbünallâh", "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", 1000),
+ 929 |   1 |         Triple("100 Lâ İlâhe İllallâh", "لَا إِلٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ", 100)
+ 930 |   1 |     )
+ 931 |   1 | 
+ 932 |   1 |     val targetPresets = listOf(33, 99, 100, 313, 500, 1000, 5000)
+ 933 |   1 | 
+ 934 |   1 |     AlertDialog(
+ 935 |   1 |         onDismissRequest = onDismiss,
+ 936 |   2 |         title = {
+ 937 |   3 |             Row(verticalAlignment = Alignment.CenterVertically) {
+ 938 |   3 |                 Icon(
+ 939 |   3 |                     imageVector = Icons.Default.AddCircle,
+ 940 |   3 |                     contentDescription = null,
+ 941 |   3 |                     tint = MaterialTheme.colorScheme.primary,
+ 942 |   3 |                     modifier = Modifier.size(24.dp)
+ 943 |   3 |                 )
+ 944 |   3 |                 Spacer(modifier = Modifier.width(8.dp))
+ 945 |   3 |                 Text(
+ 946 |   3 |                     text = strings.tasbihAddCustomTitle,
+ 947 |   3 |                     fontSize = 17.sp,
+ 948 |   3 |                     fontWeight = FontWeight.Bold
+ 949 |   3 |                 )
+ 950 |   3 | 
+ 951 |   3 |         ,
+ 952 |   4 |         text = {
+ 953 |   4 |             Column(
+ 954 |   4 |                 modifier = Modifier
+ 955 |   4 |                     .fillMaxWidth()
+ 956 |   4 |                     .padding(vertical = 4.dp),
+ 957 |   4 |                 verticalArrangement = Arrangement.spacedBy(10.dp)
+ 958 |   5 |             ) {
+ 959 |   5 |                 // Quick Presets Chips
+ 960 |   5 |                 Text(
+ 961 |   5 |                     text = strings.tasbihTemplates,
+ 962 |   5 |                     fontSize = 11.5.sp,
+ 963 |   5 |                     fontWeight = FontWeight.Bold,
+ 964 |   5 |                     color = MaterialTheme.colorScheme.onPrimaryContainer
+ 965 |   5 |                 )
+ 966 |   6 |                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+ 967 |   7 |                     items(presetTemplates) { template ->
+ 968 |   7 |                         SuggestionChip(
+ 969 |   8 |                             onClick = {
+ 970 |   8 |                                 title = template.first
+ 971 |   8 |                                 arabic = template.second
+ 972 |   8 |                                 targetText = template.third.toString()
+ 973 |   8 |                             ,
+ 974 |   9 |                             label = {
+ 975 |   9 |                                 Text(template.first, fontSize = 11.sp)
+ 976 |   9 |                             ,
+ 977 |   9 |                             colors = SuggestionChipDefaults.suggestionChipColors(
+ 978 |   9 |                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
+ 979 |   9 |                                 labelColor = MaterialTheme.colorScheme.onPrimaryContainer
+ 980 |   9 |                             ),
+ 981 |   9 |                             border = SuggestionChipDefaults.suggestionChipBorder(
+ 982 |   9 |                                 enabled = true,
+ 983 |   9 |                                 borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+ 984 |   9 |                             ),
+ 985 |   9 |                             shape = RoundedCornerShape(8.dp)
+ 986 |   9 |                         )
+ 987 |   9 | 
+ 988 |   9 | 
+ 989 |   9 | 
+ 990 |   9 |                 // Title Input
+ 991 |   9 |                 OutlinedTextField(
+ 992 |   9 |                     value = title,
+ 993 |   9 |                     onValueChange = { title = it },
+ 994 |   9 |                     label = { Text("Zikir Adı (Örn: Sübhanallah)") },
+ 995 |   9 |                     singleLine = true,
+ 996 |   9 |                     modifier = Modifier.fillMaxWidth(),
+ 997 |   9 |                     shape = RoundedCornerShape(12.dp)
+ 998 |   9 |                 )
+ 999 |   9 | 
+1000 |   9 |                 // Target Input & Preset Chips
+1001 |  10 |                 Column {
+1002 |  10 |                     OutlinedTextField(
+1003 |  10 |                         value = targetText,
+1004 |  10 |                         onValueChange = { targetText = it.filter { ch -> ch.isDigit() } },
+1005 |  10 |                         label = { Text("Hedef Sayısı (Örn: 33)") },
+1006 |  10 |                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+1007 |  10 |                         singleLine = true,
+1008 |  10 |                         modifier = Modifier.fillMaxWidth(),
+1009 |  10 |                         shape = RoundedCornerShape(12.dp)
+1010 |  10 |                     )
+1011 |  10 | 
+1012 |  10 |                     Spacer(modifier = Modifier.height(6.dp))
+1013 |  10 | 
+1014 |  10 |                     Row(
+1015 |  10 |                         modifier = Modifier.fillMaxWidth(),
+1016 |  10 |                         horizontalArrangement = Arrangement.spacedBy(4.dp)
+1017 |  11 |                     ) {
+1018 |  12 |                         targetPresets.forEach { preset ->
+1019 |  12 |                             val isSelected = targetText == preset.toString()
+1020 |  12 |                             Surface(
+1021 |  12 |                                 onClick = { targetText = preset.toString() },
+1022 |  12 |                                 shape = RoundedCornerShape(6.dp),
+1023 |  12 |                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+1024 |  12 |                                 modifier = Modifier.weight(1f).height(28.dp)
+1025 |  13 |                             ) {
+1026 |  14 |                                 Box(contentAlignment = Alignment.Center) {
+1027 |  14 |                                     Text(
+1028 |  14 |                                         text = "$preset",
+1029 |  14 |                                         fontSize = 11.sp,
+1030 |  14 |                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+1031 |  14 |                                         color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
+1032 |  14 |                                     )
+1033 |  14 | 
+1034 |  14 | 
+1035 |  14 | 
+1036 |  14 | 
+1037 |  14 | 
+1038 |  14 | 
+1039 |  14 |                 // Arabic Text Input (Optional)
+1040 |  14 |                 OutlinedTextField(
+1041 |  14 |                     value = arabic,
+1042 |  14 |                     onValueChange = { arabic = it },
+1043 |  14 |                     label = { Text("Arapça Yazılışı (İsteğe bağlı)") },
+1044 |  14 |                     singleLine = true,
+1045 |  14 |                     modifier = Modifier.fillMaxWidth(),
+1046 |  14 |                     shape = RoundedCornerShape(12.dp)
+1047 |  14 |                 )
+1048 |  14 | 
+1049 |  14 |                 // Meaning Input (Optional)
+1050 |  14 |                 OutlinedTextField(
+1051 |  14 |                     value = meaning,
+1052 |  14 |                     onValueChange = { meaning = it },
+1053 |  14 |                     label = { Text("Anlamı (İsteğe bağlı)") },
+1054 |  14 |                     singleLine = true,
+1055 |  14 |                     modifier = Modifier.fillMaxWidth(),
+1056 |  14 |                     shape = RoundedCornerShape(12.dp)
+1057 |  14 |                 )
+1058 |  14 | 
+1059 |  14 |         ,
+1060 |  15 |         confirmButton = {
+1061 |  15 |             Button(
+1062 |  16 |                 onClick = {
+1063 |  17 |                     if (title.isNotBlank()) {
+1064 |  17 |                         val parsedTarget = targetText.toIntOrNull() ?: 100
+1065 |  17 |                         onConfirm(title.trim(), arabic.trim(), meaning.trim(), parsedTarget)
+1066 |  17 | 
+1067 |  17 |                 ,
+1068 |  17 |                 enabled = title.isNotBlank(),
+1069 |  17 |                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+1070 |  18 |             ) {
+1071 |  18 |                 Text("Kaydet ve Başla")
+1072 |  18 | 
+1073 |  18 |         ,
+1074 |  19 |         dismissButton = {
+1075 |  20 |             TextButton(onClick = onDismiss) {
+1076 |  20 |                 Text("İptal")
+1077 |  20 | 
+1078 |  20 |         ,
+1079 |  20 |         shape = RoundedCornerShape(20.dp),
+1080 |  20 |         containerColor = MaterialTheme.colorScheme.surface
+1081 |  20 |     )
+1082 |  19 | }
+1083 |  19 | 
+1084 |  19 | @Composable
+1085 |  19 | fun EditDhikrTargetDialog(
+1086 |  19 |     dhikr: DhikrEntity,
+1087 |  19 |     onDismiss: () -> Unit,
+1088 |  19 |     onSaveTarget: (Int) -> Unit
+1089 |  20 | ) {
+1090 |  20 |         val strings = LocalAppStrings.current
+1091 |  20 |     var targetText by remember { mutableStateOf(dhikr.target.toString()) }
+1092 |  20 |     val presets = listOf(33, 99, 100, 313, 500, 1000, 5000)
+1093 |  20 | 
+1094 |  20 |     AlertDialog(
+1095 |  20 |         onDismissRequest = onDismiss,
+1096 |  21 |         title = {
+1097 |  21 |             Text(
+1098 |  21 |                 text = strings.tasbihEditTarget,
+1099 |  21 |                 fontSize = 16.sp,
+1100 |  21 |                 fontWeight = FontWeight.Bold

@@ -1,0 +1,297 @@
+package com.example.service
+
+import android.app.*
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaMetadata
+import android.media.MediaPlayer
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
+import android.os.Build
+import android.os.IBinder
+import com.example.MainActivity
+import com.example.R
+import com.example.util.QuranQari
+import com.example.util.QuranCatalog
+import com.example.ui.theme.getStringsForLanguage
+
+class QuranAudioService : Service() {
+
+    companion object {
+        const val ACTION_PLAY = "action_play"
+        const val ACTION_PAUSE = "action_pause"
+        const val ACTION_NEXT = "action_next"
+        const val ACTION_PREV = "action_prev"
+        const val ACTION_STOP = "action_stop"
+        const val ACTION_START_NEW = "action_start_new"
+        
+        const val EXTRA_SURAH = "extra_surah"
+        const val EXTRA_VERSE = "extra_verse"
+    }
+
+    private var mediaPlayer: MediaPlayer? = null
+    private lateinit var mediaSession: MediaSession
+    private val CHANNEL_ID = "quran_audio_channel"
+
+    override fun onCreate() {
+        super.onCreate()
+        createNotificationChannel()
+        mediaSession = MediaSession(this, "QuranAudioService").apply {
+            setCallback(object : MediaSession.Callback() {
+                override fun onPlay() { handlePlay() }
+                override fun onPause() { handlePause() }
+                override fun onSkipToNext() { handleNext() }
+                override fun onSkipToPrevious() { handlePrev() }
+                override fun onStop() { handleStop() }
+            })
+            isActive = true
+        }
+
+        QuranAudioPlayer.playAction = { surah, verse ->
+            val intent = Intent(this, QuranAudioService::class.java).apply {
+                action = ACTION_START_NEW
+                putExtra(EXTRA_SURAH, surah)
+                putExtra(EXTRA_VERSE, verse)
+            }
+            startService(intent)
+        }
+        QuranAudioPlayer.pauseAction = { handlePause() }
+        QuranAudioPlayer.resumeAction = { handlePlay() }
+        QuranAudioPlayer.stopAction = { handleStop() }
+        QuranAudioPlayer.nextAction = { handleNext() }
+        QuranAudioPlayer.prevAction = { handlePrev() }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_START_NEW -> {
+                val surah = intent.getIntExtra(EXTRA_SURAH, 1)
+                val verse = intent.getIntExtra(EXTRA_VERSE, 1)
+                startNewAudio(surah, verse)
+            }
+            ACTION_PLAY -> handlePlay()
+            ACTION_PAUSE -> handlePause()
+            ACTION_NEXT -> handleNext()
+            ACTION_PREV -> handlePrev()
+            ACTION_STOP -> handleStop()
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun startNewAudio(surahNumber: Int, verseNum: Int) {
+        val qari = QuranAudioPlayer.qari.value
+        val audioUrl = qari.getAudioUrl(surahNumber, verseNum)
+        
+        try {
+            mediaPlayer?.stop()
+            mediaPlayer?.release()
+            
+            QuranAudioPlayer.isLoading.value = true
+            QuranAudioPlayer.currentSurah.value = surahNumber
+            QuranAudioPlayer.currentVerse.value = verseNum
+
+            mediaPlayer = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .build()
+                )
+                setDataSource(audioUrl)
+                setOnPreparedListener { mp ->
+                    QuranAudioPlayer.isLoading.value = false
+                    QuranAudioPlayer.isPlaying.value = true
+                    mp.start()
+                    updateNotification()
+                }
+                setOnCompletionListener {
+                    handleNext()
+                }
+                prepareAsync()
+            }
+            updateNotification()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun handlePlay() {
+        mediaPlayer?.let {
+            if (!it.isPlaying) {
+                it.start()
+                QuranAudioPlayer.isPlaying.value = true
+                updateNotification()
+            }
+        }
+    }
+
+    private fun handlePause() {
+        mediaPlayer?.let {
+            if (it.isPlaying) {
+                it.pause()
+                QuranAudioPlayer.isPlaying.value = false
+                updateNotification()
+            }
+        }
+    }
+
+    private fun handleNext() {
+        val currentSurah = QuranAudioPlayer.currentSurah.value ?: return
+        val currentVerse = QuranAudioPlayer.currentVerse.value ?: return
+        
+        val surahs = QuranCatalog.surahs
+        val surahInfo = surahs.firstOrNull { it.number == currentSurah } ?: return
+        
+        val nextVerse = currentVerse + 1
+        if (nextVerse <= surahInfo.verseCount) {
+            startNewAudio(currentSurah, nextVerse)
+        } else {
+            val currentSurahIndex = surahs.indexOfFirst { it.number == currentSurah }
+            if (currentSurahIndex != -1 && currentSurahIndex < surahs.size - 1) {
+                val nextSurah = surahs[currentSurahIndex + 1]
+                startNewAudio(nextSurah.number, 1)
+            } else {
+                handleStop()
+            }
+        }
+    }
+
+    private fun handlePrev() {
+        val currentSurah = QuranAudioPlayer.currentSurah.value ?: return
+        val currentVerse = QuranAudioPlayer.currentVerse.value ?: return
+        
+        val prevVerse = currentVerse - 1
+        if (prevVerse >= 1) {
+            startNewAudio(currentSurah, prevVerse)
+        } else {
+            val surahs = QuranCatalog.surahs
+            val currentSurahIndex = surahs.indexOfFirst { it.number == currentSurah }
+            if (currentSurahIndex > 0) {
+                val prevSurah = surahs[currentSurahIndex - 1]
+                startNewAudio(prevSurah.number, prevSurah.verseCount)
+            }
+        }
+    }
+
+    private fun handleStop() {
+        mediaPlayer?.stop()
+        mediaPlayer?.release()
+        mediaPlayer = null
+        QuranAudioPlayer.isPlaying.value = false
+        QuranAudioPlayer.isLoading.value = false
+        stopForeground(true)
+        stopSelf()
+    }
+
+    private fun updateNotification() {
+        val surahNumber = QuranAudioPlayer.currentSurah.value ?: 1
+        val verseNumber = QuranAudioPlayer.currentVerse.value ?: 1
+        val isPlaying = QuranAudioPlayer.isPlaying.value
+        val surahInfo = QuranCatalog.surahs.firstOrNull { it.number == surahNumber }
+        
+        val langPrefs = getSharedPreferences("app_settings_prefs", Context.MODE_PRIVATE)
+        val savedLang = langPrefs.getString("app_language", "tr") ?: "tr"
+        val appStrings = getStringsForLanguage(savedLang)
+        
+        val title = if (savedLang == "ar" || savedLang == "ur") {
+            surahInfo?.nameArabic ?: appStrings.quranProgressTitle
+        } else {
+            surahInfo?.nameTurkish ?: appStrings.quranProgressTitle
+        }
+        val subtitle = String.format(appStrings.quranVerseNumberFormat, verseNumber)
+
+        mediaSession.setMetadata(
+            MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, subtitle)
+                .build()
+        )
+
+        val state = if (isPlaying) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED
+        mediaSession.setPlaybackState(
+            PlaybackState.Builder()
+                .setState(state, 0, 1f)
+                .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP)
+                .build()
+        )
+
+        val notificationIntent = Intent(this, MainActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(
+            this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        val playPauseAction = if (isPlaying) {
+            Notification.Action.Builder(
+                android.R.drawable.ic_media_pause, appStrings.quranPauseVerse,
+                PendingIntent.getService(this, 1, Intent(this, QuranAudioService::class.java).apply { action = ACTION_PAUSE }, PendingIntent.FLAG_IMMUTABLE)
+            ).build()
+        } else {
+            Notification.Action.Builder(
+                android.R.drawable.ic_media_play, appStrings.quranListenVerse,
+                PendingIntent.getService(this, 2, Intent(this, QuranAudioService::class.java).apply { action = ACTION_PLAY }, PendingIntent.FLAG_IMMUTABLE)
+            ).build()
+        }
+
+        val prevAction = Notification.Action.Builder(
+            android.R.drawable.ic_media_previous, appStrings.quranPreviousVerse,
+            PendingIntent.getService(this, 3, Intent(this, QuranAudioService::class.java).apply { action = ACTION_PREV }, PendingIntent.FLAG_IMMUTABLE)
+        ).build()
+
+        val nextAction = Notification.Action.Builder(
+            android.R.drawable.ic_media_next, appStrings.quranNextVerse,
+            PendingIntent.getService(this, 4, Intent(this, QuranAudioService::class.java).apply { action = ACTION_NEXT }, PendingIntent.FLAG_IMMUTABLE)
+        ).build()
+
+        val stopAction = Notification.Action.Builder(
+            android.R.drawable.ic_menu_close_clear_cancel, appStrings.close,
+            PendingIntent.getService(this, 5, Intent(this, QuranAudioService::class.java).apply { action = ACTION_STOP }, PendingIntent.FLAG_IMMUTABLE)
+        ).build()
+
+        val notification = Notification.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(title)
+            .setContentText(subtitle)
+            .setContentIntent(pendingIntent)
+            .setDeleteIntent(PendingIntent.getService(this, 5, Intent(this, QuranAudioService::class.java).apply { action = ACTION_STOP }, PendingIntent.FLAG_IMMUTABLE))
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .addAction(prevAction)
+            .addAction(playPauseAction)
+            .addAction(nextAction)
+            .addAction(stopAction)
+            .setStyle(
+                Notification.MediaStyle()
+                    .setMediaSession(mediaSession.sessionToken)
+                    .setShowActionsInCompactView(0, 1, 2)
+            )
+            .build()
+
+        startForeground(1, notification)
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val langPrefs = getSharedPreferences("app_settings_prefs", Context.MODE_PRIVATE)
+            val savedLang = langPrefs.getString("app_language", "tr") ?: "tr"
+            val appStrings = getStringsForLanguage(savedLang)
+            
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                appStrings.quranProgressTitle,
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = appStrings.quranProgressTitle
+            }
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onDestroy() {
+        super.onDestroy()
+        handleStop()
+        mediaSession.release()
+    }
+}

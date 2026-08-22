@@ -1,0 +1,225 @@
+val defaultDhikrs = listOf(
+        DhikrDefinition(
+            key = "subhanallah",
+            title = "Sübhânallâh",
+            category = "Temel Tesbihat",
+            arabic = "سُبْحَانَ اللَّهِ",
+            turkish = "Sübhânallâh",
+            meaning = "Allah her türlü eksiklik ve noksanlıktan münezzehtir, pâktır.",
+            virtue = "Farz namaz tesbihatlarının ilk rüknüdür. Günde 100 defa söyleyenin günahları deniz köpüğü kadar da olsa silinir.",
+            target = 33
+        ),
+        DhikrDefinition(
+            key = "alhamdulillah",
+            title = "Elhamdülillâh",
+            category = "Temel Tesbihat",
+            arabic = "الْحَمْدُ لِلَّهِ",
+            turkish = "Elhamdülillâh",
+            meaning = "Bütün övgüler, şükürler ve hamdler yalnızca Allah'a mahsustur.",
+            virtue = "\"Elhamdülillah mizanı doldurur.\" (Müslim). Nimetlerin artmasına ve şükrün ifasına vesiledir.",
+            target = 33
+        ),
+        DhikrDefinition(
+            key = "allahu_akbar",
+            title = "Allâhu Ekber",
+            category = "Temel Tesbihat",
+            arabic = "اللَّهُ أَكْبَرُ",
+            turkish = "Allâhu Ekber",
+            meaning = "Allah her şeyden en büyüktür, yüceler yücesidir.",
+            virtue = "Gökleri ve yeri aşan büyüklüğü ikrar etmektir. Namazların ve ibadetlerin tacıdır.",
+            target = 33
+        ),
+        DhikrDefinition(
+            key = "la_ilahe_illallah",
+            title = "Lâ İlâhe İllallâh",
+            category = "Tevhid & İman",
+            arabic = "لَا إِلَهَ إِلَّا اللَّهُ",
+            turkish = "Lâ ilâhe illallâh",
+            meaning = "Allah'tan başka hiçbir ilah, sığınak ve mabut yoktur.",
+            virtue = "\"Zikrin en faziletlisi 'Lâ ilâhe illallâh'tır.\" (Tirmizî). İmanı tazeleyen en yüce kelimedir.",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "salawat",
+            title = "Salavât-ı Şerîfe",
+            category = "Salavatlar",
+            arabic = "اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ",
+            turkish = "Allâhümme salli alâ seyyidinâ Muhammedin ve alâ âli seyyidinâ Muhammed.",
+            meaning = "Allah'ım! Efendimiz Hz. Muhammed'e ve onun âline rahmet, bereket ve selam eyle.",
+            virtue = "\"Bana bir salavat getirene Allah on rahmet eder, on günahını siler, on derece yükseltir.\" (Nesâî)",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "istighfar",
+            title = "Estağfirullâh el-Azîm",
+            category = "İstiğfar & Tevbe",
+            arabic = "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
+            turkish = "Estağfirullâhe'l-Azîme ve etûbü ileyh.",
+            meaning = "Yüce ve Azim olan Allah'tan bağışlanma diler ve günahlarıma tevbe ederim.",
+            virtue = "\"Kim istiğfara devam ederse Allah ona her darlıktan bir çıkış, her kederden bir ferahlık verir ve ummadığı yerden rızıklandırır.\" (Ebû Dâvûd)",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "seyyidul_istighfar",
+            title = "Seyyidü'l İstiğfâr (İstiğfarın Efendisi)",
+            category = "İstiğfar & Tevbe",
+            arabic = "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ ، خَلَقْتَنِي وَأَنَا عَبْدُكَ ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+            turkish = "Allâhümme ente Rabbî lâ ilâhe illâ ente, halaktenî ve ene abdüke, ve ene alâ ahdike ve va'dike mesteta't, eûzü bike min şerri mâ sana't, ebûü leke bi-ni'metike aleyye ve ebûü bi-zenbî fağfir lî fe-innehû lâ yağfiru'z-zünûbe illâ ente.",
+            meaning = "Allah'ım! Sen benim Rabbimsin, Senden başka ilah yoktur. Beni Sen yarattın ve ben Senin kulunum. Gücüm yettiğince Sana verdiğim ahde ve vaade bağlıyım...",
+            virtue = "\"Kim bu duayı inanarak gündüz okur da akşamdan önce ölürse cennetlik olur. Gece okur da sabaha çıkmadan ölürse yine cennetlik olur.\" (Buhârî)",
+            target = 1
+        ),
+        DhikrDefinition(
+            key = "subhanallahi_ve_bihamdihi",
+            title = "Sübhanallâhi ve bi-Hamdihî",
+            category = "Temel Tesbihat",
+            arabic = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+            turkish = "Sübhânallâhi ve bi-hamdihî, Sübhânallâhi'l-Azîm.",
+            meaning = "Allah'ı hamdiyle tesbih ederim, Yüce ve Azim olan Allah her türlü noksanlıktan münezzehtir.",
+            virtue = "\"Dile hafif, mizanda ağır, Rahmân'a çok sevgili iki kelimedir.\" (Buhârî, Müslim)",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "hasbunallah",
+            title = "Hasbünallâhu ve Ni'mel Vekîl",
+            category = "Tevekkül & Korunma",
+            arabic = "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ نِعْمَ الْمَوْلَى وَنِعْمَ النَّصِيرُ",
+            turkish = "Hasbünallâhu ve ni'mel vekîl, ni'mel mevlâ ve ni'men-nasîr.",
+            meaning = "Allah bize yeter. O ne güzel vekildir, ne güzel dost ve ne güzel yardımcıdır!",
+            virtue = "Hz. İbrahim ateşe atılırken bu zikri söylemiştir. Korku, endişe ve düşman şerrine karşı en büyük kalkandır.",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "la_havle",
+            title = "Lâ Havle Velâ Kuvvete İllâ Billâh",
+            category = "Tevekkül & Korunma",
+            arabic = "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ",
+            turkish = "Lâ havle velâ kuvvete illâ billâhi'l-Aliyyi'l-Azîm.",
+            meaning = "Güç ve kuvvet ancak pek yüce ve pek büyük olan Allah'ın lütfuyladır.",
+            virtue = "\"Cennet hazinelerinden bir hazinedir. 99 derde devadır, en küçüğü gam ve kederdir.\" (Tirmizî, Hâkim)",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "hz_yunus_zikri",
+            title = "Hz. Yûnus'un (a.s.) Kurtuluş Zikri",
+            category = "Dua & İmdad",
+            arabic = "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+            turkish = "Lâ ilâhe illâ ente sübhâneke innî küntü mine'z-zâlimîn.",
+            meaning = "Senden başka hiçbir ilah yoktur. Sen bütün noksanlıklardan münezzehsin. Şüphesiz ben nefsime zulmedenlerden oldum.",
+            virtue = "Darlık, sıkıntı ve çaresizlik anında bu zikirle dua eden Müslümanın duası mutlaka icabet görür. (Enbiyâ Suresi 87)",
+            target = 41
+        ),
+        DhikrDefinition(
+            key = "kelime_i_tevhid_tam",
+            title = "Kelime-i Tevhid (Vahdehû Lâ Şerîke Leh)",
+            category = "Tevhid & İman",
+            arabic = "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+            turkish = "Lâ ilâhe illallâhü vahdehû lâ şerîke leh, lehü'l-mülkü ve lehü'l-hamdü ve hüve alâ külli şey'in kadîr.",
+            meaning = "Allah'tan başka ilah yoktur; O tektir, ortağı yoktur. Mülk O'nundur, hamd O'na mahsustur ve O her şeye hakkıyla kadirdir.",
+            virtue = "Günde 100 defa okuyan 10 köle azat etmiş gibi sevap kazanır, 100 sevap yazılır, 100 günahı silinir ve akşama kadar şeytandan korunur. (Buhârî)",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "subhanallahi_velhamdulillah",
+            title = "Dört Büyük Zikir (Dört Kelime)",
+            category = "Temel Tesbihat",
+            arabic = "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ",
+            turkish = "Sübhânallâhi ve'l-hamdü lillâhi ve lâ ilâhe illallâhü vallâhu ekber.",
+            meaning = "Allah noksan sıfatlardan münezzehtir, hamd Allah'adır, Allah'tan başka ilah yoktur ve Allah en büyüktür.",
+            virtue = "\"Güneşin üzerine doğduğu her şeyden bana daha sevimlidir.\" (Müslim)",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "ya_hayyu_ya_kayyum",
+            title = "Yâ Hayyu Yâ Kayyûm Zikri",
+            category = "Esma-i Hüsna",
+            arabic = "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ",
+            turkish = "Yâ Hayyu yâ Kayyûm bi-rahmetike esteğîs.",
+            meaning = "Ey ezeli ve ebedi diri olan Hayy ve her şeyi ayakta tutan Kayyûm! Rahmetinle yardımını niyaz ederim.",
+            virtue = "İsm-i Âzam'ın bu iki esmada olduğu rivayet edilmiştir. Kalbi diriltir, sıkıntıları defeder.",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "ya_fettah",
+            title = "Yâ Fettâh (Kapıları ve Hayırları Açan)",
+            category = "Esma-i Hüsna",
+            arabic = "يَا فَتَّاحُ يَا عَلِيمُ افْتَحْ لَنَا خَيْرَ الْبَابِ",
+            turkish = "Yâ Fettâhu yâ Alîm, iftah lenâ hayra'l-bâb.",
+            meaning = "Ey bütün kilitli kapıları açan Fettâh ve her şeyi hakkıyla bilen Alîm! Bize hayır kapılarını aç.",
+            virtue = "İşlerin kolaylaşması, rızık, ilim ve hidayet kapılarının açılması için çekilir.",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "ya_shafi",
+            title = "Yâ Şâfî (Maddi ve Manevi Şifa Veren)",
+            category = "Esma-i Hüsna",
+            arabic = "يَا شَافِي اشْفِنَا شِفَاءً لَا يُغَادِرُ سَقَمًا",
+            turkish = "Yâ Şâfî, işfinâ şifâen lâ yüğâdiru sekamâ.",
+            meaning = "Ey gerçek şifa sahibi Şâfî olan Allah'ım! Bize geride hiçbir hastalık bırakmayan şifalar ihsan eyle.",
+            virtue = "Hastalıkların ve dertlerin şifası için niyet edilerek çekilir.",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "ya_vedud",
+            title = "Yâ Vedûd (Çok Seven ve Sevilen)",
+            category = "Esma-i Hüsna",
+            arabic = "يَا وَدُودُ يَا ذَا الْعَرْشِ الْمَجِيدِ",
+            turkish = "Yâ Vedûdü yâ ze'l-Arşi'l-Mecîd.",
+            meaning = "Ey kullarını çok seven ve sevilmeye en layık olan, ey yüce Arş'ın sahibi Vedûd!",
+            virtue = "Kalplerde muhabbet, aile huzuru ve Allah sevgisinin artması için okunur.",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "ya_rezzak",
+            title = "Yâ Rezzâk (Bol Rızık ve Bereket Veren)",
+            category = "Esma-i Hüsna",
+            arabic = "يَا رَزَّاقُ ارْزُقْنَا وَأَنْتَ خَيْرُ الرَّازِقِينَ",
+            turkish = "Yâ Rezzâku'rzuknâ ve ente hayru'r-râzikîn.",
+            meaning = "Ey rızıkları yaratan ve veren Rezzâk! Bizi helalinden rızıklandır, Sen rızık verenlerin en hayırlısısın.",
+            virtue = "Maddi ve manevi rızkın genişlemesi, borçlardan kurtuluş ve bereket niyetiyle çekilir.",
+            target = 100
+        ),
+        DhikrDefinition(
+            key = "salat_i_münciye",
+            title = "Salât-ı Münciye (Tüncînâ)",
+            category = "Salavatlar",
+            arabic = "اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْآفَاتِ",
+            turkish = "Allâhümme salli alâ seyyidinâ Muhammedin ve alâ âli seyyidinâ Muhammed, salâten tüncînâ bihâ min cemî'il-ehvâli ve'l-âfât...",
+            meaning = "Allah'ım! Efendimiz Hz. Muhammed'e ve âline öyle bir salat eyle ki, onun vesilesiyle bizi bütün korkulardan ve afetlerden kurtarasın...",
+            virtue = "Her türlü bela, musibet, tehlike ve sıkıntılardan muhafaza için okunur.",
+            target = 11
+        ),
+        DhikrDefinition(
+            key = "ihlas_zikri",
+            title = "İhlâs-ı Şerîf Zikri (Tevhid Suresi)",
+            category = "Kur'an Zikirleri",
+            arabic = "قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+            turkish = "Kul hüvallâhü ehad. Allâhü's-samed. Lem yelid ve lem yûled. Ve lem yekün lehû küfüven ehad.",
+            meaning = "De ki: O Allah tektir. Allah Samed'dir (her şey O'na muhtaçtır, O hiçbir şeye muhtaç değildir). Doğurmamış ve doğmamıştır. O'nun hiçbir dengi yoktur.",
+            virtue = "\"İhlas suresini okumak Kur'an'ın üçte birini okumaya denktir. Günde 10 defa okuyana Allah cennette bir köşk bina eder.\" (Tirmizî, Ahmed)",
+            target = 11
+        ),
+        DhikrDefinition(
+            key = "hasbiyallahu",
+            title = "Hasbiyallâhu Lâ İlâhe İllâ Hûve",
+            category = "Tevekkül & Korunma",
+            arabic = "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+            turkish = "Hasbiyallâhü lâ ilâhe illâ hûve aleyhi tevekkeltü ve hüve Rabbü'l-arşi'l-azîm.",
+            meaning = "Bana Allah yeter. O'ndan başka ilah yoktur. Ben O'na tevekkül ettim ve O, yüce Arş'ın Rabbidir.",
+            virtue = "\"Kim sabah ve akşam 7 defa bu ayeti okursa, dünya ve ahiret sıkıntılarına karşı Allah ona yeter.\" (Ebû Dâvûd)",
+            target = 7
+        )
+    )
+}
+
+data class DhikrDefinition(
+    val key: String,
+    val title: String,
+    val category: String = "Temel Tesbihat",
+    val arabic: String,
+    val turkish: String = "",
+    val meaning: String,
+    val virtue: String = "",
+    val target: Int = 33
+)
+
