@@ -86,6 +86,9 @@
         </provider>
         <service android:name=".service.QuranAudioService" android:foregroundServiceType="mediaPlayback" android:exported="false" />
         <service android:name="com.example.service.PrayerNotificationService" android:foregroundServiceType="mediaPlayback" android:exported="false" />
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3320596564085237~2693261841"/>
     </application>
 
 </manifest>

@@ -3,11 +3,13 @@ package com.example
 import android.app.Application
 import android.content.Context
 import android.util.Log
+import com.google.android.gms.ads.MobileAds
 import java.io.File
 
 class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        MobileAds.initialize(this)
         Log.i("AppStartup", "MyApplication: onCreate started")
         
         val oldHandler = Thread.getDefaultUncaughtExceptionHandler()

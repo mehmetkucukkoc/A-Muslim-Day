@@ -1,0 +1,131 @@
+        Scaffold(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(BackgroundLight),
+            containerColor = BackgroundLight,
+        contentWindowInsets = WindowInsets.safeDrawing,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        androidx.compose.foundation.Image(
+                            painter = androidx.compose.ui.res.painterResource(id = com.example.R.drawable.ic_app_logo),
+                            contentDescription = "Logo",
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                        )
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Text(
+                            text = com.example.ui.theme.LocalAppStrings.current.appTitle,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Black,
+                            color = OnSurfaceLight,
+                            letterSpacing = (-0.3).sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                },
+                actions = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(end = 10.dp)
+                    ) {
+                        // Profil / Seviye Kısayolu
+                        Surface(
+                            onClick = {
+                                showUserProfileDialog = true
+                            },
+                            shape = CircleShape,
+                            color = SurfaceVariantLight,
+                            modifier = Modifier.size(34.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.5.dp, if (uiState.userProfile.isLoggedIn) AppleEmerald else BorderLight)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                if (uiState.userProfile.isLoggedIn && !uiState.userProfile.photoUrl.isNullOrEmpty()) {
+                                    coil.compose.AsyncImage(
+                                        model = uiState.userProfile.photoUrl,
+                                        contentDescription = "Profil",
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(CircleShape)
+                                    )
+                                } else if (uiState.userProfile.isLoggedIn) {
+                                    Text(
+                                        text = uiState.userProfile.displayName.take(1).uppercase(),
+                                        color = AppleEmeraldDark,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Black
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Default.Person,
+                                        contentDescription = "Profil",
+                                        tint = OnSurfaceVariantLight,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = SurfaceLight
+                )
+            )
+        },
+        bottomBar = {
+            Column {
+                Box(modifier = Modifier.fillMaxWidth().background(SurfaceLight)) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Reklamları Kaldır",
+                            fontSize = 11.sp,
+                            color = AppleEmeraldDark,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .padding(vertical = 4.dp)
+                                .clickable {
+                                    viewModel.openAuthDialog("Reklamları kaldırma özelliği yakında eklenecektir.")
+                                }
+                        )
+                        AdBanner()
+                    }
+                }
+            NavigationBar(
+                windowInsets = WindowInsets.navigationBars,
+                containerColor = SurfaceLight,
+                tonalElevation = 4.dp
+            ) {
+                NavigationBarItem(
+                    selected = uiState.currentTab == 0,
+                    onClick = {
+                        viewModel.setTab(0)
+                        showNotificationSettings = false
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Today,
+                            contentDescription = LocalAppStrings.current.tabMyDay
+                        )
+                    },
+                    label = { Text(LocalAppStrings.current.tabMyDay, fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = AppleEmeraldDark,
+                        selectedTextColor = AppleEmeraldDark,
+                        indicatorColor = AppleEmeraldTrack
+                    )
+                )
+                NavigationBarItem(
+                    selected = uiState.currentTab == 1,
+                    onClick = {
+                        viewModel.setTab(1)

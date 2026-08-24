@@ -116,7 +116,8 @@ fun MainScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize()) {
+    Box(modifier = Modifier.weight(1f)) {
         Scaffold(
             modifier = Modifier
                 .fillMaxSize()
@@ -203,6 +204,7 @@ fun MainScreen(
             )
         },
         bottomBar = {
+            Column {
             NavigationBar(
                 windowInsets = WindowInsets.navigationBars,
                 containerColor = SurfaceLight,
@@ -284,6 +286,7 @@ fun MainScreen(
                         indicatorColor = AppleEmeraldTrack
                     )
                 )
+            }
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -815,4 +818,21 @@ fun MainScreen(
     }
 }
 
+    }
+    Box(modifier = Modifier.fillMaxWidth().background(SurfaceLight).navigationBarsPadding()) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "Reklamları Kaldır",
+                fontSize = 11.sp,
+                color = AppleEmeraldDark,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .padding(vertical = 4.dp)
+                    .clickable {
+                        viewModel.openAuthDialog("Reklamları kaldırma özelliği yakında eklenecektir.")
+                    }
+            )
+            com.example.ui.components.AdBanner()
+        }
+    }
 }
