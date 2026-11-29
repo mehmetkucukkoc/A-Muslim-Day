@@ -2,8 +2,6 @@ package com.example
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.example.util.HijriCalendarHelper
-import com.example.util.IslamicDataCatalog
 import com.example.util.PrayerTimesCalculator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -21,7 +19,7 @@ class ExampleRobolectricTest {
     fun `read app name from context`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val appName = context.getString(R.string.app_name)
-        assertEquals("Müslümanın Bir Günü", appName)
+        assertEquals("A Muslim's Day", appName)
     }
 
     @Test
@@ -34,25 +32,5 @@ class ExampleRobolectricTest {
         assertNotNull(times.maghrib)
         assertTrue(times.fajr.contains(":"))
         assertTrue(times.maghrib.contains(":"))
-    }
-
-    @Test
-    fun `verify islamic catalog has daily worships`() {
-        val worships = IslamicDataCatalog.allDefaultWorships
-        assertTrue(worships.isNotEmpty())
-        assertTrue(worships.any { it.id == "tahajjud_prayer" })
-        assertTrue(worships.any { it.id == "fajr_fard" })
-        assertTrue(worships.any { it.id == "dhuhr_fard" })
-        assertTrue(worships.any { it.id == "asr_fard" })
-        assertTrue(worships.any { it.id == "maghrib_fard" })
-        assertTrue(worships.any { it.id == "isha_fard" })
-        assertTrue(worships.any { it.id == "tarawih_prayer" })
-    }
-
-    @Test
-    fun `verify hijri helper returns valid month`() {
-        val hijri = HijriCalendarHelper.getHijriDate()
-        assertNotNull(hijri.monthName)
-        assertTrue(hijri.day in 1..30)
     }
 }

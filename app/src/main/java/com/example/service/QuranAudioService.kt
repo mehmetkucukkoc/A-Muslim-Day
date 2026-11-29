@@ -14,7 +14,7 @@ import com.example.MainActivity
 import com.example.R
 import com.example.util.QuranQari
 import com.example.util.QuranCatalog
-import com.example.ui.theme.getStringsForLanguage
+import com.example.core.i18n.AppLanguage
 
 class QuranAudioService : Service() {
 
@@ -108,11 +108,18 @@ class QuranAudioService : Service() {
                 setOnCompletionListener {
                     handleNext()
                 }
+                setOnErrorListener { _, _, _ ->
+                    QuranAudioPlayer.isLoading.value = false
+                    QuranAudioPlayer.isPlaying.value = false
+                    true
+                }
                 prepareAsync()
             }
             updateNotification()
         } catch (e: Exception) {
             e.printStackTrace()
+            QuranAudioPlayer.isLoading.value = false
+            QuranAudioPlayer.isPlaying.value = false
         }
     }
 
@@ -184,22 +191,17 @@ class QuranAudioService : Service() {
         stopSelf()
     }
 
+        @android.annotation.SuppressLint("NewApi")
     private fun updateNotification() {
         val surahNumber = QuranAudioPlayer.currentSurah.value ?: 1
         val verseNumber = QuranAudioPlayer.currentVerse.value ?: 1
         val isPlaying = QuranAudioPlayer.isPlaying.value
         val surahInfo = QuranCatalog.surahs.firstOrNull { it.number == surahNumber }
         
-        val langPrefs = getSharedPreferences("app_settings_prefs", Context.MODE_PRIVATE)
-        val savedLang = langPrefs.getString("app_language", "tr") ?: "tr"
-        val appStrings = getStringsForLanguage(savedLang)
-        
-        val title = if (savedLang == "ar" || savedLang == "ur") {
-            surahInfo?.nameArabic ?: appStrings.quranProgressTitle
-        } else {
-            surahInfo?.nameTurkish ?: appStrings.quranProgressTitle
-        }
-        val subtitle = String.format(appStrings.quranVerseNumberFormat, verseNumber)
+        val ctx = AppLanguage.wrap(this)
+        val rtl = ctx.resources.configuration.locales[0].language in setOf("ar", "ur", "fa")
+        val title = surahInfo?.let { if (rtl) it.nameArabic else it.nameTurkish } ?: ctx.getString(R.string.tab_quran)
+        val subtitle = ctx.getString(R.string.q_verse_fmt, verseNumber)
 
         mediaSession.setMetadata(
             MediaMetadata.Builder()
@@ -223,28 +225,28 @@ class QuranAudioService : Service() {
 
         val playPauseAction = if (isPlaying) {
             Notification.Action.Builder(
-                android.R.drawable.ic_media_pause, appStrings.quranPauseVerse,
+                android.R.drawable.ic_media_pause, ctx.getString(R.string.q_pause),
                 PendingIntent.getService(this, 1, Intent(this, QuranAudioService::class.java).apply { action = ACTION_PAUSE }, PendingIntent.FLAG_IMMUTABLE)
             ).build()
         } else {
             Notification.Action.Builder(
-                android.R.drawable.ic_media_play, appStrings.quranListenVerse,
+                android.R.drawable.ic_media_play, ctx.getString(R.string.q_play),
                 PendingIntent.getService(this, 2, Intent(this, QuranAudioService::class.java).apply { action = ACTION_PLAY }, PendingIntent.FLAG_IMMUTABLE)
             ).build()
         }
 
         val prevAction = Notification.Action.Builder(
-            android.R.drawable.ic_media_previous, appStrings.quranPreviousVerse,
+            android.R.drawable.ic_media_previous, ctx.getString(R.string.q_prev),
             PendingIntent.getService(this, 3, Intent(this, QuranAudioService::class.java).apply { action = ACTION_PREV }, PendingIntent.FLAG_IMMUTABLE)
         ).build()
 
         val nextAction = Notification.Action.Builder(
-            android.R.drawable.ic_media_next, appStrings.quranNextVerse,
+            android.R.drawable.ic_media_next, ctx.getString(R.string.q_next),
             PendingIntent.getService(this, 4, Intent(this, QuranAudioService::class.java).apply { action = ACTION_NEXT }, PendingIntent.FLAG_IMMUTABLE)
         ).build()
 
         val stopAction = Notification.Action.Builder(
-            android.R.drawable.ic_menu_close_clear_cancel, appStrings.close,
+            android.R.drawable.ic_menu_close_clear_cancel, ctx.getString(R.string.q_stop),
             PendingIntent.getService(this, 5, Intent(this, QuranAudioService::class.java).apply { action = ACTION_STOP }, PendingIntent.FLAG_IMMUTABLE)
         ).build()
 
@@ -266,21 +268,22 @@ class QuranAudioService : Service() {
             )
             .build()
 
-        startForeground(1, notification)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(1, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        } else {
+            startForeground(1, notification)
+        }
     }
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val langPrefs = getSharedPreferences("app_settings_prefs", Context.MODE_PRIVATE)
-            val savedLang = langPrefs.getString("app_language", "tr") ?: "tr"
-            val appStrings = getStringsForLanguage(savedLang)
-            
+            val name = AppLanguage.wrap(this).getString(R.string.q_recitation_channel)
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                appStrings.quranProgressTitle,
+                name,
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = appStrings.quranProgressTitle
+                description = name
             }
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)

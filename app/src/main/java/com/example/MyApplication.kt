@@ -3,13 +3,14 @@ package com.example
 import android.app.Application
 import android.content.Context
 import android.util.Log
-import com.google.android.gms.ads.MobileAds
+import androidx.work.WorkManager
+
 import java.io.File
 
 class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        MobileAds.initialize(this)
+        // The app carries no ads; nothing to initialise here.
         Log.i("AppStartup", "MyApplication: onCreate started")
         
         val oldHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -29,5 +30,15 @@ class MyApplication : Application() {
         }
         
         Log.i("AppStartup", "MyApplication: UncaughtExceptionHandler initialized")
+
+        try {
+            // The old background location worker is gone; cancel it on devices that still have it.
+            WorkManager.getInstance(this).cancelUniqueWork("DynamicPrayerLocationUpdate")
+        } catch (e: Exception) {
+            Log.e("AppStartup", "MyApplication: Failed to cancel old worker", e)
+        }
+        com.example.core.notify.ReminderScheduler.createChannels(this)
+        com.example.core.notify.ReminderScheduler.rescheduleAll(this)
+
     }
 }

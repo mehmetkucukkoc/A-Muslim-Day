@@ -1,0 +1,3 @@
+sed -i 's/val context = androidx.compose.ui.platform.LocalContext.current//g' app/src/main/java/com/example/ui/components/DailyVerseHadithCard.kt
+sed -i 's/val dailyAyah = remember { DailyVerseAndHadithCatalog.getDailyAyah(context) }/val context = androidx.compose.ui.platform.LocalContext.current\n        DailyVerseAndHadithCatalog.getDailyAyah(context)/g' app/src/main/java/com/example/ui/components/DailyVerseHadithCard.kt
+sed -i 's/val dailyHadith = remember { DailyVerseAndHadithCatalog.getDailyHadith(context) }/DailyVerseAndHadithCatalog.getDailyHadith(context)/g' app/src/main/java/com/example/ui/components/DailyVerseHadithCard.kt

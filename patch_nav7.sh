@@ -1,0 +1,1 @@
+sed -i 's/currentTab == 1 -> {/currentTab == 1 -> {\n                    QuranReaderScreen(\n                        onNavigateBack = { viewModel.setTab(0) }\n                    )\n                }\n                currentTab == 800 -> {/g' app/src/main/java/com/example/ui/MainScreen.kt

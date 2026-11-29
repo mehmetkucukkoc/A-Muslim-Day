@@ -33,7 +33,7 @@
                 android:id="@+id/widget_hijri_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Müslümanın Bir Günü"
+                android:text="@string/app_name"
                 android:textColor="#059669"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -51,7 +51,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <View
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="8dp"

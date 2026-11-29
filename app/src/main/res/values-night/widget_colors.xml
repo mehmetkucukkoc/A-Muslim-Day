@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_card_bg">#18202C</color>
+    <color name="widget_line">#2A3446</color>
+    <color name="widget_ink">#E8EDF5</color>
+    <color name="widget_muted">#94A0B2</color>
+    <color name="widget_teal">#2E9A88</color>
+    <color name="widget_dot_ring">#5C6A80</color>
+    <color name="widget_streak">#F2C77A</color>
+</resources>

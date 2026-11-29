@@ -1,0 +1,2 @@
+sed -i 's/DailyVerseAndHadithCatalog.getDailyAyah(calendar)/val ctx = androidx.compose.ui.platform.LocalContext.current; DailyVerseAndHadithCatalog.getDailyAyah(ctx)/g' app/src/main/java/com/example/ui/components/DailyVerseHadithCard.kt
+sed -i 's/DailyVerseAndHadithCatalog.getDailyHadith(calendar)/val ctx = androidx.compose.ui.platform.LocalContext.current; DailyVerseAndHadithCatalog.getDailyHadith(ctx)/g' app/src/main/java/com/example/ui/components/DailyVerseHadithCard.kt

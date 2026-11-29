@@ -86,7 +86,7 @@ object IslamicCardImageGenerator {
         turkishText: String,
         source: String,
         theme: CardTheme = CardTheme.EMERALD_GOLD,
-        appSignature: String = "Müslümanın Bir Günü",
+        appSignature: String = "A Muslim's Day",
         sourcePrefix: String = "Kaynak: %s"
     ): Bitmap {
         val width = 1080
@@ -139,13 +139,39 @@ object IslamicCardImageGenerator {
         val innerBoxPadding = 48
         val innerBoxWidth = contentWidth - innerBoxPadding * 2
 
-        val arabicLayout: StaticLayout? = if (!arabicText.isNullOrBlank()) {
-            createStaticLayout(arabicText, arabicPaint, innerBoxWidth, Layout.Alignment.ALIGN_CENTER, 1.35f)
-        } else null
-
-        val bodyLayout: StaticLayout? = if (turkishText.isNotBlank()) {
-            createStaticLayout(turkishText, bodyPaint, innerBoxWidth, Layout.Alignment.ALIGN_NORMAL, 1.3f)
-        } else null
+        // Long texts (a hadith, a Cevşen part) must stay inside the card: shrink the type first,
+        // then shorten the text. The full text still goes out with "copy" and "share as text".
+        val fixedHeight = 50f + 35f + 64f + 40f + (if (source.isNotBlank()) 65f else 0f) + 60f
+        val roomForText = (height - 210f) - 170f - fixedHeight
+        var arabicSource = arabicText?.trim().orEmpty()
+        var bodySource = turkishText.trim()
+        var arabicSize = 48f
+        var bodySize = 36f
+        var arabicLayout: StaticLayout? = null
+        var bodyLayout: StaticLayout? = null
+        while (true) {
+            arabicPaint.textSize = arabicSize
+            bodyPaint.textSize = bodySize
+            arabicLayout = if (arabicSource.isNotBlank()) {
+                createStaticLayout(arabicSource, arabicPaint, innerBoxWidth, Layout.Alignment.ALIGN_CENTER, 1.35f)
+            } else null
+            bodyLayout = if (bodySource.isNotBlank()) {
+                createStaticLayout(bodySource, bodyPaint, innerBoxWidth, Layout.Alignment.ALIGN_NORMAL, 1.3f)
+            } else null
+            val used = (arabicLayout?.let { it.height + innerBoxPadding * 2f + 35f } ?: 0f) +
+                (bodyLayout?.let { it.height + innerBoxPadding * 2f + 35f } ?: 0f)
+            if (used <= roomForText) break
+            if (bodySize > 24f) {
+                arabicSize = maxOf(30f, arabicSize * 0.92f)
+                bodySize = maxOf(24f, bodySize * 0.92f)
+            } else {
+                val shorterArabic = shorten(arabicSource)
+                val shorterBody = shorten(bodySource)
+                if (shorterArabic == arabicSource && shorterBody == bodySource) break
+                arabicSource = shorterArabic
+                bodySource = shorterBody
+            }
+        }
 
         // Measure height of all elements to vertically center nicely within 9:16 safe area
         var measuredContentHeight = 0f
@@ -341,7 +367,7 @@ object IslamicCardImageGenerator {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("https://ais-pre-xc46hby2us4h2tjsu5mi74-802411776109.europe-west2.run.app", width / 2f, height - 116f, linkPaint)
+        canvas.drawText("https://play.google.com/store/apps/details?id=com.aistudio.muslumaninbirgunu.vbrzkm", width / 2f, height - 116f, linkPaint)
 
         return bitmap
     }
@@ -398,7 +424,7 @@ object IslamicCardImageGenerator {
     fun fitBitmapToStory9x16(
         bitmap: Bitmap,
         theme: CardTheme = CardTheme.EMERALD_GOLD,
-        appSignature: String = "Müslümanın Bir Günü",
+        appSignature: String = "A Muslim's Day",
         chooserTitle: String = "Paylaş"
     ): Bitmap {
         val targetWidth = 1080
@@ -464,7 +490,7 @@ object IslamicCardImageGenerator {
             textSize = 21f
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("https://ais-pre-xc46hby2us4h2tjsu5mi74-802411776109.europe-west2.run.app", targetWidth / 2f, targetHeight - 116f, linkPaint)
+        canvas.drawText("https://play.google.com/store/apps/details?id=com.aistudio.muslumaninbirgunu.vbrzkm", targetWidth / 2f, targetHeight - 116f, linkPaint)
 
         return storyBitmap
     }
@@ -472,6 +498,15 @@ object IslamicCardImageGenerator {
     /**
      * Saves the generated card bitmap to the app cache directory and returns a shareable content Uri
      */
+    /** Cuts about a fifth off a long text at a word boundary and marks the cut. */
+    private fun shorten(text: String): String {
+        val clean = text.removeSuffix("…").trimEnd()
+        if (clean.length < 160) return text
+        val target = (clean.length * 0.8f).toInt()
+        val cut = clean.lastIndexOf(' ', target).takeIf { it > target / 2 } ?: target
+        return clean.substring(0, cut).trimEnd() + "…"
+    }
+
     fun saveCardToCacheAndGetUri(context: Context, bitmap: Bitmap): Uri? {
         return try {
             val imagesFolder = File(context.cacheDir, "images").apply {
@@ -503,7 +538,7 @@ object IslamicCardImageGenerator {
         bitmap: Bitmap,
         title: String,
         theme: CardTheme = CardTheme.EMERALD_GOLD,
-        appSignature: String = "Müslümanın Bir Günü",
+        appSignature: String = "A Muslim's Day",
         chooserTitle: String = "Paylaş"
     ) {
         try {
@@ -547,7 +582,7 @@ object IslamicCardImageGenerator {
         turkishText: String,
         source: String,
         theme: CardTheme,
-        appSignature: String = "Müslümanın Bir Günü",
+        appSignature: String = "A Muslim's Day",
         sourcePrefix: String = "Kaynak: %s",
         chooserTitle: String = "Paylaş"
     ) {

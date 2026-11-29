@@ -1,0 +1,3 @@
+sed -i 's/upperKey in listOf("FASTING_SUNNAH", "IFTAR", "SAHUR", "FASTING_IFTAR", "FASTING_SAHUR") || upperKey.contains("IFTAR") || upperKey.contains("SAHUR") -> CHANNEL_ID_FASTING/upperKey in listOf("FASTING_SUNNAH", "IFTAR", "SAHUR", "FASTING_IFTAR", "FASTING_SAHUR", "FASTING_DEBT_REMINDER") || upperKey.contains("IFTAR") || upperKey.contains("SAHUR") -> CHANNEL_ID_FASTING/g' app/src/main/java/com/example/util/NotificationHelper.kt
+
+sed -i 's/upperKey in listOf("MORNING_DHIKR", "EVENING_DHIKR", "NIGHT_MULK", "TAHAJJUD", "AWWABIN") -> CHANNEL_ID_WORSHIP/upperKey in listOf("MORNING_DHIKR", "EVENING_DHIKR", "NIGHT_MULK", "TAHAJJUD", "AWWABIN", "KAZA_REMINDER") -> CHANNEL_ID_WORSHIP/g' app/src/main/java/com/example/util/NotificationHelper.kt

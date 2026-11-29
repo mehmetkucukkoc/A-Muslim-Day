@@ -107,11 +107,20 @@ interface WorshipDao {
     @Query("SELECT * FROM hatim_progress")
     fun getAllHatimProgress(): Flow<List<HatimProgressEntity>>
 
+    @Query("SELECT * FROM hatim_progress")
+    suspend fun getHatimProgressSnapshot(): List<HatimProgressEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateHatim(item: HatimProgressEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertOrUpdateHatimList(items: List<HatimProgressEntity>)
+
     @Query("DELETE FROM hatim_progress WHERE id = :id")
     suspend fun deleteHatim(id: String)
+
+    @Query("DELETE FROM hatim_progress WHERE id IN (:ids)")
+    suspend fun deleteHatimByIds(ids: List<String>)
 
     @Query("DELETE FROM hatim_progress")
     suspend fun clearAllHatim()

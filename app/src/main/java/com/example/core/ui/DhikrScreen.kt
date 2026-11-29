@@ -1,0 +1,750 @@
+package com.example.core.ui
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.NightsStay
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.R
+import com.example.core.content.Adhkar
+import com.example.core.content.Dhikr
+import com.example.core.content.DuaGroup
+import com.example.core.content.TimeOfDay
+import com.example.data.local.FavoriteEntity
+import com.example.ui.WorshipViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalTime
+
+/** The three parts of the Dhikr tab. */
+object DhikrSection {
+    const val TESBIHAT = 0
+    const val DUAS = 1
+    const val DHIKR = 2
+}
+
+private val PRAYER_NAMES = listOf(R.string.pt_s_fajr, R.string.pt_s_dhuhr, R.string.pt_s_asr, R.string.pt_s_maghrib, R.string.pt_s_isha)
+private val PRAYER_KEYS = listOf("fajr", "dhuhr", "asr", "maghrib", "isha")
+
+/** A rough guess of the prayer just prayed, used only when the tab is opened without a choice. */
+private fun guessPrayer(): Int {
+    val t = LocalTime.now()
+    return when {
+        t.isBefore(LocalTime.of(11, 0)) -> 0
+        t.isBefore(LocalTime.of(15, 0)) -> 1
+        t.isBefore(LocalTime.of(17, 45)) -> 2
+        t.isBefore(LocalTime.of(19, 45)) -> 3
+        else -> 4
+    }
+}
+
+/** The Dhikr tab, with dua favourites kept in the same list as the other favourites. */
+@Composable
+fun DhikrTab(
+    section: Int,
+    onSectionChange: (Int) -> Unit,
+    focus: String?,
+    onFocusConsumed: () -> Unit,
+    onOpenTracker: () -> Unit
+) {
+    val vm: WorshipViewModel = viewModel()
+    val ui by vm.uiState.collectAsState()
+    DhikrScreen(
+        section = section,
+        onSectionChange = onSectionChange,
+        focus = focus,
+        onFocusConsumed = onFocusConsumed,
+        favoriteIds = ui.favoriteItemIds,
+        onOpenTracker = onOpenTracker,
+        onToggleFavorite = { d, title, meaning, sources, category ->
+            vm.toggleFavorite(
+                FavoriteEntity(itemId = "dua_" + d.id, itemType = category, title = title, arabicText = d.arabic, meaning = meaning, source = sources, category = category)
+            ) {}
+        }
+    )
+}
+
+@Composable
+fun DhikrScreen(
+    section: Int,
+    onSectionChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    focus: String? = null,
+    onFocusConsumed: () -> Unit = {},
+    favoriteIds: Set<String> = emptySet(),
+    onToggleFavorite: (Dhikr, String, String, String, String) -> Unit = { _, _, _, _, _ -> },
+    onOpenTracker: () -> Unit = {}
+) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val store = remember { DhikrStore(context).also { it.prune() } }
+    val counts = remember { mutableStateMapOf<String, Int>() }
+    var todayTotal by remember { mutableIntStateOf(store.total(LocalDate.now())) }
+    fun countOf(id: String): Int = counts[id] ?: store.count(id)
+    fun setCount(id: String, v: Int) {
+        counts[id] = v
+        store.setCount(id, v)
+        todayTotal = store.total(LocalDate.now())
+    }
+    var morning by rememberSaveable { mutableStateOf(LocalTime.now().isBefore(LocalTime.of(14, 0))) }
+    var prayer by rememberSaveable { mutableIntStateOf(guessPrayer()) }
+    var selectedId by rememberSaveable {
+        mutableStateOf(store.selected.takeIf { id -> Adhkar.COUNTERS.any { it.id == id } } ?: Adhkar.COUNTERS.first().id)
+    }
+    val listState = rememberLazyListState()
+    var highlight by remember { mutableStateOf<String?>(null) }
+
+    // A tap on a Today item opens the matching part: the tesbihat of that prayer, the dua (scrolled
+    // to and framed in gold for a moment), a counter, or the morning or evening remembrances.
+    remember(focus) {
+        when {
+            focus == null -> Unit
+            focus.startsWith("@p") -> focus.removePrefix("@p").toIntOrNull()?.let { prayer = it.coerceIn(0, 4) }
+            focus == "@morning" -> morning = true
+            focus == "@evening" -> morning = false
+            Adhkar.COUNTERS.any { it.id == focus } -> { selectedId = focus; store.selected = focus }
+        }
+        0
+    }
+    LaunchedEffect(focus) {
+        if (focus == null) return@LaunchedEffect
+        var target = -1
+        if (section == DhikrSection.DUAS) {
+            var index = 1
+            for (group in DuaGroup.entries) {
+                val list = Adhkar.DUAS.filter { it.group == group }
+                val at = list.indexOfFirst { it.id == focus }
+                if (at >= 0) { target = index + 1 + at; break }
+                index += 1 + list.size
+            }
+            if (target >= 0) highlight = focus
+        } else if (section == DhikrSection.DHIKR && (focus == "@morning" || focus == "@evening")) {
+            // header, counter, list title, the counters, the tracker link, then the morning/evening part
+            target = 4 + Adhkar.COUNTERS.size
+        }
+        if (target >= 0) {
+            listState.scrollToItem(target)
+            // Leave room for the status bar above the card once the list has settled.
+            delay(300)
+            listState.scrollToItem(target, scrollOffset = -140)
+        }
+        onFocusConsumed()
+    }
+    LaunchedEffect(highlight) {
+        if (highlight != null) { delay(2600); highlight = null }
+    }
+
+    LazyColumn(modifier.fillMaxSize().background(Sky.Ground), state = listState) {
+        item { DhikrHeader(todayTotal = todayTotal, section = section, onSectionChange = onSectionChange) }
+        when (section) {
+            DhikrSection.TESBIHAT -> {
+                val steps = Adhkar.tesbihat(prayer)
+                val keyOf: (Dhikr) -> String = { it.id + "@" + PRAYER_KEYS[prayer] }
+                val done = steps.count { countOf(keyOf(it)) >= it.count }
+                item(key = "tsb_head") {
+                    TesbihatHeader(
+                        prayer = prayer, done = done, total = steps.size,
+                        onPrayer = { prayer = it },
+                        onReset = { steps.forEach { setCount(keyOf(it), 0) } }
+                    )
+                }
+                items(steps, key = { "tsb_" + it.id + "_" + prayer }) { d ->
+                    val key = keyOf(d)
+                    DhikrCard(d, count = countOf(key), onCount = {
+                        val next = (countOf(key) + 1).coerceAtMost(d.count)
+                        setCount(key, next)
+                        if (next >= d.count) {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            if (steps.all { countOf(keyOf(it)) >= it.count }) Gratitude.show(context, Milestone.DHIKR)
+                        } else {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
+                    })
+                }
+            }
+            DhikrSection.DUAS -> {
+                DuaGroup.entries.forEach { group ->
+                    item(key = "g_" + group.name) { GroupTitle(stringResource(group.title)) }
+                    items(Adhkar.DUAS.filter { it.group == group }, key = { it.id }) { d ->
+                        DuaCard(d, favorite = ("dua_" + d.id) in favoriteIds, highlight = highlight == d.id, onToggleFavorite = onToggleFavorite)
+                    }
+                }
+            }
+            else -> {
+                val current = Adhkar.COUNTERS.firstOrNull { it.id == selectedId } ?: Adhkar.COUNTERS.first()
+                item(key = "counter") {
+                    CounterCard(current, count = countOf(current.id), onSet = { setCount(current.id, it) })
+                }
+                item(key = "list_title") { GroupTitle(stringResource(R.string.dhikr_choose)) }
+                items(Adhkar.COUNTERS, key = { "c_" + it.id }) { d ->
+                    CounterRow(d, count = countOf(d.id), selected = d.id == current.id) {
+                        selectedId = d.id
+                        store.selected = d.id
+                        scope.launch { listState.animateScrollToItem(1) }
+                    }
+                }
+                item(key = "tracker") { TrackerLink(onOpenTracker) }
+                val list = Adhkar.MORNING_EVENING.filter { it.time == TimeOfDay.BOTH || (it.time == TimeOfDay.MORNING) == morning }
+                val meKey: (Dhikr) -> String = { it.id + if (morning) "@m" else "@e" }
+                val meDone = list.count { countOf(meKey(it)) >= it.count }
+                item(key = "me_head") { MorningEveningHeader(morning, done = meDone, total = list.size) { morning = it } }
+                items(list, key = { "me_" + it.id }) { d ->
+                    // Morning and evening are counted separately.
+                    val key = meKey(d)
+                    DhikrCard(d, count = countOf(key), onCount = { setCount(key, (countOf(key) + 1).coerceAtMost(d.count)) })
+                }
+            }
+        }
+        item {
+            Text(
+                stringResource(R.string.content_sources_note), fontSize = 11.sp, color = Sky.Muted,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp)
+            )
+        }
+    }
+}
+
+// ---- Header ----
+
+private val Gold = Color(0xFFFFD27A)
+private val GoldDeep = Color(0xFFE8B04A)
+private val Mint = Color(0xFF5FD3B8)
+
+@Composable
+private fun DhikrHeader(todayTotal: Int, section: Int, onSectionChange: (Int) -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)).background(HeaderBrush)
+    ) {
+        Box(
+            Modifier.align(Alignment.TopEnd).offset(x = 60.dp, y = (-50).dp).size(200.dp)
+                .background(Brush.radialGradient(listOf(Gold.copy(alpha = 0.20f), Color.Transparent)), CircleShape)
+        )
+        Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    stringResource(R.string.dhikr_title), color = Color.White, fontSize = 30.sp,
+                    fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f).padding(start = 4.dp)
+                )
+                if (todayTotal > 0) {
+                    Text(
+                        stringResource(R.string.dhikr_today_total, todayTotal), color = Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Segmented(
+                options = listOf(R.string.dhikr_tab_tesbihat, R.string.dhikr_tab_duas, R.string.dhikr_tab_dhikr),
+                selected = section,
+                onSelect = onSectionChange
+            )
+        }
+    }
+}
+
+// ---- Tesbihat ----
+
+@Composable
+private fun TesbihatHeader(prayer: Int, done: Int, total: Int, onPrayer: (Int) -> Unit, onReset: () -> Unit) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            PRAYER_NAMES.forEachIndexed { i, name ->
+                val on = i == prayer
+                Surface(
+                    onClick = { onPrayer(i) },
+                    shape = RoundedCornerShape(50),
+                    color = if (on) Sky.Ink else Sky.Card,
+                    border = if (on) null else BorderStroke(1.dp, Sky.Line),
+                    modifier = Modifier.weight(1f).height(40.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        FitLineText(
+                            stringResource(name), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                            color = if (on) Sky.OnInk else Sky.Ink, textAlign = TextAlign.Center, minScale = 0.7f,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+        Surface(shape = RoundedCornerShape(20.dp), color = Sky.Card, border = BorderStroke(1.dp, Sky.Line.copy(alpha = 0.7f))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.tsb_intro), fontSize = 13.sp, lineHeight = 19.sp, color = Sky.InkSoft)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ProgressLine(done, total, Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp))
+                    Text(stringResource(R.string.dhikr_progress, done, total), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Sky.InkSoft)
+                    Spacer(Modifier.width(8.dp))
+                    RoundAction(Icons.Outlined.Refresh, stringResource(R.string.dhikr_reset), Sky.InkSoft, onReset)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProgressLine(done: Int, total: Int, modifier: Modifier) {
+    val f by animateFloatAsState(if (total == 0) 0f else done.toFloat() / total, label = "progress")
+    Box(modifier.height(8.dp).background(Sky.Line, RoundedCornerShape(50))) {
+        Box(
+            Modifier.fillMaxWidth(f).height(8.dp)
+                .background(if (done == total && total > 0) Sky.Teal else GoldDeep, RoundedCornerShape(50))
+        )
+    }
+}
+
+// ---- Du'as ----
+
+/** A du'a with its title, to share as a card or keep in the favourites. */
+@Composable
+private fun DuaCard(d: Dhikr, favorite: Boolean, highlight: Boolean, onToggleFavorite: (Dhikr, String, String, String, String) -> Unit) {
+    val sources = sourcesText(d)
+    val meaning = stringResource(d.meaning)
+    val category = stringResource(R.string.dhikr_tab_duas)
+    val title = d.title?.let { stringResource(it) } ?: category
+    val body = listOf(d.transliteration, meaning).filter { it.isNotBlank() }.joinToString("\n\n")
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = Sky.Card,
+        border = if (highlight) BorderStroke(2.dp, GoldDeep) else BorderStroke(1.dp, Sky.Line.copy(alpha = 0.7f)),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, color = Sky.AmberInk)
+            Text(d.arabic, style = ArabicStyle, fontSize = 23.sp, lineHeight = 42.sp, color = Sky.Ink, modifier = Modifier.fillMaxWidth())
+            Text(d.transliteration, fontSize = 13.sp, lineHeight = 19.sp, fontStyle = FontStyle.Italic, color = Sky.InkSoft)
+            Text(meaning, fontSize = 14.sp, lineHeight = 21.sp, color = Sky.Ink)
+            d.note?.let { Text(stringResource(it), fontSize = 13.sp, lineHeight = 19.sp, color = Sky.InkSoft) }
+            HorizontalDivider(color = Sky.Line.copy(alpha = 0.6f))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(sources, fontSize = 12.sp, color = Sky.Muted, modifier = Modifier.weight(1f))
+                RoundAction(
+                    if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    stringResource(if (favorite) R.string.kit_favorite_remove else R.string.kit_favorite_add),
+                    if (favorite) Color(0xFFE0566B) else Sky.InkSoft
+                ) { onToggleFavorite(d, title, body, sources, category) }
+                Spacer(Modifier.width(8.dp))
+                RoundAction(Icons.Outlined.Share, stringResource(R.string.share), Sky.InkSoft) {
+                    ShareCards.show(title, d.arabic, body, sources)
+                }
+            }
+        }
+    }
+}
+
+// ---- Dhikr: counter, list, tracker link ----
+
+@Composable
+private fun CounterCard(current: Dhikr, count: Int, onSet: (Int) -> Unit) {
+    val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
+    val finished = count >= current.count
+    val pulse = remember { Animatable(1f) }
+    LaunchedEffect(count) {
+        if (count > 0) {
+            pulse.snapTo(0.96f)
+            pulse.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 500f))
+        }
+    }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // The whole card is the bead: tap anywhere on it to count.
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = Color.Transparent,
+            shadowElevation = 6.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                    if (finished) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        return@clickable
+                    }
+                    val next = count + 1
+                    onSet(next)
+                    if (next >= current.count) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        Gratitude.show(context, Milestone.DHIKR)
+                    } else {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                }
+        ) {
+            Box(Modifier.background(HeaderBrush)) {
+                Box(
+                    Modifier.align(Alignment.Center).size(320.dp)
+                        .background(Brush.radialGradient(listOf((if (finished) Mint else Gold).copy(alpha = 0.10f), Color.Transparent)), CircleShape)
+                )
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.dhikr_times, current.count), color = Gold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp)
+                    )
+                    Text(
+                        current.arabic, style = ArabicStyle.copy(textAlign = TextAlign.Center), fontSize = 30.sp, lineHeight = 52.sp,
+                        color = Color.White, modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(current.transliteration, fontSize = 14.sp, fontStyle = FontStyle.Italic, color = Color.White.copy(alpha = 0.75f), textAlign = TextAlign.Center)
+                    Text(stringResource(current.meaning), fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = 0.55f), textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(4.dp))
+                    Box(Modifier.graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }) {
+                        Ring(count = count, target = current.count)
+                    }
+                    Text(
+                        stringResource(if (finished) R.string.dhikr_done else R.string.dhikr_tap),
+                        fontSize = 12.sp, color = if (finished) Mint else Color.White.copy(alpha = 0.55f), fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PillButton(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.dhikr_undo), Modifier.weight(1f)) {
+                if (count > 0) onSet(count - 1)
+            }
+            PillButton(Icons.Outlined.Refresh, stringResource(R.string.dhikr_reset), Modifier.weight(1f)) { onSet(0) }
+        }
+        Text(sourcesText(current), fontSize = 12.sp, color = Sky.Muted, modifier = Modifier.padding(horizontal = 6.dp))
+        current.note?.let { Text(stringResource(it), fontSize = 13.sp, lineHeight = 19.sp, color = Sky.InkSoft, modifier = Modifier.padding(horizontal = 6.dp)) }
+    }
+}
+
+/** One counted remembrance in the list: the text and how many times it is said. */
+@Composable
+private fun CounterRow(d: Dhikr, count: Int, selected: Boolean, onClick: () -> Unit) {
+    val done = count >= d.count
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = if (selected) GoldDeep.copy(alpha = 0.14f) else Sky.Card,
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) GoldDeep else Sky.Line.copy(alpha = 0.7f)),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp)
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(d.arabic, style = ArabicStyle, fontSize = 19.sp, color = Sky.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                Text(d.transliteration, fontSize = 12.sp, fontStyle = FontStyle.Italic, color = Sky.InkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.dhikr_times, d.count), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Sky.AmberInk,
+                    modifier = Modifier.background(GoldDeep.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (done) {
+                        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Sky.Teal, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    Text("$count/" + d.count, fontSize = 12.sp, color = if (done) Sky.Teal else Sky.Muted)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackerLink(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = Sky.Card,
+        border = BorderStroke(1.dp, Sky.Line.copy(alpha = 0.7f)),
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp)
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(40.dp).background(Sky.Teal.copy(alpha = 0.14f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.BarChart, contentDescription = null, tint = Sky.Teal, modifier = Modifier.size(22.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.tool_dhikr_tracker), fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Sky.Ink)
+                Text(stringResource(R.string.tool_dhikr_tracker_d), fontSize = 12.sp, color = Sky.Muted)
+            }
+            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = Sky.Muted)
+        }
+    }
+}
+
+@Composable
+private fun Ring(count: Int, target: Int) {
+    val progress by animateFloatAsState(if (target <= 0) 0f else (count.toFloat() / target).coerceIn(0f, 1f), label = "ring")
+    val done = progress >= 1f
+    Box(Modifier.size(210.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val stroke = 12.dp.toPx()
+            val inset = stroke / 2
+            val arcSize = Size(size.width - stroke, size.height - stroke)
+            drawCircle(Color.White.copy(alpha = 0.05f), radius = size.minDimension / 2 - stroke)
+            drawArc(Color.White.copy(alpha = 0.12f), 0f, 360f, false, topLeft = Offset(inset, inset), size = arcSize, style = Stroke(stroke))
+            drawArc(
+                brush = if (done) Brush.sweepGradient(listOf(Mint, Mint)) else Brush.sweepGradient(listOf(GoldDeep, Gold, GoldDeep)),
+                startAngle = -90f, sweepAngle = 360f * progress, useCenter = false,
+                topLeft = Offset(inset, inset), size = arcSize, style = Stroke(stroke, cap = StrokeCap.Round)
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("$count", fontSize = 60.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, color = Color.White)
+            Text("/ $target", fontSize = 14.sp, color = Color.White.copy(alpha = 0.55f))
+        }
+    }
+}
+
+@Composable
+private fun PillButton(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = Sky.Card, border = BorderStroke(1.dp, Sky.Line), modifier = modifier.height(48.dp)) {
+        Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = Sky.InkSoft, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Sky.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+// ---- Morning & evening ----
+
+@Composable
+private fun MorningEveningHeader(morning: Boolean, done: Int, total: Int, onChange: (Boolean) -> Unit) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        GroupTitle(stringResource(R.string.dhikr_tab_morning_evening), padding = false)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TimeToggle(Icons.Outlined.WbSunny, stringResource(R.string.dhikr_morning), morning, Modifier.weight(1f)) { onChange(true) }
+            TimeToggle(Icons.Outlined.NightsStay, stringResource(R.string.dhikr_evening), !morning, Modifier.weight(1f)) { onChange(false) }
+        }
+        Surface(shape = RoundedCornerShape(20.dp), color = Sky.Card, border = BorderStroke(1.dp, Sky.Line.copy(alpha = 0.7f))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    stringResource(if (morning) R.string.dhikr_morning_d else R.string.dhikr_evening_d),
+                    fontSize = 13.sp, lineHeight = 19.sp, color = Sky.InkSoft
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val f by animateFloatAsState(if (total == 0) 0f else done.toFloat() / total, label = "me")
+                    Box(Modifier.weight(1f).height(8.dp).background(Sky.Line, RoundedCornerShape(50))) {
+                        Box(
+                            Modifier.fillMaxWidth(f).height(8.dp)
+                                .background(if (done == total && total > 0) Sky.Teal else GoldDeep, RoundedCornerShape(50))
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(stringResource(R.string.dhikr_progress, done, total), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Sky.InkSoft)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimeToggle(icon: ImageVector, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = if (selected) Sky.Ink else Sky.Card,
+        border = if (selected) null else BorderStroke(1.dp, Sky.Line),
+        modifier = modifier.height(46.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = if (selected) Gold else Sky.Muted, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (selected) Sky.OnInk else Sky.Ink)
+        }
+    }
+}
+
+// ---- Shared pieces ----
+
+@Composable
+private fun DhikrCard(d: Dhikr, count: Int?, onCount: (() -> Unit)?, highlight: Boolean = false) {
+    val sources = sourcesText(d)
+    val meaning = stringResource(d.meaning)
+    val done = count != null && count >= d.count
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = Sky.Card,
+        border = if (highlight) BorderStroke(2.dp, GoldDeep) else BorderStroke(1.dp, if (done) Sky.Teal.copy(alpha = 0.55f) else Sky.Line.copy(alpha = 0.7f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .then(if (onCount != null && !done) Modifier.clickable(onClick = onCount) else Modifier)
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                d.arabic, style = ArabicStyle, fontSize = 23.sp, lineHeight = 42.sp,
+                color = if (done) Sky.InkSoft else Sky.Ink, modifier = Modifier.fillMaxWidth()
+            )
+            Text(d.transliteration, fontSize = 13.sp, lineHeight = 19.sp, fontStyle = FontStyle.Italic, color = Sky.InkSoft)
+            Text(meaning, fontSize = 14.sp, lineHeight = 21.sp, color = Sky.Ink)
+            d.note?.let { Text(stringResource(it), fontSize = 13.sp, lineHeight = 19.sp, color = Sky.InkSoft) }
+            HorizontalDivider(color = Sky.Line.copy(alpha = 0.6f))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(sources, fontSize = 12.sp, color = Sky.Muted, modifier = Modifier.weight(1f))
+                if (count != null) {
+                    CountBadge(count = count, target = d.count)
+                } else {
+                    val duaTitle = stringResource(R.string.dhikr_tab_duas)
+                    Surface(
+                        onClick = { ShareCards.show(duaTitle, d.arabic, listOf(d.transliteration, meaning).filter { it.isNotBlank() }.joinToString("\n\n"), sources) },
+                        shape = CircleShape, color = Sky.Ground, modifier = Modifier.size(38.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.share), tint = Sky.InkSoft, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A small ring that fills as the card is tapped; a check when done. */
+@Composable
+private fun CountBadge(count: Int, target: Int) {
+    val done = count >= target
+    val f by animateFloatAsState(if (target <= 0) 0f else (count.toFloat() / target).coerceIn(0f, 1f), label = "badge")
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (target > 1) "$count / $target" else stringResource(if (done) R.string.dhikr_read else R.string.dhikr_mark_read),
+            fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (done) Sky.Teal else Sky.AmberInk
+        )
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
+            if (done) {
+                Box(Modifier.size(34.dp).background(Sky.Teal, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                }
+            } else {
+                Canvas(Modifier.fillMaxSize()) {
+                    val stroke = 3.dp.toPx()
+                    val inset = stroke / 2
+                    val arcSize = Size(size.width - stroke, size.height - stroke)
+                    drawArc(Sky.Line, 0f, 360f, false, topLeft = Offset(inset, inset), size = arcSize, style = Stroke(stroke))
+                    drawArc(GoldDeep, -90f, 360f * f, false, topLeft = Offset(inset, inset), size = arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+                }
+                Icon(Icons.Outlined.TouchApp, contentDescription = null, tint = Sky.AmberInk, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun sourcesText(d: Dhikr): String = d.sources.map { sourceLabel(it) }.joinToString(" · ")
+
+@Composable
+private fun GroupTitle(text: String, padding: Boolean = true) {
+    Row(
+        modifier = if (padding) Modifier.padding(start = 22.dp, top = 22.dp, bottom = 6.dp) else Modifier.padding(start = 6.dp, top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(width = 14.dp, height = 3.dp).background(GoldDeep, RoundedCornerShape(2.dp)))
+        Spacer(Modifier.width(8.dp))
+        Text(text.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp, color = Sky.Muted)
+    }
+}
+
+@Composable
+private fun Segmented(options: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(50)).padding(4.dp)
+    ) {
+        options.forEachIndexed { i, label ->
+            val on = i == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(38.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (on) Color.White else Color.Transparent)
+                    .clickable { onSelect(i) },
+                contentAlignment = Alignment.Center
+            ) {
+                FitLineText(
+                    stringResource(label), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (on) Sky.DeepInk else Color.White.copy(alpha = 0.85f),
+                    textAlign = TextAlign.Center, minScale = 0.68f, modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoundAction(icon: ImageVector, description: String, tint: Color, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = CircleShape, color = Sky.Ground, modifier = Modifier.size(38.dp)) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(18.dp))
+        }
+    }
+}

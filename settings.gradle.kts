@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Müslümanın Bir Günü"
+rootProject.name = "AMuslimsDay"
 
 include(":app")

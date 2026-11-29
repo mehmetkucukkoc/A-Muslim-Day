@@ -268,7 +268,7 @@ fun ShareCardDialog(
                             drawLayer(graphicsLayer)
                         }
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Brush.verticalGradient(selectedTheme.bgGradient))
+                        .background(selectedTheme.bgGradient.first())
                         .border(
                             BorderStroke(1.5.dp, selectedTheme.accentBorderColor.copy(alpha = 0.7f)),
                             RoundedCornerShape(16.dp)
@@ -444,7 +444,7 @@ fun ShareCardDialog(
                             }
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = String.format(strings.shareCardAppUrlLabel, "https://ais-pre-xc46hby2us4h2tjsu5mi74-802411776109.europe-west2.run.app"),
+                                text = String.format(strings.shareCardAppUrlLabel, "https://play.google.com/store/apps/details?id=com.aistudio.muslumaninbirgunu.vbrzkm"),
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Normal,
                                 color = selectedTheme.bodyTextColor.copy(alpha = 0.7f),
@@ -457,7 +457,7 @@ fun ShareCardDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Alt Aksiyon Butonları (Görsel Kartı Paylaş, Kopyala, Metin)
-                val appShareLink = "https://ais-pre-xc46hby2us4h2tjsu5mi74-802411776109.europe-west2.run.app"
+                val appShareLink = "https://play.google.com/store/apps/details?id=com.aistudio.muslumaninbirgunu.vbrzkm"
                 val fullShareText = remember(title, content, source, extractedArabic, extractedBody, strings) {
                     buildString {
                         appendLine("✨ $title ✨")

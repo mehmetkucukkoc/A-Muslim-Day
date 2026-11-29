@@ -128,7 +128,7 @@ object LocationHelper {
             } catch (_: Exception) {}
         }
 
-        // 3. If location found, resolve details and return CityLocation
+        // 4. If location found, resolve details and return CityLocation
         return if (detectedLocation != null) {
             getLocationDetails(context, detectedLocation.latitude, detectedLocation.longitude)
         } else {
@@ -144,7 +144,7 @@ object LocationHelper {
         var countryCode: String? = null
 
         try {
-            val geocoder = Geocoder(context, Locale("tr", "TR"))
+            val geocoder = Geocoder(context, com.example.core.i18n.AppLanguage.locale(context))
             val addresses = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 geocoder.getFromLocation(latitude, longitude, 3)
             } else {
@@ -166,12 +166,13 @@ object LocationHelper {
                 districtName = subAdmin ?: locality
                 provinceName = admin
 
-                cityName = when {
+                // Short label ("Meram, Konya", "Lahore"); the long form below is only a fallback.
+                cityName = com.example.core.data.PlaceNamer.format(addr) ?: when {
                     !neighborhoodName.isNullOrBlank() && !districtName.isNullOrBlank() && !provinceName.isNullOrBlank() -> {
                         if (neighborhoodName.contains("mah", ignoreCase = true)) {
-                            "$neighborhoodName, $districtName ($provinceName)"
+                            "$neighborhoodName, $districtName"
                         } else {
-                            "$neighborhoodName Mah., $districtName ($provinceName)"
+                            "$neighborhoodName, $districtName"
                         }
                     }
                     !neighborhoodName.isNullOrBlank() && !districtName.isNullOrBlank() -> {
