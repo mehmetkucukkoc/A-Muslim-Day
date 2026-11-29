@@ -1,6 +1,6 @@
 # Müslümanın Bir Günü — Gizlilik Politikası
 
-**Son güncelleme:** 28 Kasım 2026
+**Son güncelleme:** 29 Kasım 2026
 **Geliştirici:** CodingHubTR · **E-posta:** mhmtkckkc@gmail.com
 
 Müslümanın Bir Günü; namaz vakitleri, günlük ibadet hatırlatmaları, Kur'an-ı Kerim, zikir ve kıble için hazırlanmış ücretsiz bir uygulamadır. Kısacası: **reklam yok, abonelik yok, hesap yok, takip yok.** Kişisel verileriniz telefonunuzda kalır; biz hiçbir sunucuda sizinle ilgili kayıt tutmayız.
@@ -24,14 +24,14 @@ Uygulamayı silmeniz ya da telefon ayarlarından uygulamanın verilerini temizle
 
 ## 3. Konum
 
-- **Neden:** Namaz vakitlerini hesaplamak, kıble yönünü bulmak ve yakındaki camileri göstermek için.
+- **Neden:** Namaz vakitlerini hesaplamak ve kıble yönünü bulmak için.
 - **Nasıl:** Konum yalnızca uygulama açıkken alınır; arka planda konum takibi yapılmaz. Konumunuz telefonda işlenir ve hiçbir yerde saklanmaz.
-- **Dışarıya ne gider:** Namaz vakitleri için yalnızca yaklaşık 1 km'ye yuvarlanmış konum gönderilir (bkz. 5. madde). Cami aramasında yaklaşık 100 m'ye yuvarlanmış bir arama merkezi ve 5 km'lik arama alanı gönderilir. Konum adının yazılması için telefonun kendi (Android) adres çözümleme hizmeti kullanılır.
+- **Dışarıya ne gider:** Namaz vakitleri için yalnızca yaklaşık 1 km'ye yuvarlanmış konum gönderilir (bkz. 5. madde). Konum adının yazılması için telefonun kendi (Android) adres çözümleme hizmeti kullanılır.
 - Konum izni vermezseniz konumunuzu elle seçebilirsiniz.
 
 ## 4. Bildirimler ve alarmlar
 
-Ezan ve hatırlatma bildirimleri telefonunuzda zamanlanır ve oluşturulur. Bunun için hiçbir sunucuya bilgi gönderilmez. Bildirimleri Ayarlar'dan istediğiniz zaman kapatabilirsiniz.
+Vakit ve hatırlatma bildirimleri telefonunuzda zamanlanır ve oluşturulur. Bunun için hiçbir sunucuya bilgi gönderilmez. Bildirimleri Ayarlar'dan istediğiniz zaman kapatabilirsiniz.
 
 ## 5. İnternete ne zaman bağlanıyoruz
 
@@ -41,10 +41,8 @@ Uygulama yalnızca aşağıdaki içerikleri indirmek için internete bağlanır.
 | --- | --- | --- |
 | api.aladhan.com | Namaz vakitleri | Yaklaşık 1 km'ye yuvarlanmış konum, ay, hesap yöntemi |
 | ezanvakti.emushaf.net | Türkiye için Diyanet vakitleri (Diyanet yöntemi seçiliyse) | Yalnızca il / ilçe numarası |
-| OpenStreetMap sunucuları (nominatim.openstreetmap.org, overpass-api.de, overpass.kumi.systems, overpass.private.coffee, maps.mail.ru) | Yakındaki camiler | Yaklaşık 100 m'ye yuvarlanmış arama merkezi ve arama alanı |
 | api.alquran.cloud, everyayah.com | Kur'an metni, meali ve sesli okuma | Sure ve âyet numarası |
 | cdn.jsdelivr.net | Günün hadisi | Hadis numarası ve dil |
-| upload.wikimedia.org | Ezan sesleri | Seçilen ezan sesi |
 
 ## 6. Gönüllü destek (bağış)
 
@@ -58,10 +56,10 @@ Ayarlar'daki "Yedekle" seçeneği verilerinizi tek bir dosyaya kaydeder. Dosyan�
 
 | İzin | Neden |
 | --- | --- |
-| Konum (yaklaşık / kesin) | Namaz vakitleri, kıble ve yakındaki camiler |
+| Konum (yaklaşık / kesin) | Namaz vakitleri ve kıble |
 | İnternet | 5. maddedeki içeriklerin indirilmesi |
-| Bildirim gönderme | Ezan ve günlük hatırlatmalar |
-| Tam zamanlı alarm, açılışta çalışma, uyanık tutma, titreşim | Ezan ve hatırlatmaların tam vaktinde çalması; telefon yeniden başladığında yeniden kurulması |
+| Bildirim gönderme | Vakit bildirimleri ve günlük hatırlatmalar |
+| Tam zamanlı alarm, açılışta çalışma, uyanık tutma, titreşim | Vakit bildirimlerinin ve hatırlatmaların tam vaktinde çalması; telefon yeniden başladığında yeniden kurulması |
 | Ön plan hizmeti (medya oynatma) | Kur'an sesli okumasının ekran kapalıyken de sürmesi |
 | Google Play ödeme | Gönüllü bağış |
 
@@ -85,7 +83,7 @@ Sorularınız için: **mhmtkckkc@gmail.com** (CodingHubTR)
 
 # A Muslim's Day — Privacy Policy
 
-**Last updated:** 28 November 2026
+**Last updated:** 29 November 2026
 **Developer:** CodingHubTR · **Email:** mhmtkckkc@gmail.com
 
 A Muslim's Day ("Müslümanın Bir Günü") is a free app for prayer times, daily worship reminders, the Qur'an, dhikr and the qibla. In short: **no ads, no subscriptions, no account, no tracking.** Your personal data stays on your phone; we keep no records about you on any server.
@@ -109,14 +107,14 @@ Uninstalling the app, or clearing its data in your phone's settings, permanently
 
 ## 3. Location
 
-- **Why:** to calculate prayer times, find the qibla direction and show nearby mosques.
+- **Why:** to calculate prayer times and find the qibla direction.
 - **How:** location is taken only while the app is open; there is no background location tracking. It is processed on your phone and not stored anywhere.
-- **What leaves the phone:** for prayer times, only a location rounded to about 1 km (see section 5). For the mosque search, a search centre rounded to about 100 m and the 5 km search area. Place names are written using your phone's own (Android) address lookup.
+- **What leaves the phone:** for prayer times, only a location rounded to about 1 km (see section 5). Place names are written using your phone's own (Android) address lookup.
 - If you do not grant location permission, you can choose your place by hand.
 
 ## 4. Notifications and alarms
 
-Adhan and reminder notifications are scheduled and created on your phone. No information is sent to any server for this. You can turn notifications off in Settings at any time.
+Prayer-time and reminder notifications are scheduled and created on your phone. No information is sent to any server for this. You can turn notifications off in Settings at any time.
 
 ## 5. When the app goes online
 
@@ -126,10 +124,8 @@ The app connects to the internet only to download the content below. No informat
 | --- | --- | --- |
 | api.aladhan.com | Prayer times | Location rounded to about 1 km, month, calculation method |
 | ezanvakti.emushaf.net | Diyanet times for Turkey (when the Diyanet method is chosen) | Only the province / district number |
-| OpenStreetMap servers (nominatim.openstreetmap.org, overpass-api.de, overpass.kumi.systems, overpass.private.coffee, maps.mail.ru) | Nearby mosques | Search centre rounded to about 100 m and the search area |
 | api.alquran.cloud, everyayah.com | Qur'an text, translation and recitation | Surah and verse number |
 | cdn.jsdelivr.net | Hadith of the day | Hadith number and language |
-| upload.wikimedia.org | Adhan sounds | The adhan sound chosen |
 
 ## 6. Voluntary support (donations)
 
@@ -143,10 +139,10 @@ The app is completely free. If you choose to support it, the donation is made th
 
 | Permission | Why |
 | --- | --- |
-| Location (approximate / precise) | Prayer times, qibla and nearby mosques |
+| Location (approximate / precise) | Prayer times and qibla |
 | Internet | Downloading the content in section 5 |
-| Post notifications | Adhan and daily reminders |
-| Exact alarms, run at startup, wake lock, vibration | Adhan and reminders on time; set again after the phone restarts |
+| Post notifications | Prayer-time notifications and daily reminders |
+| Exact alarms, run at startup, wake lock, vibration | Prayer-time notifications and reminders on time; set again after the phone restarts |
 | Foreground service (media playback) | Qur'an recitation keeps playing with the screen off |
 | Google Play billing | Voluntary donations |
 

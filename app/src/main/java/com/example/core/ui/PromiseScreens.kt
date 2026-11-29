@@ -178,7 +178,7 @@ fun PromiseScreen(onBack: () -> Unit, onSupport: () -> Unit) {
         item {
             PromiseSection(Icons.Outlined.Public, stringResource(R.string.promise_sec_internet)) {
                 Body(stringResource(R.string.promise_internet_intro))
-                listOf(R.string.promise_net_times, R.string.promise_net_quran, R.string.promise_net_mosques, R.string.promise_net_place).forEach {
+                listOf(R.string.promise_net_times, R.string.promise_net_quran, R.string.promise_net_place).forEach {
                     Row(verticalAlignment = Alignment.Top) {
                         Text("•", color = Sky.Teal, fontSize = 14.sp, modifier = Modifier.padding(end = 8.dp))
                         Body(stringResource(it))
