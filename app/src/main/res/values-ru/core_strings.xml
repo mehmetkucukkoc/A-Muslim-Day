@@ -651,7 +651,7 @@
     <string name="ob_method_note">Метод расчёта выбирается по вашему местоположению. Всё можно изменить позже в Настройках.</string>
     <string name="ob_perm_title">Два небольших разрешения</string>
     <string name="ob_perm_location">Местоположение: для времени намаза и киблы. Оно остаётся на этом телефоне и нигде не сохраняется.</string>
-    <string name="ob_perm_notif">Уведомления: для азана и ежедневных напоминаний. Их можно отключить в Настройках в любой момент.</string>
+    <string name="ob_perm_notif">Уведомления: о времени намаза и ежедневных напоминаний. Их можно отключить в Настройках в любой момент.</string>
     <string name="ob_next">Далее</string>
     <string name="ob_start">Начать</string>
     <string name="set_backup">Резервная копия</string>

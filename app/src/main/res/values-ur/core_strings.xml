@@ -651,7 +651,7 @@
     <string name="ob_method_note">حساب کا طریقہ آپ کے مقام سے چنا جاتا ہے۔ بعد میں ترتیبات سے سب بدل سکتے ہیں۔</string>
     <string name="ob_perm_title">دو چھوٹی اجازتیں</string>
     <string name="ob_perm_location">مقام: نماز کے اوقات اور قبلہ کے لیے۔ آپ کا مقام اسی فون پر رہتا ہے، کہیں محفوظ نہیں ہوتا۔</string>
-    <string name="ob_perm_notif">اطلاعات: اذان اور روزانہ یاد دہانیوں کے لیے۔ ترتیبات سے کبھی بھی بند کر سکتے ہیں۔</string>
+    <string name="ob_perm_notif">اطلاعات: نماز کے اوقات اور روزانہ یاد دہانیوں کے لیے۔ ترتیبات سے کبھی بھی بند کر سکتے ہیں۔</string>
     <string name="ob_next">جاری رکھیں</string>
     <string name="ob_start">شروع کریں</string>
     <string name="set_backup">بیک اپ</string>

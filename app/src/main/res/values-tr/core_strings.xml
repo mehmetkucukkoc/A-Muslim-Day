@@ -651,7 +651,7 @@
     <string name="ob_method_note">Hesap yöntemi konumunuza göre seçilir. Hepsini sonra Ayarlar\'dan değiştirebilirsiniz.</string>
     <string name="ob_perm_title">İki küçük izin</string>
     <string name="ob_perm_location">Konum: namaz vakitleri ve kıble için. Konumunuz telefonda kalır, hiçbir yere kaydedilmez.</string>
-    <string name="ob_perm_notif">Bildirim: ezan ve günlük hatırlatmalar için. İstediğiniz zaman Ayarlar\'dan kapatabilirsiniz.</string>
+    <string name="ob_perm_notif">Bildirim: namaz vakitleri ve günlük hatırlatmalar için. İstediğiniz zaman Ayarlar\'dan kapatabilirsiniz.</string>
     <string name="ob_next">Devam</string>
     <string name="ob_start">Başlayalım</string>
     <string name="set_backup">Yedekle</string>

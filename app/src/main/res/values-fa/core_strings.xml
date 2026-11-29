@@ -651,7 +651,7 @@
     <string name="ob_method_note">روش محاسبه از روی موقعیت شما انتخاب می‌شود. بعداً همه را در تنظیمات می‌توانید تغییر دهید.</string>
     <string name="ob_perm_title">دو اجازه کوچک</string>
     <string name="ob_perm_location">موقعیت: برای اوقات نماز و قبله. موقعیت شما روی همین گوشی می‌ماند و جایی ذخیره نمی‌شود.</string>
-    <string name="ob_perm_notif">اعلان: برای اذان و یادآورهای روزانه. هر وقت خواستید از تنظیمات خاموشش کنید.</string>
+    <string name="ob_perm_notif">اعلان: برای اوقات نماز و یادآورهای روزانه. هر وقت خواستید از تنظیمات خاموشش کنید.</string>
     <string name="ob_next">ادامه</string>
     <string name="ob_start">شروع کنیم</string>
     <string name="set_backup">پشتیبان‌گیری</string>

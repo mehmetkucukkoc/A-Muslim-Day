@@ -651,7 +651,7 @@
     <string name="ob_method_note">La méthode de calcul est choisie selon votre position. Tout se modifie plus tard dans les Réglages.</string>
     <string name="ob_perm_title">Deux petites autorisations</string>
     <string name="ob_perm_location">Position : pour les horaires et la qibla. Votre position reste sur ce téléphone et n\'est enregistrée nulle part ailleurs.</string>
-    <string name="ob_perm_notif">Notifications : pour l\'adhan et les rappels du jour. Désactivables à tout moment dans les Réglages.</string>
+    <string name="ob_perm_notif">Notifications : pour les heures de prière et les rappels du jour. Désactivables à tout moment dans les Réglages.</string>
     <string name="ob_next">Continuer</string>
     <string name="ob_start">Commencer</string>
     <string name="set_backup">Sauvegarder</string>

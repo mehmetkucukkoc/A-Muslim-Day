@@ -398,7 +398,11 @@ private fun SurahPage(
     val context = LocalContext.current
     val info = QuranTranslations.getLocalizedSurahInfo(surah.number, language)
     val listState = rememberLazyListState()
-    var verses by remember(surah.number) { mutableStateOf(surah.verses) }
+    // The bundled verses carry the Turkish meaning. In other languages, show no meaning until the
+    // reader's own one has loaded, so a Turkish line never flashes up in, say, the English app.
+    var verses by remember(surah.number, language) {
+        mutableStateOf(if (language == "tr") surah.verses else surah.verses.map { it.copy(turkishMeaning = "") })
+    }
     var loading by remember(surah.number) { mutableStateOf(false) }
     var failed by remember(surah.number) { mutableStateOf(false) }
     var retry by remember(surah.number) { mutableIntStateOf(0) }

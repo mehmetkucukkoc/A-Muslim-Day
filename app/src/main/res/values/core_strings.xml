@@ -424,7 +424,7 @@
     <string name="ob_method_note">The calculation method is picked from your location. You can change everything later in Settings.</string>
     <string name="ob_perm_title">Two small permissions</string>
     <string name="ob_perm_location">Location: for prayer times and the qibla. Your location stays on this phone and is never stored anywhere else.</string>
-    <string name="ob_perm_notif">Notifications: for the adhan and daily reminders. You can turn them off any time in Settings.</string>
+    <string name="ob_perm_notif">Notifications: for prayer times and daily reminders. You can turn them off any time in Settings.</string>
     <string name="ob_next">Continue</string>
     <string name="ob_start">Let\'s begin</string>
     <string name="set_backup">Back up</string>

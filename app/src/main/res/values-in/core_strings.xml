@@ -651,7 +651,7 @@
     <string name="ob_method_note">Metode perhitungan dipilih dari lokasi Anda. Semuanya bisa diubah nanti di Pengaturan.</string>
     <string name="ob_perm_title">Dua izin kecil</string>
     <string name="ob_perm_location">Lokasi: untuk jadwal salat dan kiblat. Lokasi Anda tetap di ponsel ini dan tidak disimpan di tempat lain.</string>
-    <string name="ob_perm_notif">Notifikasi: untuk azan dan pengingat harian. Bisa dimatikan kapan saja di Pengaturan.</string>
+    <string name="ob_perm_notif">Notifikasi: untuk waktu salat dan pengingat harian. Bisa dimatikan kapan saja di Pengaturan.</string>
     <string name="ob_next">Lanjut</string>
     <string name="ob_start">Mulai</string>
     <string name="set_backup">Cadangkan</string>

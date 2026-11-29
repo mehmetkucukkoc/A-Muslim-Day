@@ -651,7 +651,7 @@
     <string name="ob_method_note">تُختار طريقة الحساب حسب موقعك، ويمكنك تغيير كل شيء لاحقًا من الإعدادات.</string>
     <string name="ob_perm_title">إذنان صغيران</string>
     <string name="ob_perm_location">الموقع: لمواقيت الصلاة والقبلة. يبقى موقعك على هذا الهاتف ولا يُحفظ في أي مكان آخر.</string>
-    <string name="ob_perm_notif">الإشعارات: للأذان والتذكيرات اليومية. يمكنك إيقافها متى شئت من الإعدادات.</string>
+    <string name="ob_perm_notif">الإشعارات: لمواقيت الصلاة والتذكيرات اليومية. يمكنك إيقافها متى شئت من الإعدادات.</string>
     <string name="ob_next">متابعة</string>
     <string name="ob_start">لنبدأ</string>
     <string name="set_backup">نسخ احتياطي</string>

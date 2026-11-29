@@ -651,7 +651,7 @@
     <string name="ob_method_note">Kaedah pengiraan dipilih mengikut lokasi anda. Semuanya boleh diubah kemudian dalam Tetapan.</string>
     <string name="ob_perm_title">Dua kebenaran kecil</string>
     <string name="ob_perm_location">Lokasi: untuk waktu solat dan kiblat. Lokasi anda kekal dalam telefon ini dan tidak disimpan di mana-mana.</string>
-    <string name="ob_perm_notif">Pemberitahuan: untuk azan dan peringatan harian. Boleh dimatikan bila-bila masa dalam Tetapan.</string>
+    <string name="ob_perm_notif">Pemberitahuan: untuk waktu solat dan peringatan harian. Boleh dimatikan bila-bila masa dalam Tetapan.</string>
     <string name="ob_next">Teruskan</string>
     <string name="ob_start">Mula</string>
     <string name="set_backup">Sandaran</string>
