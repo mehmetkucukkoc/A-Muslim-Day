@@ -266,6 +266,7 @@ private fun PermissionsStep() {
     Spacer(Modifier.height(22.dp))
     PermissionCard(Icons.Outlined.LocationOn, stringResource(R.string.ob_perm_location))
     Spacer(Modifier.height(12.dp))
+    // Prayer-time notifications use the phone's own sound; there is no adhan any more.
     PermissionCard(Icons.Outlined.NotificationsActive, stringResource(R.string.ob_perm_notif))
 }
 
