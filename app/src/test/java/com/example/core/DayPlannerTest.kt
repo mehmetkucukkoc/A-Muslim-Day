@@ -99,10 +99,13 @@ class DayPlannerTest {
     }
 
     @Test
-    fun `essential density keeps only fard and wajib`() {
-        val plan = DayPlanner.plan(ctx(LocalDate.of(2026, 11, 25), base.copy(density = Density.ESSENTIAL)))
-        assertTrue(plan.isNotEmpty())
-        assertTrue(plan.all { it.level.rank <= 1 })
+    fun `essential density notifies only fard and wajib but the list keeps everything`() {
+        val c = ctx(LocalDate.of(2026, 11, 25), base.copy(density = Density.ESSENTIAL))
+        val notified = DayPlanner.plan(c, forNotifications = true)
+        assertTrue(notified.isNotEmpty())
+        assertTrue(notified.all { it.level.rank <= 1 })
+        // The density setting is about reminders only; the Today list still shows the whole day.
+        assertTrue(DayPlanner.plan(c).any { it.level.rank > 1 })
     }
 
     @Test
