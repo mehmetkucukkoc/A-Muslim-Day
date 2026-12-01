@@ -1,8 +1,8 @@
 name: iOS release (TestFlight)
 
 # Builds a signed App Store build and uploads it to App Store Connect / TestFlight.
-# Runs only when started by hand (Actions -> "iOS release (TestFlight)" -> Run workflow), so
-# nothing is uploaded by accident. Uploading to TestFlight does not publish the app: the
+# Runs only when a tag like "ios-v1.0" is pushed (or when started by hand), so nothing is
+# uploaded by accident; the tag name gives the version shown in the App Store. Uploading to TestFlight does not publish the app: the
 # App Store release is a separate, manual step in App Store Connect.
 #
 # Repository secrets it needs (Settings -> Secrets and variables -> Actions):
@@ -13,6 +13,8 @@ name: iOS release (TestFlight)
 # The API key needs the "Admin" role so Xcode can create the signing certificate and the
 # provisioning profile in the cloud; no Mac or keychain work is needed.
 on:
+  push:
+    tags: ["ios-v*"]
   workflow_dispatch:
     inputs:
       version:
@@ -47,6 +49,12 @@ jobs:
           [ -z "$ISS" ] && missing="$missing ASC_ISSUER_ID"
           [ -z "$P8" ] && missing="$missing ASC_KEY_P8"
           if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing"; exit 1; fi
+
+      - name: Version
+        run: |
+          V="${{ github.event.inputs.version }}"
+          case "$GITHUB_REF_NAME" in ios-v*) V="${GITHUB_REF_NAME#ios-v}";; esac
+          echo "APP_VERSION=${V:-1.0}" >> "$GITHUB_ENV"
 
       - name: Pick Xcode
         run: |
@@ -85,10 +93,10 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KID.p8" \
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" \
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
-            MARKETING_VERSION="${{ github.event.inputs.version }}" CURRENT_PROJECT_VERSION="$BUILD" \
+            MARKETING_VERSION="$APP_VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
             2>&1 | tee archive.log | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
           grep -q "ARCHIVE SUCCEEDED" archive.log
-          echo "Version ${{ github.event.inputs.version }} ($BUILD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Version $APP_VERSION ($BUILD)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload to App Store Connect
         env:
