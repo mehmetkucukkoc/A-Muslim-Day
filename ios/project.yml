@@ -1,0 +1,44 @@
+name: AMuslimsDay
+options:
+  bundleIdPrefix: com.aistudio
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    DEVELOPMENT_TEAM: ""
+targets:
+  AMuslimsDay:
+    type: application
+    platform: iOS
+    sources:
+      - path: AMuslimsDay
+      # The Qur'an text and the Turkish meaning are shared with the Android app.
+      - path: ../app/src/main/assets/quran_uthmani.json
+        buildPhase: resources
+      - path: ../app/src/main/assets/quran_turkish.json
+        buildPhase: resources
+      - path: ../app/src/main/res/font/amiri.ttf
+        buildPhase: resources
+    preBuildScripts:
+      # The texts of all ten languages come straight from the Android string files, so a
+      # translation fixed once is fixed on both platforms.
+      - name: Sync Android strings
+        basedOnDependencyAnalysis: false
+        script: |
+          /usr/bin/python3 "${SRCROOT}/Scripts/sync_strings.py" "${SRCROOT}/../app/src/main/res" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aistudio.muslumaninbirgunu.vbrzkm
+        PRODUCT_NAME: AMuslimsDay
+        INFOPLIST_FILE: AMuslimsDay/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: NO
+        SUPPORTS_MACCATALYST: NO
