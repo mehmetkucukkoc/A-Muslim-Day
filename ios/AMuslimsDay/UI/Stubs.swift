@@ -29,3 +29,9 @@ struct OnboardingView: View {
     let onFinish: () -> Void
     var body: some View { Button(L("ob_start"), action: onFinish) }
 }
+struct MushafReader: View {
+    let startPage: Int
+    let onOpenSurah: (Int) -> Void
+    let onClose: () -> Void
+    var body: some View { Button(L("kh_open_page"), action: onClose) }
+}

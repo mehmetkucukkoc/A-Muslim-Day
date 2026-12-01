@@ -251,3 +251,40 @@ final class TrackerStore {
         if let data = try? JSONEncoder().encode(list) { fasts.set("fasts", String(data: data, encoding: .utf8)) }
     }
 }
+
+/// Saved verses, hadiths, du'as and names (the Android favorites table), kept on the phone.
+struct Favorite: Codable, Identifiable, Equatable {
+    let id: String       // e.g. "ayah_2_255", "esma_3"
+    let type: String     // AYAH, HADITH, DUA, TASBIHAT, CEVSEN, ESMAUL_HUSNA
+    let title: String
+    let arabic: String
+    let meaning: String
+    let source: String
+    let category: String
+    var createdAt: Double = Date().timeIntervalSince1970
+}
+
+final class FavoritesStore: ObservableObject {
+    static let shared = FavoritesStore()
+    private let key = "core_favorites.list"
+    @Published private(set) var items: [Favorite] = []
+
+    private init() {
+        if let data = UserDefaults.standard.data(forKey: key), let list = try? JSONDecoder().decode([Favorite].self, from: data) {
+            items = list
+        }
+    }
+
+    func contains(_ id: String) -> Bool { items.contains { $0.id == id } }
+
+    func toggle(_ f: Favorite) {
+        if contains(f.id) { items.removeAll { $0.id == f.id } } else { items.insert(f, at: 0) }
+        save()
+    }
+
+    func remove(_ id: String) { items.removeAll { $0.id == id }; save() }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(items) { UserDefaults.standard.set(data, forKey: key) }
+    }
+}
