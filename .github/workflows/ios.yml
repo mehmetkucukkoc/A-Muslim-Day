@@ -59,7 +59,10 @@ jobs:
         if: failure()
         run: |
           cd ios
-          grep -E "error:" build.log | sort -u | head -100 || true
+          echo "=== errors ==="
+          grep -iE "error[: ]" build.log | grep -v "^note" | sort -u | head -150 || true
+          echo "=== last lines ==="
+          tail -80 build.log
 
       - name: Screenshots
         run: bash ios/Scripts/screenshots.sh ios/build/Build/Products/Debug-iphonesimulator/AMuslimsDay.app shots

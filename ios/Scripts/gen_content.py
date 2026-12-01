@@ -164,3 +164,136 @@ for var in ["AFTER_PRAYER", "LA_ILAHA", "TASBIH", "MORNING_EVENING", "DUAS",
             "TSB_ALLAHUAKBAR", "TSB_TAHLIL", "TSB_TAHLIL10", "TSB_QULS"]:
     adhkar[var] = flatten(defs[var])
 dump("adhkar.json", adhkar)
+
+# ---- Texts of the first version's screens (five languages)
+src = read("ui/theme/AppStrings.kt")
+base = dict(re.findall(r'open val (\w+): String = "((?:\\.|[^"\\])*)"', src))
+legacy = {"tr": {k: json.loads('"' + v + '"') for k, v in base.items()}}
+for obj, code in [("EnglishStrings", "en"), ("ArabicStrings", "ar"), ("IndonesianStrings", "id"), ("UrduStrings", "ur")]:
+    m = re.search(r"object " + obj + r"\s*:\s*AppStrings\(\)\s*\{(.*?)\n\}", src, re.S)
+    vals = dict(legacy["tr"])
+    if m:
+        for k, v in re.findall(r'override val (\w+) get\(\) = "((?:\\.|[^"\\])*)"', m.group(1)):
+            vals[k] = json.loads('"' + v + '"')
+    legacy[code] = vals
+dump("legacy_strings.json", legacy)
+
+# ---- Hadiths in five languages
+src = read("util/HadithCatalog.kt")
+hadiths = {}
+for code, fn in [("tr", "getTurkishHadiths"), ("en", "getEnglishHadiths"), ("ar", "getArabicHadiths"), ("id", "getIndonesianHadiths"), ("ur", "getUrduHadiths")]:
+    items = find_value(src, rf"private fun {fn}\(s: AppStrings\): List<HadithModel> =")
+    out = []
+    for h in items:
+        kw = h["kw"]
+        out.append({k: kw[k] for k in ["id", "number", "arabic", "text", "narrator", "source", "categoryKey", "lesson"] if k in kw})
+    hadiths[code] = out
+dump("hadiths.json", hadiths)
+
+# ---- Ilmihal in five languages
+src = read("util/IlmihalCatalog.kt")
+ilm = {"topics": {}, "categories": {}}
+cats = find_value(src, r"fun getCategories\(lang: String\): List<String> =")["_when"]
+for code, var in [("tr", "turkishTopics"), ("en", "englishTopics"), ("ar", "arabicTopics"), ("id", "indonesianTopics"), ("ur", "urduTopics")]:
+    items = find_value(src, rf"private val {var}\s*=")
+    ilm["topics"][code] = [{k: v for k, v in it["kw"].items()} for it in items]
+    ilm["categories"][code] = cats.get(code, cats["else"])
+dump("ilmihal.json", ilm)
+
+# ---- Cevşen: the 101 chapters with reading and meaning, built exactly as CevsenCatalog.getBabs
+src = read("util/CevsenCatalog.kt")
+raw = [(m.group(1), json.loads('"' + m.group(2) + '"')) for m in re.finditer(r'RawCevsenItem\("(cevsen_\d+)", "((?:\\.|[^"\\])*)"\)', src)]
+meanings = find_value(src, r"private fun getBabMeaning\(babNumber: Int, lang: String\): String \{\s*return")["_when"]
+
+
+def body_of(fn):
+    i = src.index(fn)
+    j = src.index("{", i)
+    depth = 0
+    for k in range(j, len(src)):
+        depth += src[k] == "{"
+        depth -= src[k] == "}"
+        if depth == 0:
+            return src[j:k]
+
+
+def lang_branches(text):
+    """Splits `when (lang) { "en", "id" -> {...} else -> {...} }` into {lang: block}."""
+    out = {}
+    for m in re.finditer(r'((?:"[a-z]+"(?:,\s*)?)+|else)\s*->\s*\{', text):
+        start = m.end()
+        depth = 1
+        k = start
+        while depth:
+            depth += text[k] == "{"
+            depth -= text[k] == "}"
+            k += 1
+        block = text[start:k - 1]
+        keys = re.findall(r'"([a-z]+)"', m.group(1)) or ["else"]
+        for key in keys:
+            out[key] = block
+    return out
+
+
+def two_strings(block):
+    s = [json.loads('"' + x + '"') for x in re.findall(r'"((?:\\.|[^"\\])*)"', block)]
+    return s[0], s[1]  # (hallisna, ajirna)
+
+
+ref_read = {k: two_strings(v) for k, v in lang_branches(body_of("private fun getRefrainReading")).items() if k != "else"}
+ref_mean = {k: two_strings(v) for k, v in lang_branches(body_of("private fun getRefrainMeaning")).items()}
+translit_blocks = lang_branches(body_of("private fun getReadingAndMeaning"))
+translit = {k: [(json.loads('"' + a + '"'), json.loads('"' + b + '"')) for a, b in re.findall(r'\.replace\("((?:\\.|[^"\\])*)", "((?:\\.|[^"\\])*)"\)', v)]
+            for k, v in translit_blocks.items()}
+fmt_body = body_of("private fun formatArabicWithAyahSeparators")
+special = {int(n): json.loads('"' + t + '"') for n, t in re.findall(r'if \(babNumber == (\d+)\) \{\s*return "((?:\\.|[^"\\])*)"', fmt_body)}
+intro = [json.loads('"' + x + '"') for x in re.findall(r'"((?:\\.|[^"\\])*)"', fmt_body.split("introPrefixes = listOf(")[1].split(")")[0])]
+
+
+def fmt_arabic(body, n):
+    if n in special:
+        return special[n]
+    for p in intro:
+        if body.startswith(p):
+            rest = body[len(p):].strip().replace(" يَا ", " ۝ يَا ").replace(" يَٓا ", " ۝ يَٓا ")
+            return f"{p}:\n{rest} ۝"
+    return body.replace(" يَا ", " ۝ يَا ").replace(" يَٓا ", " ۝ يَٓا ") + " ۝"
+
+
+# The refrain strings, the "contains" tests and the Turkish refrain readings, taken verbatim from the source.
+getbabs = body_of("fun getBabs")
+lit = [json.loads('"' + x + '"') for x in re.findall(r'"((?:\\.|[^"\\])*)"', getbabs)]
+HALLISNA_MARK, LA_MARK = lit[0], lit[1]
+REF_LA_H, REF_LA_A, REF_YA_H, REF_YA_A = lit[2], lit[3], lit[4], lit[5]
+tr_block = lang_branches(body_of("private fun getRefrainReading"))["else"]
+tr_lit = [json.loads('"' + x + '"') for x in re.findall(r'"((?:\\.|[^"\\])*)"', tr_block)]
+# tr_lit: [startsWith-mark, la+hallisna, ya+hallisna, startsWith-mark, la+ajirna, ya+ajirna]
+
+cevsen = {}
+for code in ["tr", "en", "ar", "id", "ur"]:
+    titles = legacy[code]
+    out = []
+    for i, (_, full) in enumerate(raw):
+        n = i + 1
+        hallisna = HALLISNA_MARK in full
+        if LA_MARK in full:
+            refrain = REF_LA_H if hallisna else REF_LA_A
+        else:
+            refrain = REF_YA_H if hallisna else REF_YA_A
+        body = full.replace(refrain, "").strip()
+        if code in ref_read and code != "else":
+            rr = ref_read[code][0] if hallisna else ref_read[code][1]
+        else:
+            starts_la = refrain.startswith(tr_lit[0])
+            rr = (tr_lit[1] if starts_la else tr_lit[2]) if hallisna else (tr_lit[4] if starts_la else tr_lit[5])
+        rm = ref_mean.get(code, ref_mean["else"])
+        reading = body
+        for a, b in translit.get(code, translit["else"]):
+            reading = reading.replace(a, b)
+        mw = meanings.get(code, meanings["else"])["_when"]
+        meaning = mw.get(str(n), mw["else"])
+        title = titles["cevsenHatimeBabTitle"] if n == 101 else titles["cevsenGenericBabTitle"].replace("%d", str(n))
+        out.append({"n": n, "title": title, "ar": fmt_arabic(body, n), "refAr": refrain, "read": reading,
+                    "refRead": rr, "mean": meaning, "refMean": rm[0] if hallisna else rm[1]})
+    cevsen[code] = out
+dump("cevsen.json", cevsen)
