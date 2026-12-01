@@ -78,10 +78,10 @@ jobs:
           git config user.name "ios-ci"
           git config user.email "ios-ci@users.noreply.github.com"
           git fetch origin ios-screens || true
-          rm -rf /tmp/pub && mkdir -p /tmp/pub && cp shots/*.png /tmp/pub/
+          rm -rf /tmp/pub && mkdir -p /tmp/pub && cp shots/*.png /tmp/pub/; cp -r shots/crash shots/problems.txt /tmp/pub/ 2>/dev/null || true
           git checkout --orphan screens-tmp
           git rm -rf . > /dev/null
-          cp /tmp/pub/*.png .
-          git add *.png
+          cp -r /tmp/pub/. .
+          git add *.png; git add crash problems.txt 2>/dev/null || true
           git commit -m "Screenshots for ${GITHUB_SHA::7}"
           git push -f origin screens-tmp:ios-screens
