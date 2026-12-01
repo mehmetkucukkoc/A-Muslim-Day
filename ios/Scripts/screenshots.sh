@@ -37,7 +37,8 @@ shoot() { # lang tab name [appearance]
     sleep 1
     xcrun simctl launch "$DEVICE" "$BUNDLE" -AppleLanguages "($lang)" -AppleLocale "$lang" -demo YES -demoTab "$tab" > /dev/null
     # A plain launch screen compresses to ~90 KB; a rendered screen is far larger. Wait up to 40 s.
-    for i in $(seq 1 20); do
+    sleep 6   # never shoot the home screen left over from the previous launch
+    for i in $(seq 1 17); do
       sleep 2
       xcrun simctl io "$DEVICE" screenshot "$file" > /dev/null 2>&1
       size=$(stat -f%z "$file" 2>/dev/null || echo 0)
