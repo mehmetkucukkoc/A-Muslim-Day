@@ -131,7 +131,8 @@ def main():
                 fh.write(f'"{k}" = "{ios_escape(values[k])}";\n')
         with open(os.path.join(folder, "InfoPlist.strings"), "w", encoding="utf-8") as fh:
             fh.write(f'"NSLocationWhenInUseUsageDescription" = "{ios_escape(INFO_PLIST[code])}";\n')
-            fh.write(f'"CFBundleDisplayName" = "{ios_escape(values.get("intro_app_name", "A Muslim\'s Day"))}";\n')
+            display = ios_escape(values.get("intro_app_name", "A Muslim's Day"))
+            fh.write('"CFBundleDisplayName" = "' + display + '";\n')
     print(f"Synced {len(base)} strings into {len(LANGS)} languages")
 
 
