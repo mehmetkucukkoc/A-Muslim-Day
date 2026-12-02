@@ -7,6 +7,7 @@ on:
     branches: [ios]
     paths:
       - "ios/**"
+      - "!ios/AppStore/**"
       - "app/src/main/res/values*/**"
       - "app/src/main/assets/**"
       - ".github/workflows/ios.yml"

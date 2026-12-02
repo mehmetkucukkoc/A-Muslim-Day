@@ -1,8 +1,9 @@
 # App Store listing
 
-Texts for App Store Connect, one folder per language (`tr`, `en-US`; the other eight
-languages follow once these two are approved). Limits: name and subtitle 30 characters,
-keywords 100 bytes, promotional text 170 characters, description 4000 characters.
+Texts for App Store Connect, one folder per App Store locale: `tr`, `en-US`, `ar-SA`,
+`fr-FR`, `ru`, `id`, `ms`, `ur-PK`, `bn-BD`. The App Store has no Persian locale, so Persian
+speakers see the English listing; the app itself still runs in Persian. Limits: name and subtitle 30 characters,
+keywords 100 bytes (Arabic, Urdu, Russian and Bangla letters take 2–3 bytes each), promotional text 170 characters, description 4000 characters.
 
 ## App Store Connect answers
 
