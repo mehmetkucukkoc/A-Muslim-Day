@@ -167,7 +167,8 @@ fun DhikrScreen(
     var morning by rememberSaveable { mutableStateOf(LocalTime.now().isBefore(LocalTime.of(14, 0))) }
     var prayer by rememberSaveable { mutableIntStateOf(guessPrayer()) }
     var customs by remember { mutableStateOf(store.customs()) }
-    val counters = Adhkar.COUNTERS + customs.map { it.toDhikr() }
+    // The user's own dhikr come first, right under the "add your own" row, so they are easy to find.
+    val counters = customs.map { it.toDhikr() } + Adhkar.COUNTERS
     var selectedId by rememberSaveable {
         mutableStateOf(store.selected.takeIf { id -> counters.any { it.id == id } } ?: Adhkar.COUNTERS.first().id)
     }
@@ -201,8 +202,8 @@ fun DhikrScreen(
             }
             if (target >= 0) highlight = focus
         } else if (section == DhikrSection.DHIKR && (focus == "@morning" || focus == "@evening")) {
-            // header, counter, list title, the counters, the tracker link, then the morning/evening part
-            target = 4 + Adhkar.COUNTERS.size
+            // header, counter, list title, "add your own", the counters, the tracker link, then the morning/evening part
+            target = 5 + counters.size
         }
         if (target >= 0) {
             listState.scrollToItem(target)
@@ -258,6 +259,7 @@ fun DhikrScreen(
                     CounterCard(current, count = countOf(current.id), onSet = { setCount(current.id, it) })
                 }
                 item(key = "list_title") { GroupTitle(stringResource(R.string.dhikr_choose)) }
+                item(key = "add_custom") { AddCustomRow { adding = true } }
                 items(counters, key = { "c_" + it.id }) { d ->
                     val custom = customs.firstOrNull { it.id == d.id }
                     CounterRow(
@@ -269,7 +271,6 @@ fun DhikrScreen(
                         scope.launch { listState.animateScrollToItem(1) }
                     }
                 }
-                item(key = "add_custom") { AddCustomRow { adding = true } }
                 item(key = "tracker") { TrackerLink(onOpenTracker) }
                 val list = Adhkar.MORNING_EVENING.filter { it.time == TimeOfDay.BOTH || (it.time == TimeOfDay.MORNING) == morning }
                 val meKey: (Dhikr) -> String = { it.id + if (morning) "@m" else "@e" }
