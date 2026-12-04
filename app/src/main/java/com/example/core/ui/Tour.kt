@@ -73,11 +73,15 @@ fun Modifier.tourTarget(key: String): Modifier {
     return this.onGloballyPositioned { TourTargets.rects[key] = it.boundsInRoot() }
 }
 
-private class TourStep(val target: String, @StringRes val title: Int, @StringRes val body: Int)
+private class TourStep(
+    val target: String, @StringRes val title: Int, @StringRes val body: Int,
+    val extendDown: androidx.compose.ui.unit.Dp = 0.dp, val cardAbove: Boolean = false
+)
 
 private val STEPS = listOf(
     TourStep("dial", R.string.tour_dial_t, R.string.tour_dial_b),
-    TourStep("list", R.string.tour_list_t, R.string.tour_list_b),
+    // The list heading alone says little: the first rows under it are lit too, and the card goes above.
+    TourStep("list", R.string.tour_list_t, R.string.tour_list_b, extendDown = 210.dp, cardAbove = true),
     TourStep("calendar", R.string.tour_cal_t, R.string.tour_cal_b),
     TourStep("tab_1", R.string.tour_quran_t, R.string.tour_quran_b),
     TourStep("tab_2", R.string.tour_dhikr_t, R.string.tour_dhikr_b),
@@ -85,7 +89,12 @@ private val STEPS = listOf(
     TourStep("tab_4", R.string.tour_me_t, R.string.tour_me_b)
 )
 
+// Fixed colours, so the card reads the same over the light day sky and the dark Ramadan theme.
 private val TourGold = Color(0xFFFFD27A)
+private val TourCard = Color(0xFFFFFCF5)
+private val TourInk = Color(0xFF14204A)
+private val TourBody = Color(0xFF3A4570)
+private val TourMuted = Color(0xFF7A84A6)
 
 @Composable
 fun TourOverlay(onFinish: () -> Unit) {
@@ -108,7 +117,10 @@ fun TourOverlay(onFinish: () -> Unit) {
         val hole = TourTargets.rects[step.target]
             ?.translate(-origin.x, -origin.y)
             ?.takeIf { it.height > 0f && it.bottom > 0f && it.top < heightPx && it.width > 0f }
-            ?.let { Rect(it.left.coerceAtLeast(0f), it.top.coerceAtLeast(0f), it.right.coerceAtMost(widthPx), it.bottom.coerceAtMost(heightPx)) }
+            ?.let { r ->
+                val extra = with(density) { step.extendDown.toPx() }
+                Rect(r.left.coerceAtLeast(0f), r.top.coerceAtLeast(0f), r.right.coerceAtMost(widthPx), (r.bottom + extra).coerceAtMost(heightPx))
+            }
         val pad = with(density) { 6.dp.toPx() }
         val radius = with(density) { 16.dp.toPx() }
 
@@ -122,18 +134,18 @@ fun TourOverlay(onFinish: () -> Unit) {
         }
 
         val card: @Composable (Modifier) -> Unit = { m ->
-            Surface(shape = RoundedCornerShape(20.dp), color = Sky.Card, shadowElevation = 8.dp, modifier = m.widthIn(max = 420.dp).fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(20.dp), color = TourCard, shadowElevation = 8.dp, modifier = m.widthIn(max = 420.dp).fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.tour_step, index + 1, STEPS.size), fontSize = 12.sp, color = Sky.Muted)
-                    Text(stringResource(step.title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Sky.Ink)
-                    Text(stringResource(step.body), fontSize = 15.sp, lineHeight = 21.sp, color = Sky.InkSoft)
+                    Text(stringResource(R.string.tour_step, index + 1, STEPS.size), fontSize = 12.sp, color = TourMuted)
+                    Text(stringResource(step.title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = TourInk)
+                    Text(stringResource(step.body), fontSize = 15.sp, lineHeight = 21.sp, color = TourBody)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (!last) TextButton(onClick = onFinish) { Text(stringResource(R.string.tour_skip), color = Sky.Muted) }
+                        if (!last) TextButton(onClick = onFinish) { Text(stringResource(R.string.tour_skip), color = TourMuted) }
                         Spacer(Modifier.weight(1f))
-                        if (index > 0) TextButton(onClick = { index-- }) { Text(stringResource(R.string.tour_back), color = Sky.InkSoft) }
+                        if (index > 0) TextButton(onClick = { index-- }) { Text(stringResource(R.string.tour_back), color = TourBody) }
                         Button(
                             onClick = { if (last) onFinish() else index++ },
-                            colors = ButtonDefaults.buttonColors(containerColor = Sky.Ink, contentColor = Color.White)
+                            colors = ButtonDefaults.buttonColors(containerColor = TourGold, contentColor = TourInk)
                         ) { Text(stringResource(if (last) R.string.tour_done else R.string.tour_next)) }
                     }
                 }
@@ -143,7 +155,7 @@ fun TourOverlay(onFinish: () -> Unit) {
         val gap = 16.dp
         when {
             hole == null -> card(Modifier.align(Alignment.Center).padding(horizontal = 20.dp))
-            hole.center.y < heightPx / 2 -> {
+            !step.cardAbove && hole.center.y < heightPx / 2 -> {
                 val top = with(density) { (hole.bottom + pad).toDp() } + gap
                 card(Modifier.align(Alignment.TopCenter).padding(top = top, start = 20.dp, end = 20.dp))
             }
