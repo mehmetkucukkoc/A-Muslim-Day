@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RecordVoiceOver
@@ -313,6 +314,15 @@ fun QuranReaderScreen(
                     onToggle = { togglePlayer() },
                     onNext = { val v = playingVerse ?: 0; if (v < pSurah.verseCount) playVerse(pSurah.number, v + 1) },
                     onReciter = { showQari = true },
+                    onClosePlayer = {
+                        // Talk to the running service directly: starting it just to stop it is not allowed.
+                        val stop = QuranAudioPlayer.stopAction
+                        if (stop != null) stop() else {
+                            QuranAudioPlayer.isPlaying.value = false
+                            QuranAudioPlayer.currentSurah.value = null
+                            QuranAudioPlayer.currentVerse.value = null
+                        }
+                    },
                     // In the Qur'an tab the bar sits right on top of the bottom menu.
                     docked = onClose == null,
                     modifier = Modifier.align(Alignment.BottomCenter)
@@ -644,7 +654,8 @@ private fun PlayerBar(
     onNext: () -> Unit,
     onReciter: () -> Unit,
     modifier: Modifier,
-    docked: Boolean = false
+    docked: Boolean = false,
+    onClosePlayer: () -> Unit = {}
 ) {
     Surface(
         shape = if (docked) RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp) else RoundedCornerShape(28.dp),
@@ -682,6 +693,9 @@ private fun PlayerBar(
                 }
                 IconButton(onClick = onNext, enabled = verse < verseCount) {
                     Icon(Icons.Filled.SkipNext, contentDescription = stringResource(R.string.q_next), tint = Color.White.copy(alpha = if (verse < verseCount) 1f else 0.3f))
+                }
+                IconButton(onClick = onClosePlayer) {
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.q_close), tint = Color.White.copy(alpha = 0.85f))
                 }
             }
             LinearProgressIndicator(

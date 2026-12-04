@@ -61,11 +61,23 @@ import java.util.Locale
 private data class CalEvent(val title: String, val whenText: String, val accent: Color)
 
 @Composable
-fun CalendarScreen(hijriAdjust: Int, plannedFasts: Set<String>, modifier: Modifier = Modifier, embedded: Boolean = false) {
+fun CalendarScreen(
+    hijriAdjust: Int,
+    plannedFasts: Set<String>,
+    modifier: Modifier = Modifier,
+    embedded: Boolean = false,
+    /** Months and day numbers follow the Gregorian calendar, with the Hijri date small underneath. */
+    gregorian: Boolean = false
+) {
     val todayHijri = remember(hijriAdjust) { HijriCalendar.fromGregorian(LocalDate.now(), hijriAdjust) }
-    var year by remember { mutableStateOf(todayHijri.year) }
-    var month by remember { mutableStateOf(todayHijri.month) }
-    val days = remember(year, month, hijriAdjust) { HijriCalendar.monthDays(year, month, hijriAdjust) }
+    var year by remember(gregorian) { mutableStateOf(if (gregorian) LocalDate.now().year else todayHijri.year) }
+    var month by remember(gregorian) { mutableStateOf(if (gregorian) LocalDate.now().monthValue else todayHijri.month) }
+    val days = remember(year, month, hijriAdjust, gregorian) {
+        if (gregorian) {
+            val first = LocalDate.of(year, month, 1)
+            (0 until first.lengthOfMonth()).map { first.plusDays(it.toLong()) }.map { HijriCalendar.fromGregorian(it, hijriAdjust) to it }
+        } else HijriCalendar.monthDays(year, month, hijriAdjust)
+    }
     val today = LocalDate.now()
     val locale = appLocale()
     val SHORT = remember(locale) { DateTimeFormatter.ofPattern("d MMM", locale) }
@@ -128,15 +140,19 @@ fun CalendarScreen(hijriAdjust: Int, plannedFasts: Set<String>, modifier: Modifi
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(hijriMonth(month), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif)
+                        val monthName = if (gregorian) java.time.Month.of(month).getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale)
+                            .replaceFirstChar { it.titlecase(locale) } else hijriMonth(month)
+                        Text(monthName, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif)
                         Spacer(Modifier.width(8.dp))
                         Text("$year", color = CalGold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 4.dp))
                     }
                     if (days.isNotEmpty()) {
-                        Text(
-                            "${days.first().second.format(RANGE)} – ${days.last().second.format(RANGE)}",
-                            color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp
-                        )
+                        val span = if (gregorian) {
+                            val a = days.first().first
+                            val b = days.last().first
+                            "${a.day} ${hijriMonth(a.month)} – ${b.day} ${hijriMonth(b.month)} ${b.year}"
+                        } else "${days.first().second.format(RANGE)} – ${days.last().second.format(RANGE)}"
+                        Text(span, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
                     }
                 }
                 GlassArrow(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.prev_month)) { shift(-1) }
@@ -164,7 +180,7 @@ fun CalendarScreen(hijriAdjust: Int, plannedFasts: Set<String>, modifier: Modifi
                     for (i in 0 until 7) {
                         val cell = week.getOrNull(i)
                         Box(Modifier.weight(1f).height(50.dp), contentAlignment = Alignment.Center) {
-                            if (cell != null) DayCell(cell.first, cell.second, cell.second == today, plannedFasts.contains(cell.second.toString()), hijriAdjust)
+                            if (cell != null) DayCell(cell.first, cell.second, cell.second == today, plannedFasts.contains(cell.second.toString()), hijriAdjust, gregorian)
                         }
                     }
                 }
@@ -231,7 +247,7 @@ private fun GlassArrow(icon: ImageVector, label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DayCell(h: HijriDate, g: LocalDate, isToday: Boolean, planned: Boolean, hijriAdjust: Int) {
+private fun DayCell(h: HijriDate, g: LocalDate, isToday: Boolean, planned: Boolean, hijriAdjust: Int, gregorian: Boolean = false) {
     val white = SacredCalendar.isWhiteDay(h)
     val forbidden = SacredCalendar.isForbiddenFast(h)
     val next = HijriCalendar.fromGregorian(g.plusDays(1), hijriAdjust)
@@ -261,8 +277,10 @@ private fun DayCell(h: HijriDate, g: LocalDate, isToday: Boolean, planned: Boole
             verticalArrangement = Arrangement.Center
         ) {
             val fg = if (isToday) Color(0xFF1B1530) else Color.White
-            Text("${h.day}", fontSize = 15.sp, fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium, color = fg, lineHeight = 16.sp)
-            Text("${g.dayOfMonth}", fontSize = 9.sp, color = fg.copy(alpha = if (isToday) 0.7f else 0.45f), lineHeight = 10.sp)
+            val big = if (gregorian) g.dayOfMonth else h.day
+            val small = if (gregorian) h.day else g.dayOfMonth
+            Text("$big", fontSize = 15.sp, fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium, color = fg, lineHeight = 16.sp)
+            Text("$small", fontSize = 9.sp, color = fg.copy(alpha = if (isToday) 0.7f else 0.45f), lineHeight = 10.sp)
         }
         val dot = when {
             forbidden -> CalRed
@@ -334,7 +352,7 @@ private fun upcomingEvent(from: LocalDate, hijriAdjust: Int): Upcoming? {
  * the whole month.
  */
 @Composable
-fun CalendarStrip(hijriAdjust: Int, plannedFasts: Set<String>, onExpand: () -> Unit) {
+fun CalendarStrip(hijriAdjust: Int, plannedFasts: Set<String>, onExpand: () -> Unit, gregorian: Boolean = false) {
     val today = LocalDate.now()
     val locale = appLocale()
     val todayHijri = remember(hijriAdjust, today) { HijriCalendar.fromGregorian(today, hijriAdjust) }
@@ -350,11 +368,13 @@ fun CalendarStrip(hijriAdjust: Int, plannedFasts: Set<String>, onExpand: () -> U
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
+                val hijriText = "${todayHijri.day} ${hijriMonth(todayHijri.month)} ${todayHijri.year}"
+                val gregorianText = today.format(dateFmt)
                 Text(
-                    "${todayHijri.day} ${hijriMonth(todayHijri.month)} ${todayHijri.year}", color = Color.White, fontSize = 19.sp,
+                    if (gregorian) gregorianText else hijriText, color = Color.White, fontSize = 19.sp,
                     fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
-                Text(today.format(dateFmt), color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+                Text(if (gregorian) hijriText else gregorianText, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
             }
             Row(
                 Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
@@ -374,7 +394,7 @@ fun CalendarStrip(hijriAdjust: Int, plannedFasts: Set<String>, onExpand: () -> U
                     )
                     Spacer(Modifier.height(4.dp))
                     Box(Modifier.height(50.dp), contentAlignment = Alignment.Center) {
-                        DayCell(h, g, g == today, plannedFasts.contains(g.toString()), hijriAdjust)
+                        DayCell(h, g, g == today, plannedFasts.contains(g.toString()), hijriAdjust, gregorian)
                     }
                 }
             }

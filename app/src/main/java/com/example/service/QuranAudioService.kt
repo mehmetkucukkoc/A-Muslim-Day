@@ -44,6 +44,7 @@ class QuranAudioService : Service() {
                 override fun onSkipToNext() { handleNext() }
                 override fun onSkipToPrevious() { handlePrev() }
                 override fun onStop() { handleStop() }
+                override fun onCustomAction(action: String, extras: android.os.Bundle?) { if (action == ACTION_STOP) handleStop() }
             })
             isActive = true
         }
@@ -187,6 +188,9 @@ class QuranAudioService : Service() {
         mediaPlayer = null
         QuranAudioPlayer.isPlaying.value = false
         QuranAudioPlayer.isLoading.value = false
+        // Closing ends the session: the player bar in the app goes away too.
+        QuranAudioPlayer.currentSurah.value = null
+        QuranAudioPlayer.currentVerse.value = null
         stopForeground(true)
         stopSelf()
     }
@@ -215,6 +219,8 @@ class QuranAudioService : Service() {
             PlaybackState.Builder()
                 .setState(state, 0, 1f)
                 .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP)
+                // Newer Android media controls only show the session's own buttons: a "Close" one ends playback.
+                .addCustomAction(PlaybackState.CustomAction.Builder(ACTION_STOP, ctx.getString(R.string.q_close), android.R.drawable.ic_menu_close_clear_cancel).build())
                 .build()
         )
 
@@ -264,7 +270,7 @@ class QuranAudioService : Service() {
             .setStyle(
                 Notification.MediaStyle()
                     .setMediaSession(mediaSession.sessionToken)
-                    .setShowActionsInCompactView(0, 1, 2)
+                    .setShowActionsInCompactView(1, 2, 3)
             )
             .build()
 
@@ -273,6 +279,8 @@ class QuranAudioService : Service() {
         } else {
             startForeground(1, notification)
         }
+        // While paused the notification can be swiped away, which closes the player (delete intent).
+        if (!isPlaying) stopForeground(Service.STOP_FOREGROUND_DETACH)
     }
 
     private fun createNotificationChannel() {

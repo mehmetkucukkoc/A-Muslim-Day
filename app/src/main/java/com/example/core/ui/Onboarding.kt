@@ -42,6 +42,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Man
 import androidx.compose.material.icons.outlined.NightsStay
@@ -77,6 +78,7 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.core.model.Gender
 import com.example.core.model.Madhhab
+import com.example.core.model.CalendarType
 import com.example.core.model.Profile
 
 /** Whether the short first-run guide has been shown. */
@@ -89,7 +91,7 @@ object OnboardingStore {
 private val ObGold = Color(0xFFFFD27A)
 private val ObGoldDeep = Color(0xFFE8B04A)
 private val ObInk = Color(0xFF14204A)
-private const val STEPS = 3
+private const val STEPS = 4
 
 /**
  * Three short steps before any permission is asked: what the app promises, the two choices that
@@ -121,6 +123,7 @@ fun OnboardingScreen(profile: Profile, onSave: (Profile) -> Unit, onFinish: () -
                     when (s) {
                         0 -> WelcomeStep()
                         1 -> PrefsStep(profile, onSave)
+                        2 -> CalendarStep(profile, onSave)
                         else -> PermissionsStep()
                     }
                     Spacer(Modifier.height(12.dp))
@@ -216,6 +219,27 @@ private fun WelcomeStep() {
         PromiseTile(Icons.Outlined.NoAccounts, stringResource(R.string.promise_point_no_account), Modifier.weight(1f))
         PromiseTile(Icons.Outlined.PhoneAndroid, stringResource(R.string.promise_point_no_tracking), Modifier.weight(1f))
     }
+}
+
+/** Which calendar leads on the Today screen; the other is shown small underneath. */
+@Composable
+private fun CalendarStep(profile: Profile, onSave: (Profile) -> Unit) {
+    Emblem(Icons.Outlined.CalendarMonth, size = 170.dp)
+    Title(stringResource(R.string.ob_calendar_title))
+    Spacer(Modifier.height(8.dp))
+    Body(stringResource(R.string.ob_calendar_body))
+    Spacer(Modifier.height(20.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        CalendarType.values().forEach { c ->
+            ChoiceCard(stringResource(calendarName(c)), null, c == profile.calendar, Modifier.weight(1f)) { onSave(profile.copy(calendar = c)) }
+        }
+    }
+    Spacer(Modifier.height(14.dp))
+    Text(
+        stringResource(if (profile.calendar == CalendarType.HIJRI) R.string.calendar_hijri_d else R.string.calendar_gregorian_d),
+        color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable

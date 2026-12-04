@@ -39,6 +39,8 @@ class MyApplication : Application() {
         }
         com.example.core.notify.ReminderScheduler.createChannels(this)
         com.example.core.notify.ReminderScheduler.rescheduleAll(this)
+        // Automatic backup (every 24 hours at midnight unless the user chose otherwise).
+        runCatching { com.example.core.ui.AutoBackup.schedule(this) }
 
     }
 }

@@ -55,6 +55,8 @@ class DayContext(
     val excused get() = profile.excused
     val traveling get() = profile.traveling
     val male get() = profile.gender == Gender.MALE
+    /** Friday prayer and the Eid prayers apply unless the user said she is a woman. */
+    val notFemale get() = profile.gender != Gender.FEMALE
     val hanafi get() = profile.madhhab == Madhhab.HANAFI
     val ramadan get() = hijri.month == 9
 
@@ -81,6 +83,28 @@ class DayContext(
  * Builds the list of reminders for one day from the rule catalogue below. Every rule states its
  * ruling level; the user's density setting, mode switches and disabled rules filter the result.
  */
+/** The three times of day in which no prayer is performed (kerahat). */
+object Kerahat {
+    class Window(val id: String, val start: LocalDateTime, val end: LocalDateTime, @StringRes val title: Int, @StringRes val detail: Int)
+
+    private const val MINUTES = 45L
+
+    fun windows(day: DayTimes): List<Window> {
+        val sunrise = day.at(Prayer.SUNRISE)
+        val dhuhr = day.at(Prayer.DHUHR)
+        val maghrib = day.at(Prayer.MAGHRIB)
+        return listOf(
+            Window("kerahat_sunrise", sunrise, sunrise.plusMinutes(MINUTES), R.string.r_kerahat_sunrise, R.string.r_kerahat_sunrise_d),
+            Window("kerahat_zenith", dhuhr.minusMinutes(MINUTES), dhuhr, R.string.r_kerahat_zenith, R.string.r_kerahat_zenith_d),
+            Window("kerahat_sunset", maghrib.minusMinutes(MINUTES), maghrib, R.string.r_kerahat_sunset, R.string.r_kerahat_sunset_d)
+        )
+    }
+
+    /** The kerahat window [now] falls in, if any. */
+    fun current(now: LocalDateTime, day: DayTimes): Window? =
+        windows(day).firstOrNull { !now.isBefore(it.start) && now.isBefore(it.end) }
+}
+
 object DayPlanner {
 
     /**
@@ -128,8 +152,15 @@ object DayPlanner {
             add("duha", duha, R.string.r_duha, Level.NAFL, Kind.PRAYER, detail = R.string.r_duha_d, end = dhuhrStart.minusMinutes(45))
         }
 
+        // ---- Kerahat: times when no prayer is performed (warned 10 minutes ahead) ----
+        // Sunrise until the sun has risen (about 45 min), the sun at its zenith before Dhuhr, and the
+        // sun yellowing before sunset. The fard Asr of the day may still be prayed in the last one.
+        Kerahat.windows(ctx.today).forEach { w ->
+            add(w.id, w.start.minusMinutes(10), w.title, Level.FARD, Kind.WARNING, detail = w.detail, end = w.end)
+        }
+
         // ---- Friday ----
-        val jumuah = ctx.isFriday && ctx.male && !ctx.traveling
+        val jumuah = ctx.isFriday && ctx.notFemale && !ctx.traveling
         if (ctx.isFriday) {
             add("kahf", ctx.at(Prayer.SUNRISE, 90), R.string.r_kahf, Level.SUNNAH, Kind.QURAN)
             add("friday_salawat", ctx.at(Prayer.SUNRISE, 100), R.string.r_friday_salawat, Level.SUNNAH, Kind.DHIKR, notify = false, detail = R.string.r_friday_salawat_d)
@@ -165,7 +196,13 @@ object DayPlanner {
             add("maghrib_sunnah", ctx.at(Prayer.MAGHRIB, 1), R.string.r_maghrib_sunnah, Level.SUNNAH_MUAKKADAH, Kind.PRAYER, notify = false)
             add("tesbihat_maghrib", ctx.at(Prayer.MAGHRIB, 8), R.string.r_tesbihat_maghrib, Level.SUNNAH, Kind.DHIKR, notify = false, detail = R.string.r_after_prayer_dhikr_d)
             add("awwabin", ctx.at(Prayer.MAGHRIB, 25), R.string.r_awwabin, Level.NAFL, Kind.PRAYER, notify = false)
-            add("isha", ctx.at(Prayer.ISHA), if (ctx.traveling) R.string.r_isha_travel else R.string.r_isha, Level.FARD, Kind.PRAYER)
+            // Hanafi: 4 sunnah (ghayr muakkadah) + 4 fard + 2 sunnah, then witr.
+            if (ctx.hanafi && !ctx.traveling) add("isha_sunnah_before", ctx.at(Prayer.ISHA), R.string.r_isha_sunnah_before, Level.SUNNAH, Kind.PRAYER, notify = false, detail = R.string.r_isha_sunnah_before_d)
+            add(
+                "isha", ctx.at(Prayer.ISHA),
+                when { ctx.traveling -> R.string.r_isha_travel; ctx.hanafi -> R.string.r_isha; else -> R.string.r_isha_2 },
+                Level.FARD, Kind.PRAYER
+            )
             add("isha_sunnah", ctx.at(Prayer.ISHA, 1), R.string.r_isha_sunnah, Level.SUNNAH_MUAKKADAH, Kind.PRAYER, notify = false, detail = R.string.r_isha_sunnah_d)
             add("tesbihat_isha", ctx.at(Prayer.ISHA, 8), R.string.r_tesbihat_isha, Level.SUNNAH, Kind.DHIKR, notify = false, detail = R.string.r_after_prayer_dhikr_d)
             add("witr", ctx.at(Prayer.ISHA, 10), R.string.r_witr, witrLevel, Kind.PRAYER, notify = false)
@@ -208,7 +245,7 @@ object DayPlanner {
         }
         if (ctx.ramadan && h.day == 27) add("fitr_zakat", LocalDateTime.of(ctx.date, LocalTime.of(10, 0)), R.string.r_fitr_zakat, Level.WAJIB, Kind.EVENT)
         val eidLevel = if (ctx.hanafi) Level.WAJIB else Level.SUNNAH_MUAKKADAH
-        if (ctx.male && ((h.month == 10 && h.day == 1) || (h.month == 12 && h.day == 10))) {
+        if (ctx.notFemale && ((h.month == 10 && h.day == 1) || (h.month == 12 && h.day == 10))) {
             add("eid_prayer", ctx.at(Prayer.SUNRISE, 45), R.string.r_eid_prayer, eidLevel, Kind.PRAYER)
         }
         if (h.month == 10 && h.day == 2) add("shawwal", ctx.at(Prayer.SUNRISE, 60), R.string.r_shawwal, Level.SUNNAH, Kind.FAST)

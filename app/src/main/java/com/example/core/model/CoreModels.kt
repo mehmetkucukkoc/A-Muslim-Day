@@ -123,5 +123,9 @@ data class Profile(
     /** Rule ids the user switched off individually. */
     val disabledRules: Set<String> = emptySet(),
     /** Gregorian dates the user said "yes" to a voluntary fast (ISO yyyy-MM-dd). */
-    val plannedFasts: Set<String> = emptySet()
+    val plannedFasts: Set<String> = emptySet(),
+    /** Which calendar leads on the Today screen; the other one is shown small underneath. */
+    val calendar: CalendarType = CalendarType.HIJRI
 )
+
+enum class CalendarType { HIJRI, GREGORIAN }
