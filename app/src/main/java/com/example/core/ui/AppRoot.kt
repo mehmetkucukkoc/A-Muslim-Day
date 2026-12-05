@@ -146,12 +146,21 @@ fun AppRoot(todayVm: TodayViewModel = viewModel()) {
         return
     }
 
+    // The guided tour comes once the main screen has its times, after the first setup; it can be shown
+    // again from the Me tab, which brings the user back to Today for it.
+    LaunchedEffect(state.today != null) {
+        if (state.today != null && !TourStore.done(context)) TourStore.active = true
+    }
+    LaunchedEffect(TourStore.active) { if (TourStore.active) tab = 0 }
+
     CoreTheme {
+      Box(Modifier.fillMaxSize()) {
         Scaffold(
             bottomBar = {
                 NavigationBar(containerColor = Sky.Card) {
                     TABS.forEachIndexed { index, t ->
                         NavigationBarItem(
+                            modifier = Modifier.tourTarget("tab_$index"),
                             selected = tab == index,
                             onClick = { tab = index },
                             icon = { Icon(t.icon, contentDescription = null) },
@@ -232,6 +241,10 @@ fun AppRoot(todayVm: TodayViewModel = viewModel()) {
                 }
             }
         }
+        if (TourStore.active && tab == 0) {
+            TourOverlay(onFinish = { TourStore.markDone(context); TourStore.active = false })
+        }
+      }
     }
 }
 

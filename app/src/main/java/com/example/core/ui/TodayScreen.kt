@@ -75,10 +75,12 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.core.hijri.DayMode
 import com.example.core.hijri.SacredCalendar
+import com.example.core.model.CalendarType
 import com.example.core.model.DayTimes
 import com.example.core.model.Level
 import com.example.core.model.Prayer
 import com.example.core.rules.DayPlanner
+import com.example.core.rules.Kerahat
 import com.example.core.rules.Kind
 import com.example.core.rules.Reminder
 import java.time.Duration
@@ -166,9 +168,17 @@ fun TodayScreen(
     val upcoming = state.reminders.filter { r ->
         r != currentReminder && (r.time.isAfter(now) || (r.endTime?.isAfter(now) == true && r.kind != Kind.PRAYER))
     }
-    // The whole day stays on the list, from Tahajjud to Surat al-Mulk, so a missed act can still be
-    // ticked later. Only time-window warnings disappear once their moment has passed.
-    val wholeDay = state.reminders.filter { it.kind != Kind.WARNING || it.time.isAfter(now) }
+    // The list grows through the day: an act appears once the prayer time it belongs to has begun
+    // (Tahajjud, then Fajr up to Dhuhr, then Dhuhr up to Asr, and so on), and stays there so a missed
+    // act can still be ticked later. Time-window warnings disappear once their moment has passed;
+    // kerahat is shown in its own card instead of on the list.
+    val tahajjudStart = state.reminders.firstOrNull { it.ruleId == "tahajjud" }?.time
+    val wholeDay = state.reminders.filter {
+        !it.ruleId.startsWith("kerahat_") &&
+            (it.kind != Kind.WARNING || it.time.isAfter(now)) &&
+            !periodGate(it.time, today, tahajjudStart).isAfter(now)
+    }
+    val kerahat = Kerahat.current(now, today)
     val todayTimes = today
     val nowSection = sectionOf(now, todayTimes)
     val groups = wholeDay.groupBy { sectionOf(it.time, todayTimes) }
@@ -196,6 +206,9 @@ fun TodayScreen(
                 )
             }
         }
+        if (kerahat != null) {
+            item { KerahatCard(kerahat, now, dark) }
+        }
         if (currentReminder != null) {
             item {
                 NowCard(
@@ -209,7 +222,7 @@ fun TodayScreen(
         }
         item {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 20.dp, bottom = 4.dp),
+                modifier = Modifier.fillMaxWidth().tourTarget("list").padding(start = 24.dp, end = 12.dp, top = 20.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -268,14 +281,22 @@ fun TodayScreen(
             // The whole month by default; it can be folded down to the week.
             var calendarOpen by rememberSaveable { mutableStateOf(true) }
             if (calendarOpen) {
-                Column {
-                    CalendarScreen(hijriAdjust = state.profile.hijriAdjust, plannedFasts = state.profile.plannedFasts, embedded = true)
+                Column(Modifier.tourTarget("calendar")) {
+                    CalendarScreen(
+                        hijriAdjust = state.profile.hijriAdjust, plannedFasts = state.profile.plannedFasts, embedded = true,
+                        gregorian = state.profile.calendar == CalendarType.GREGORIAN
+                    )
                     TextButton(onClick = { calendarOpen = false }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                         Text(stringResource(R.string.cal_hide_month), color = if (dark) Color(0xFFC9D6FF) else Sky.InkSoft)
                     }
                 }
             } else {
-                CalendarStrip(hijriAdjust = state.profile.hijriAdjust, plannedFasts = state.profile.plannedFasts, onExpand = { calendarOpen = true })
+                Box(Modifier.tourTarget("calendar")) {
+                    CalendarStrip(
+                        hijriAdjust = state.profile.hijriAdjust, plannedFasts = state.profile.plannedFasts, onExpand = { calendarOpen = true },
+                        gregorian = state.profile.calendar == CalendarType.GREGORIAN
+                    )
+                }
             }
         }
         if (DonationNudge.mayAsk(context)) item { SupportStrip(dark = dark, onSupport = onOpenSupport) }
@@ -334,6 +355,7 @@ private fun SkyHeader(
         modifier = Modifier
             .fillMaxWidth()
             .height(340.dp)
+            .tourTarget("dial")
             .background(Brush.verticalGradient(listOf(colors[0], colors[1], colors[2]), endY = 290f * 3f))
     ) {
         SkyDial(now = now, today = today, marks = dialMarks(state), modifier = Modifier.fillMaxSize())
@@ -344,8 +366,6 @@ private fun SkyHeader(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 FitLineText(now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", appLocale())), fontSize = 13.sp, color = Color.White.copy(alpha = 0.8f), fontWeight = FontWeight.Medium)
-                FitLineText(stringResource(titleRes), fontSize = 44.sp, color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp, minScale = 0.62f)
-                Text(subtitle, color = Sky.SunText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Surface(
@@ -378,6 +398,19 @@ private fun SkyHeader(
                     }
                 }
             }
+        }
+
+        // The current prayer time and what is left of it sit in the empty space inside the arc, so they
+        // never cover the prayer names drawn along it.
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 66.dp)
+                .widthIn(max = 210.dp)
+        ) {
+            FitLineText(stringResource(titleRes), fontSize = 34.sp, color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp, minScale = 0.55f)
+            FitLineText(subtitle, fontSize = 14.sp, color = Sky.SunText, fontWeight = FontWeight.SemiBold)
         }
 
         if (hijri != null) {
@@ -479,6 +512,16 @@ private fun SkyDial(now: LocalDateTime, today: DayTimes, marks: List<DialMark>, 
             topLeft = arcTopLeft, size = arcSize,
             style = Stroke(width = 2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
         )
+        // Kerahat times, when no prayer is performed: a soft red stretch of the arc.
+        Kerahat.windows(today).forEach { w ->
+            val a = frac(w.start)
+            val b = frac(w.end)
+            if (b > a) drawArc(
+                color = Color(0xFFFF8A80).copy(alpha = 0.7f), startAngle = 180f + 180f * a, sweepAngle = 180f * (b - a),
+                useCenter = false, topLeft = arcTopLeft, size = arcSize,
+                style = Stroke(width = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            )
+        }
         drawRect(Color(0xFF0E1A2B).copy(alpha = 0.55f), topLeft = Offset(0f, horizonY), size = Size(size.width, size.height - horizonY))
 
         // Prayer dots and names. Names go outside the arc; when two prayers are close, the next name
@@ -525,6 +568,48 @@ private fun SkyDial(now: LocalDateTime, today: DayTimes, marks: List<DialMark>, 
     }
 }
 
+
+/**
+ * When the prayer time a moment belongs to begins: Tahajjud (the last third of the night), Fajr,
+ * Dhuhr, Asr, Maghrib or Isha. Moments before Tahajjud count from midnight.
+ */
+fun periodGate(t: LocalDateTime, day: DayTimes, tahajjud: LocalDateTime?): LocalDateTime {
+    val starts = listOfNotNull(
+        tahajjud,
+        day.at(Prayer.FAJR), day.at(Prayer.DHUHR), day.at(Prayer.ASR), day.at(Prayer.MAGHRIB), day.at(Prayer.ISHA)
+    ).sorted()
+    return starts.lastOrNull { !it.isAfter(t) } ?: t.toLocalDate().atStartOfDay()
+}
+
+/** Shown while a kerahat time is on: no prayer is performed now, and when it ends. */
+@Composable
+private fun KerahatCard(w: Kerahat.Window, now: LocalDateTime, dark: Boolean) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = if (dark) Color(0xFF3A1E2A) else Color(0xFFFFEDEA),
+        border = BorderStroke(1.dp, if (dark) Color(0xFF7A3B4F) else Color(0xFFF3B9AE)),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.kerahat_now),
+                    fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                    color = if (dark) Color(0xFFFFD6DE) else Color(0xFF8A2B1C),
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    stringResource(R.string.kerahat_ends_in, countdown(now, w.end)),
+                    fontSize = 12.sp, color = if (dark) Color(0xFFE9B9C4) else Color(0xFF9C4A3B), maxLines = 1
+                )
+            }
+            Text(
+                stringResource(w.detail), fontSize = 13.sp,
+                color = if (dark) Color(0xFFE9C9D0) else Color(0xFF6B3A31)
+            )
+        }
+    }
+}
 
 @Composable
 private fun NowCard(reminder: Reminder, periodEnd: LocalDateTime, done: Boolean, dark: Boolean, onToggle: () -> Unit) {

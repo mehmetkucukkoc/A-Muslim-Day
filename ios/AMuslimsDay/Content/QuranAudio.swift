@@ -99,6 +99,8 @@ final class QuranAudio: ObservableObject {
         playing = false; loading = false
         surah = nil; verse = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        // Closing ends the session: the lock-screen player goes away and other audio may resume.
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     func next() {
@@ -134,6 +136,7 @@ final class QuranAudio: ObservableObject {
         c.pauseCommand.addTarget { [weak self] _ in Task { @MainActor in self?.pause() }; return .success }
         c.nextTrackCommand.addTarget { [weak self] _ in Task { @MainActor in self?.next() }; return .success }
         c.previousTrackCommand.addTarget { [weak self] _ in Task { @MainActor in self?.previous() }; return .success }
+        c.stopCommand.addTarget { [weak self] _ in Task { @MainActor in self?.stop() }; return .success }
     }
 
     private func updateNowPlaying() {

@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -52,20 +54,23 @@ object Backup {
     fun fileName(): String = "muslims-day-backup-${LocalDate.now()}.zip"
 
     fun export(context: Context, uri: Uri): Boolean = runCatching {
+        context.contentResolver.openOutputStream(uri)!!.use { os -> writeZip(context, os) }
+    }.isSuccess
+
+    /** Packs the app's settings and records into [os] (also used by the automatic backup). */
+    fun writeZip(context: Context, os: java.io.OutputStream) {
         val dataDir = File(context.applicationInfo.dataDir)
-        context.contentResolver.openOutputStream(uri)!!.use { os ->
-            ZipOutputStream(os).use { zip ->
-                zip.putNextEntry(ZipEntry(MARKER)); zip.write("1".toByteArray()); zip.closeEntry()
-                DIRS.forEach { dir ->
-                    File(dataDir, dir).listFiles()?.filter { it.isFile }?.forEach { f ->
-                        zip.putNextEntry(ZipEntry("$dir/${f.name}"))
-                        f.inputStream().use { it.copyTo(zip) }
-                        zip.closeEntry()
-                    }
+        ZipOutputStream(os).use { zip ->
+            zip.putNextEntry(ZipEntry(MARKER)); zip.write("1".toByteArray()); zip.closeEntry()
+            DIRS.forEach { dir ->
+                File(dataDir, dir).listFiles()?.filter { it.isFile }?.forEach { f ->
+                    zip.putNextEntry(ZipEntry("$dir/${f.name}"))
+                    f.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
                 }
             }
         }
-    }.isSuccess
+    }
 
     /** Replaces the app's data with the backup. The app must restart right after. */
     fun restore(context: Context, uri: Uri): Boolean = runCatching {
@@ -119,6 +124,21 @@ fun BackupRows() {
     }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) pending = uri }
 
+    var interval by remember { mutableStateOf(AutoBackup.interval(context)) }
+    var folderLabel by remember { mutableStateOf(AutoBackup.folderLabel(context)) }
+    var last by remember { mutableStateOf(AutoBackup.lastBackup(context)) }
+    var choosing by remember { mutableStateOf(false) }
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        if (tree != null) {
+            AutoBackup.setFolder(context, tree)
+            folderLabel = AutoBackup.folderLabel(context)
+            // Write once right away so the user sees the file in the folder they picked.
+            Thread { if (AutoBackup.runNow(context)) last = AutoBackup.lastBackup(context) }.start()
+        }
+    }
+    val lastText = if (last > 0) java.time.Instant.ofEpochMilli(last).atZone(java.time.ZoneId.systemDefault())
+        .format(java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm", appLocale())) else null
+
     Column {
         BackupRow(Icons.Outlined.SaveAlt, stringResource(R.string.set_backup), stringResource(R.string.set_backup_d)) {
             exporter.launch(Backup.fileName())
@@ -126,6 +146,28 @@ fun BackupRows() {
         BackupRow(Icons.Outlined.CloudDownload, stringResource(R.string.set_restore), stringResource(R.string.set_restore_d)) {
             importer.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
         }
+        BackupRow(
+            Icons.Outlined.Schedule, stringResource(R.string.ab_title),
+            stringResource(interval.title) + (lastText?.let { " · " + stringResource(R.string.ab_last, it) } ?: "")
+        ) { choosing = true }
+        if (interval != AutoBackup.Interval.OFF) {
+            BackupRow(Icons.Outlined.Folder, stringResource(R.string.ab_folder), folderLabel) { folderPicker.launch(null) }
+        }
+    }
+
+    if (choosing) {
+        val options = AutoBackup.Interval.values().toList()
+        ChoiceSheet(
+            title = stringResource(R.string.ab_title),
+            subtitle = stringResource(R.string.ab_subtitle),
+            options = options.map { SheetOption(stringResource(it.title)) },
+            selectedIndex = options.indexOf(interval),
+            onSelect = { i ->
+                interval = options[i]
+                AutoBackup.setInterval(context, options[i])
+            },
+            onDismiss = { choosing = false }
+        )
     }
 
     pending?.let { uri ->

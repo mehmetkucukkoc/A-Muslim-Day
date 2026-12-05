@@ -17,8 +17,8 @@ android {
     applicationId = "com.aistudio.muslumaninbirgunu.vbrzkm"
     minSdk = 26
     targetSdk = 36
-    versionCode = 20
-    versionName = "20.0"
+    versionCode = 21
+    versionName = "21.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -57,7 +57,14 @@ android {
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro", "proguard-app.pro")
       signingConfig = signingConfigs.getByName("release")
     }
-    debug { signingConfig = signingConfigs.getByName("debugConfig") }
+    debug {
+      signingConfig = signingConfigs.getByName("debugConfig")
+      // Preview builds (CI, -PpreviewBuild=true) install next to the Play version instead of replacing it.
+      if (project.findProperty("previewBuild") == "true") {
+        applicationIdSuffix = ".preview"
+        versionNameSuffix = "-preview"
+      }
+    }
   }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11

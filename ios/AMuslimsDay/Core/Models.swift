@@ -236,7 +236,11 @@ struct Profile: Equatable {
     var disabledRules: Set<String> = []
     /// Gregorian dates the user said "yes" to a voluntary fast (yyyy-MM-dd).
     var plannedFasts: Set<String> = []
+    /// Which calendar leads on the Today screen; the other one is shown small underneath.
+    var calendar: CalendarType = .hijri
 }
+
+enum CalendarType: String, CaseIterable, Codable { case hijri = "HIJRI", gregorian = "GREGORIAN" }
 
 extension Date {
     func adding(minutes: Int) -> Date { addingTimeInterval(TimeInterval(minutes * 60)) }

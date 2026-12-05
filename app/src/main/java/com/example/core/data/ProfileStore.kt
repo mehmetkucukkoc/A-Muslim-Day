@@ -2,6 +2,7 @@ package com.example.core.data
 
 import android.content.Context
 import com.example.core.model.CalcMethod
+import com.example.core.model.CalendarType
 import com.example.core.model.Density
 import com.example.core.model.Gender
 import com.example.core.model.Madhhab
@@ -41,7 +42,8 @@ class ProfileStore(context: Context) {
             excused = prefs.getBoolean("excused", false),
             bedtime = runCatching { LocalTime.parse(prefs.getString("bedtime", "22:30")) }.getOrDefault(LocalTime.of(22, 30)),
             disabledRules = prefs.getStringSet("disabled_rules", emptySet())?.toSet() ?: emptySet(),
-            plannedFasts = prefs.getStringSet("planned_fasts", emptySet())?.toSet() ?: emptySet()
+            plannedFasts = prefs.getStringSet("planned_fasts", emptySet())?.toSet() ?: emptySet(),
+            calendar = enumOr(prefs.getString("calendar", null), CalendarType.HIJRI)
         )
     }
 
@@ -64,6 +66,7 @@ class ProfileStore(context: Context) {
         tracker.setExcused(profile.excused)
         e.putString("bedtime", profile.bedtime.toString())
         e.putStringSet("disabled_rules", profile.disabledRules)
+        e.putString("calendar", profile.calendar.name)
         // Keep only upcoming planned fasts.
         val today = LocalDate.now().toString()
         e.putStringSet("planned_fasts", profile.plannedFasts.filter { it >= today }.toSet())

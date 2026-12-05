@@ -28,11 +28,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.Refresh
@@ -41,6 +43,8 @@ import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -162,9 +166,14 @@ fun DhikrScreen(
     }
     var morning by rememberSaveable { mutableStateOf(LocalTime.now().isBefore(LocalTime.of(14, 0))) }
     var prayer by rememberSaveable { mutableIntStateOf(guessPrayer()) }
+    var customs by remember { mutableStateOf(store.customs()) }
+    // The user's own dhikr come first, right under the "add your own" row, so they are easy to find.
+    val counters = customs.map { it.toDhikr() } + Adhkar.COUNTERS
     var selectedId by rememberSaveable {
-        mutableStateOf(store.selected.takeIf { id -> Adhkar.COUNTERS.any { it.id == id } } ?: Adhkar.COUNTERS.first().id)
+        mutableStateOf(store.selected.takeIf { id -> counters.any { it.id == id } } ?: Adhkar.COUNTERS.first().id)
     }
+    var editing by remember { mutableStateOf<CustomDhikr?>(null) }
+    var adding by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     var highlight by remember { mutableStateOf<String?>(null) }
 
@@ -193,8 +202,8 @@ fun DhikrScreen(
             }
             if (target >= 0) highlight = focus
         } else if (section == DhikrSection.DHIKR && (focus == "@morning" || focus == "@evening")) {
-            // header, counter, list title, the counters, the tracker link, then the morning/evening part
-            target = 4 + Adhkar.COUNTERS.size
+            // header, counter, list title, "add your own", the counters, the tracker link, then the morning/evening part
+            target = 5 + counters.size
         }
         if (target >= 0) {
             listState.scrollToItem(target)
@@ -245,13 +254,18 @@ fun DhikrScreen(
                 }
             }
             else -> {
-                val current = Adhkar.COUNTERS.firstOrNull { it.id == selectedId } ?: Adhkar.COUNTERS.first()
+                val current = counters.firstOrNull { it.id == selectedId } ?: Adhkar.COUNTERS.first()
                 item(key = "counter") {
                     CounterCard(current, count = countOf(current.id), onSet = { setCount(current.id, it) })
                 }
                 item(key = "list_title") { GroupTitle(stringResource(R.string.dhikr_choose)) }
-                items(Adhkar.COUNTERS, key = { "c_" + it.id }) { d ->
-                    CounterRow(d, count = countOf(d.id), selected = d.id == current.id) {
+                item(key = "add_custom") { AddCustomRow { adding = true } }
+                items(counters, key = { "c_" + it.id }) { d ->
+                    val custom = customs.firstOrNull { it.id == d.id }
+                    CounterRow(
+                        d, count = countOf(d.id), selected = d.id == current.id,
+                        onEdit = custom?.let { c -> { editing = c } }
+                    ) {
                         selectedId = d.id
                         store.selected = d.id
                         scope.launch { listState.animateScrollToItem(1) }
@@ -276,6 +290,105 @@ fun DhikrScreen(
             )
         }
     }
+
+    if (adding || editing != null) {
+        CustomDhikrDialog(
+            initial = editing,
+            onDismiss = { adding = false; editing = null },
+            onSave = { name, arabic, target ->
+                val e = editing
+                if (e == null) {
+                    val c = store.addCustom(name, arabic, target)
+                    selectedId = c.id
+                    store.selected = c.id
+                } else {
+                    store.updateCustom(e.copy(name = name.trim(), arabic = arabic.trim(), target = target))
+                }
+                customs = store.customs()
+                adding = false; editing = null
+                scope.launch { listState.animateScrollToItem(1) }
+            },
+            onDelete = editing?.let { e ->
+                {
+                    store.deleteCustom(e.id)
+                    customs = store.customs()
+                    if (selectedId == e.id) { selectedId = Adhkar.COUNTERS.first().id; store.selected = selectedId }
+                    editing = null
+                }
+            }
+        )
+    }
+}
+
+/** "Add your own dhikr" under the list of counters. */
+@Composable
+private fun AddCustomRow(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, GoldDeep.copy(alpha = 0.6f)),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Add, contentDescription = null, tint = Sky.AmberInk)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.dhikr_custom_add), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Sky.Ink)
+                Text(stringResource(R.string.dhikr_custom_add_d), fontSize = 12.sp, color = Sky.Muted)
+            }
+        }
+    }
+}
+
+/** Add or edit a user's own remembrance: its name, optional Arabic, and the target count. */
+@Composable
+private fun CustomDhikrDialog(
+    initial: CustomDhikr?,
+    onDismiss: () -> Unit,
+    onSave: (String, String, Int) -> Unit,
+    onDelete: (() -> Unit)?
+) {
+    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var arabic by remember { mutableStateOf(initial?.arabic ?: "") }
+    var target by remember { mutableStateOf((initial?.target ?: 100).toString()) }
+    val count = target.toIntOrNull()
+    val valid = name.isNotBlank() && count != null && count in 1..100_000
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Sky.Card,
+        title = { Text(stringResource(if (initial == null) R.string.dhikr_custom_add else R.string.dhikr_custom_edit), color = Sky.Ink) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.material3.OutlinedTextField(
+                    value = name, onValueChange = { name = it.take(80) }, singleLine = true,
+                    label = { Text(stringResource(R.string.dhikr_custom_name)) },
+                    placeholder = { Text("Subhanallahi ve bihamdihi") }
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = arabic, onValueChange = { arabic = it.take(200) },
+                    label = { Text(stringResource(R.string.dhikr_custom_arabic)) },
+                    textStyle = ArabicStyle.copy(fontSize = 20.sp)
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = target, onValueChange = { v -> target = v.filter { it.isDigit() }.take(6) }, singleLine = true,
+                    label = { Text(stringResource(R.string.dhikr_custom_count)) },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { if (valid) onSave(name, arabic, count!!) }, enabled = valid) {
+                Text(stringResource(R.string.dhikr_custom_save), color = if (valid) Sky.Ink else Sky.Muted)
+            }
+        },
+        dismissButton = {
+            Row {
+                if (onDelete != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.dhikr_custom_delete), color = Color(0xFFC0392B)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.kit_cancel), color = Sky.Muted) }
+            }
+        }
+    )
 }
 
 // ---- Header ----
@@ -461,8 +574,12 @@ private fun CounterCard(current: Dhikr, count: Int, onSet: (Int) -> Unit) {
                         current.arabic, style = ArabicStyle.copy(textAlign = TextAlign.Center), fontSize = 30.sp, lineHeight = 52.sp,
                         color = Color.White, modifier = Modifier.fillMaxWidth()
                     )
-                    Text(current.transliteration, fontSize = 14.sp, fontStyle = FontStyle.Italic, color = Color.White.copy(alpha = 0.75f), textAlign = TextAlign.Center)
-                    Text(stringResource(current.meaning), fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = 0.55f), textAlign = TextAlign.Center)
+                    if (current.transliteration.isNotBlank()) {
+                        Text(current.transliteration, fontSize = 14.sp, fontStyle = FontStyle.Italic, color = Color.White.copy(alpha = 0.75f), textAlign = TextAlign.Center)
+                    }
+                    if (current.meaning != 0) {
+                        Text(stringResource(current.meaning), fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = 0.55f), textAlign = TextAlign.Center)
+                    }
                     Spacer(Modifier.height(4.dp))
                     Box(Modifier.graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }) {
                         Ring(count = count, target = current.count)
@@ -480,14 +597,14 @@ private fun CounterCard(current: Dhikr, count: Int, onSet: (Int) -> Unit) {
             }
             PillButton(Icons.Outlined.Refresh, stringResource(R.string.dhikr_reset), Modifier.weight(1f)) { onSet(0) }
         }
-        Text(sourcesText(current), fontSize = 12.sp, color = Sky.Muted, modifier = Modifier.padding(horizontal = 6.dp))
+        if (current.sources.isNotEmpty()) Text(sourcesText(current), fontSize = 12.sp, color = Sky.Muted, modifier = Modifier.padding(horizontal = 6.dp))
         current.note?.let { Text(stringResource(it), fontSize = 13.sp, lineHeight = 19.sp, color = Sky.InkSoft, modifier = Modifier.padding(horizontal = 6.dp)) }
     }
 }
 
 /** One counted remembrance in the list: the text and how many times it is said. */
 @Composable
-private fun CounterRow(d: Dhikr, count: Int, selected: Boolean, onClick: () -> Unit) {
+private fun CounterRow(d: Dhikr, count: Int, selected: Boolean, onEdit: (() -> Unit)? = null, onClick: () -> Unit) {
     val done = count >= d.count
     Surface(
         onClick = onClick,
@@ -499,7 +616,14 @@ private fun CounterRow(d: Dhikr, count: Int, selected: Boolean, onClick: () -> U
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(d.arabic, style = ArabicStyle, fontSize = 19.sp, color = Sky.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
-                Text(d.transliteration, fontSize = 12.sp, fontStyle = FontStyle.Italic, color = Sky.InkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (d.transliteration.isNotBlank()) {
+                    Text(d.transliteration, fontSize = 12.sp, fontStyle = FontStyle.Italic, color = Sky.InkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            if (onEdit != null) {
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.dhikr_custom_edit), tint = Sky.Muted)
+                }
             }
             Spacer(Modifier.width(12.dp))
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {

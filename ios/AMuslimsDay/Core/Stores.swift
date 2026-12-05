@@ -52,6 +52,7 @@ final class ProfileStore {
         p.bedtime = ClockTime(prefs.string("bedtime") ?? "22:30") ?? ClockTime(22, 30)
         p.disabledRules = prefs.stringSet("disabled_rules")
         p.plannedFasts = prefs.stringSet("planned_fasts")
+        p.calendar = CalendarType(rawValue: prefs.string("calendar") ?? "") ?? .hijri
         return p
     }
 
@@ -73,6 +74,7 @@ final class ProfileStore {
         TrackerStore.shared.setExcused(p.excused)
         prefs.set("bedtime", p.bedtime.text)
         prefs.setSet("disabled_rules", p.disabledRules)
+        prefs.set("calendar", p.calendar.rawValue)
         // Keep only upcoming planned fasts.
         let today = LocalDay.today.description
         prefs.setSet("planned_fasts", p.plannedFasts.filter { $0 >= today })

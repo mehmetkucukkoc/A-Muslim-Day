@@ -24,6 +24,7 @@ struct AMuslimsDayApp: App {
         .onChange(of: phase) { p in
             if p == .active {
                 ProfileStore.shared.pruneDone()
+                AutoBackup.runIfDue()
                 Task { await Notifier.rescheduleAll() }
             }
         }

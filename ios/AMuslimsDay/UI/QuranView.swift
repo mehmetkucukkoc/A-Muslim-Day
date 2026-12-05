@@ -408,8 +408,8 @@ struct PlayerBar: View {
                 .frame(width: 44, height: 44)
                 Button { audio.next() } label: { Image(systemName: "forward.end.fill").foregroundColor(.white.opacity(v < count ? 1 : 0.3)).frame(width: 40, height: 40) }
                     .disabled(v >= count).accessibilityLabel(L("q_next"))
-                Button { audio.stop() } label: { Image(systemName: "xmark").foregroundColor(.white.opacity(0.6)).frame(width: 32, height: 40) }
-                    .accessibilityLabel(L("q_stop"))
+                Button { audio.stop() } label: { Image(systemName: "xmark").foregroundColor(.white.opacity(0.85)).frame(width: 32, height: 40) }
+                    .accessibilityLabel(L("q_close"))
             }
             ProgressView(value: Double(v), total: Double(max(count, 1))).tint(qGold)
         }

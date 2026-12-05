@@ -39,6 +39,8 @@ struct DayContext {
     var excused: Bool { profile.excused }
     var traveling: Bool { profile.traveling }
     var male: Bool { profile.gender == .male }
+    /// Friday prayer and the Eid prayers apply unless the user said she is a woman.
+    var notFemale: Bool { profile.gender != .female }
     var hanafi: Bool { profile.madhhab == .hanafi }
     var ramadan: Bool { hijri.month == 9 }
 
@@ -56,6 +58,27 @@ struct DayContext {
         let start = yesterday.at(.maghrib)
         let end = today.at(.fajr)
         return end.addingTimeInterval(-end.timeIntervalSince(start) / 3)
+    }
+}
+
+/// The three times of day in which no prayer is performed (kerahat).
+enum Kerahat {
+    struct Window { let id: String; let start: Date; let end: Date; let title: String; let detail: String }
+
+    private static let minutes = 45
+
+    static func windows(_ day: DayTimes) -> [Window] {
+        let sunrise = day.at(.sunrise), dhuhr = day.at(.dhuhr), maghrib = day.at(.maghrib)
+        return [
+            Window(id: "kerahat_sunrise", start: sunrise, end: sunrise.adding(minutes: minutes), title: "r_kerahat_sunrise", detail: "r_kerahat_sunrise_d"),
+            Window(id: "kerahat_zenith", start: dhuhr.adding(minutes: -minutes), end: dhuhr, title: "r_kerahat_zenith", detail: "r_kerahat_zenith_d"),
+            Window(id: "kerahat_sunset", start: maghrib.adding(minutes: -minutes), end: maghrib, title: "r_kerahat_sunset", detail: "r_kerahat_sunset_d"),
+        ]
+    }
+
+    /// The kerahat window `now` falls in, if any.
+    static func current(_ now: Date, _ day: DayTimes) -> Window? {
+        windows(day).first { now >= $0.start && now < $0.end }
     }
 }
 
@@ -99,8 +122,15 @@ enum DayPlanner {
             add("duha", duha, "r_duha", .nafl, .prayer, detail: "r_duha_d", end: dhuhrStart.adding(minutes: -45))
         }
 
+        // ---- Kerahat: times when no prayer is performed (warned 10 minutes ahead) ----
+        // Sunrise until the sun has risen (about 45 min), the sun at its zenith before Dhuhr, and the
+        // sun yellowing before sunset. The fard Asr of the day may still be prayed in the last one.
+        for w in Kerahat.windows(ctx.today) {
+            add(w.id, w.start.adding(minutes: -10), w.title, .fard, .warning, detail: w.detail, end: w.end)
+        }
+
         // ---- Friday ----
-        let jumuah = ctx.isFriday && ctx.male && !ctx.traveling
+        let jumuah = ctx.isFriday && ctx.notFemale && !ctx.traveling
         if ctx.isFriday {
             add("kahf", ctx.at(.sunrise, 90), "r_kahf", .sunnah, .quran)
             add("friday_salawat", ctx.at(.sunrise, 100), "r_friday_salawat", .sunnah, .dhikr, notify: false, detail: "r_friday_salawat_d")
@@ -135,7 +165,11 @@ enum DayPlanner {
             add("maghrib_sunnah", ctx.at(.maghrib, 1), "r_maghrib_sunnah", .sunnahMuakkadah, .prayer, notify: false)
             add("tesbihat_maghrib", ctx.at(.maghrib, 8), "r_tesbihat_maghrib", .sunnah, .dhikr, notify: false, detail: "r_after_prayer_dhikr_d")
             add("awwabin", ctx.at(.maghrib, 25), "r_awwabin", .nafl, .prayer, notify: false)
-            add("isha", ctx.at(.isha), ctx.traveling ? "r_isha_travel" : "r_isha", .fard, .prayer)
+            // Hanafi: 4 sunnah (ghayr muakkadah) + 4 fard + 2 sunnah, then witr.
+            if ctx.hanafi && !ctx.traveling {
+                add("isha_sunnah_before", ctx.at(.isha), "r_isha_sunnah_before", .sunnah, .prayer, notify: false, detail: "r_isha_sunnah_before_d")
+            }
+            add("isha", ctx.at(.isha), ctx.traveling ? "r_isha_travel" : (ctx.hanafi ? "r_isha" : "r_isha_2"), .fard, .prayer)
             add("isha_sunnah", ctx.at(.isha, 1), "r_isha_sunnah", .sunnahMuakkadah, .prayer, notify: false, detail: "r_isha_sunnah_d")
             add("tesbihat_isha", ctx.at(.isha, 8), "r_tesbihat_isha", .sunnah, .dhikr, notify: false, detail: "r_after_prayer_dhikr_d")
             add("witr", ctx.at(.isha, 10), "r_witr", witrLevel, .prayer, notify: false)
@@ -177,7 +211,7 @@ enum DayPlanner {
         }
         if ctx.ramadan && h.day == 27 { add("fitr_zakat", ctx.date.at(hour: 10, minute: 0), "r_fitr_zakat", .wajib, .event) }
         let eidLevel: Level = ctx.hanafi ? .wajib : .sunnahMuakkadah
-        if ctx.male && ((h.month == 10 && h.day == 1) || (h.month == 12 && h.day == 10)) {
+        if ctx.notFemale && ((h.month == 10 && h.day == 1) || (h.month == 12 && h.day == 10)) {
             add("eid_prayer", ctx.at(.sunrise, 45), "r_eid_prayer", eidLevel, .prayer)
         }
         if h.month == 10 && h.day == 2 { add("shawwal", ctx.at(.sunrise, 60), "r_shawwal", .sunnah, .fast) }

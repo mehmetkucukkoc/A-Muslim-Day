@@ -2,6 +2,15 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 func methodName(_ m: CalcMethod) -> String { L(m.labelKey) }
+var autoBackupLine: String {
+    let i = AutoBackup.interval
+    guard i != .off, let l = AutoBackup.last else { return L(i.title) }
+    let f = DateFormatter(); f.dateStyle = .short; f.timeStyle = .short; f.locale = Lang.shared.effective.locale
+    return L(i.title) + " · " + L("ab_last", f.string(from: l))
+}
+
+func calendarName(_ c: CalendarType) -> String { L(c == .hijri ? "calendar_hijri" : "calendar_gregorian") }
+
 func madhhabName(_ m: Madhhab) -> String {
     switch m { case .hanafi: return L("madhhab_hanafi"); case .shafii: return L("madhhab_shafii"); case .maliki: return L("madhhab_maliki"); case .hanbali: return L("madhhab_hanbali") }
 }
@@ -79,7 +88,7 @@ struct MeView: View {
     @State private var message: String?
     @State private var notifOK = true
 
-    enum MeSheet: String, Identifiable { case method, madhhab, gender, density, language, theme, textSize; var id: String { rawValue } }
+    enum MeSheet: String, Identifiable { case method, madhhab, gender, density, language, theme, textSize, calendar, autoBackup; var id: String { rawValue } }
 
     var body: some View {
         let p = model.profile
@@ -118,8 +127,12 @@ struct MeView: View {
                             .labelsHidden()
                     }
                     .padding(16)
+                    RowDivider()
+                    NavRow(title: L("set_calendar"), value: calendarName(p.calendar)) { sheet = .calendar }
                 }
                 .settingsGroup()
+
+                NotifTypeRows().settingsGroup()
 
                 VStack(spacing: 0) {
                     NavRow(title: L("set_language"), value: lang.stored == .system ? L("lang_system") : lang.stored.nativeName) { sheet = .language }
@@ -134,6 +147,8 @@ struct MeView: View {
                     NavRow(title: L("set_backup"), value: L("set_backup_d")) { exporting = true }
                     RowDivider()
                     NavRow(title: L("set_restore"), value: L("set_restore_d")) { importing = true }
+                    RowDivider()
+                    NavRow(title: L("ab_title"), value: autoBackupLine) { sheet = .autoBackup }
                 }
                 .settingsGroup()
 
@@ -167,8 +182,12 @@ struct MeView: View {
                 }
                 .settingsGroup()
 
-                VStack(spacing: 0) { NavRow(title: L("src_title"), value: L("src_row_d")) { showSources = true } }
-                    .settingsGroup()
+                VStack(spacing: 0) {
+                    NavRow(title: L("set_tour"), value: L("set_tour_d")) { TourStore.shared.startAgain() }
+                    RowDivider()
+                    NavRow(title: L("src_title"), value: L("src_row_d")) { showSources = true }
+                }
+                .settingsGroup()
                 Spacer().frame(height: 32)
             }
         }
@@ -206,6 +225,17 @@ struct MeView: View {
         case .method:
             ChoiceSheet(title: L("set_method"), subtitle: L("ob_method_note"), options: CalcMethod.allCases.map { SheetOption(title: methodName($0)) },
                         selected: CalcMethod.allCases.firstIndex(of: p.method) ?? 0) { i in var q = p; q.method = CalcMethod.allCases[i]; model.saveProfile(q, userChoseRules: true) }
+        case .calendar:
+            ChoiceSheet(title: L("set_calendar"), subtitle: L("set_calendar_d"),
+                        options: CalendarType.allCases.map { SheetOption(title: calendarName($0), detail: L($0 == .hijri ? "calendar_hijri_d" : "calendar_gregorian_d")) },
+                        selected: CalendarType.allCases.firstIndex(of: p.calendar) ?? 0) { i in var q = p; q.calendar = CalendarType.allCases[i]; model.saveProfile(q) }
+        case .autoBackup:
+            ChoiceSheet(title: L("ab_title"), subtitle: L("ab_subtitle"),
+                        options: AutoBackup.Interval.allCases.map { SheetOption(title: L($0.title)) },
+                        selected: AutoBackup.Interval.allCases.firstIndex(of: AutoBackup.interval) ?? 0) { i in
+                AutoBackup.interval = AutoBackup.Interval.allCases[i]
+                AutoBackup.runIfDue()
+            }
         case .madhhab:
             ChoiceSheet(title: L("set_madhhab"), subtitle: L("set_madhhab_d"),
                         options: Madhhab.allCases.map { SheetOption(title: madhhabName($0), detail: L($0 == .hanafi ? "madhhab_hanafi_d" : "madhhab_others_d")) },

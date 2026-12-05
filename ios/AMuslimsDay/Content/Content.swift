@@ -74,6 +74,22 @@ struct Dhikr: Identifiable, Equatable {
         group = DuaGroup(rawValue: d["group"] as? String ?? "")
         titleKey = d["title"] as? String
     }
+
+    /// A remembrance the user added: no meaning text or sources, counted like the built-in ones.
+    init(custom c: CustomDhikr) {
+        id = c.id
+        arabic = c.arabic.isEmpty ? c.name : c.arabic
+        translit = c.arabic.isEmpty ? "" : c.name
+        meaningKey = ""; count = c.target; sources = []; noteKey = nil
+        time = .both; group = nil; titleKey = nil
+    }
+}
+
+struct CustomDhikr: Codable, Identifiable, Equatable {
+    var id: String
+    var name: String
+    var arabic: String
+    var target: Int
 }
 
 enum Adhkar {

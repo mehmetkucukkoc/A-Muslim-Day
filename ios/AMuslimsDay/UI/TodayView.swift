@@ -79,7 +79,17 @@ struct TodayView: View {
         let (next, nextAt) = DayPlanner.nextPrayer(now, today, tomorrow)
         let currentId = period?.rawValue.lowercased()
         let current = model.reminders.first { $0.ruleId == currentId && $0.kind == .prayer }
-        let wholeDay = model.reminders.filter { $0.kind != .warning || $0.time > now }
+        // The list grows through the day: an act appears once the prayer time it belongs to has begun
+        // (Tahajjud, then Fajr up to Dhuhr, then Dhuhr up to Asr, and so on), and stays there so a missed
+        // act can still be ticked later. Time-window warnings disappear once their moment has passed;
+        // kerahat is shown in its own card instead of on the list.
+        let tahajjudStart = model.reminders.first { $0.ruleId == "tahajjud" }?.time
+        let wholeDay = model.reminders.filter {
+            !$0.ruleId.hasPrefix("kerahat_") && ($0.kind != .warning || $0.time > now) &&
+                periodGate($0.time, today, tahajjudStart) <= now
+        }
+        let kerahat = Kerahat.current(now, today)
+        let gregorian = model.profile.calendar == .gregorian
         let nowSection = sectionOf(now, today)
         let groups = Dictionary(grouping: wholeDay) { sectionOf($0.time, today) }
         let title = model.fastingToday && period == .isha && now < today.at(.fajr) ? L("r_suhoor") : prayerName(period)
@@ -91,12 +101,16 @@ struct TodayView: View {
                     Text(L("offline_times")).font(.system(size: 12)).foregroundColor(muted)
                         .padding(.leading, 24).padding(.top, 10)
                 }
+                if let k = kerahat {
+                    KerahatCard(window: k, now: now, dark: dark)
+                }
                 if let c = current {
                     NowCard(reminder: c, periodEnd: periodEnd, done: model.done.contains(c.id), dark: dark) { model.toggleDone(c) }
                 }
                 Text(L("coming_up").uppercased())
                     .font(.system(size: 12, weight: .semibold)).tracking(0.8).foregroundColor(muted)
                     .padding(.leading, 24).padding(.top, 20).padding(.bottom, 4)
+                    .tourTarget("list")
                 if wholeDay.isEmpty {
                     Text(L("nothing_left")).foregroundColor(muted).padding(.horizontal, 24).padding(.vertical, 12)
                 }
@@ -130,14 +144,15 @@ struct TodayView: View {
                 ContinueReadingCard(dark: dark)
                 VStack(spacing: 0) {
                     if calendarOpen {
-                        CalendarView(hijriAdjust: model.profile.hijriAdjust, plannedFasts: model.profile.plannedFasts, embedded: true)
+                        CalendarView(hijriAdjust: model.profile.hijriAdjust, plannedFasts: model.profile.plannedFasts, embedded: true, gregorian: gregorian)
                         Button(L("cal_hide_month")) { calendarOpen = false }
                             .foregroundColor(dark ? Color(hex: 0xC9D6FF) : Sky.inkSoft)
                             .frame(maxWidth: .infinity).padding(.vertical, 8)
                     } else {
-                        CalendarStrip(hijriAdjust: model.profile.hijriAdjust, plannedFasts: model.profile.plannedFasts) { calendarOpen = true }
+                        CalendarStrip(hijriAdjust: model.profile.hijriAdjust, plannedFasts: model.profile.plannedFasts, gregorian: gregorian) { calendarOpen = true }
                     }
                 }
+                .tourTarget("calendar")
                 if DonationNudge.mayAsk() && Donations.shared.available {
                     SupportStrip(dark: dark) { router.openTool = .support }
                 }
@@ -188,9 +203,6 @@ struct SkyHeader: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(dateLine).font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.8))
-                        Text(title).font(.system(size: 44, weight: .bold)).foregroundColor(.white)
-                            .lineLimit(1).minimumScaleFactor(0.62)
-                        Text(subtitle).font(.system(size: 15, weight: .semibold)).foregroundColor(Sky.sunText)
                     }
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 8) {
@@ -201,6 +213,16 @@ struct SkyHeader: View {
                 }
                 .padding(.horizontal, 24).padding(.top, 56)
                 Spacer()
+                // The current prayer time and what is left of it sit in the empty space inside the arc,
+                // so they never cover the prayer names drawn along it.
+                VStack(spacing: 2) {
+                    Text(title).font(.system(size: 34, weight: .bold)).foregroundColor(.white)
+                        .lineLimit(1).minimumScaleFactor(0.55)
+                    Text(subtitle).font(.system(size: 14, weight: .semibold)).foregroundColor(Sky.sunText)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: 210)
+                .padding(.bottom, 22)
                 if model.hijri != nil {
                     Text(modeLabel).font(.system(size: 12, weight: .semibold)).foregroundColor(.white)
                         .padding(.bottom, 14)
@@ -209,6 +231,7 @@ struct SkyHeader: View {
         }
         .frame(height: 340 + 44)
         .clipped()
+        .tourTarget("dial")
     }
 
     private var dateLine: String {
@@ -278,6 +301,14 @@ struct SkyDial: View {
                     .stroke(Color.white.opacity(0.28), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
                 Path { p in p.addArc(center: CGPoint(x: cx, y: horizonY), radius: r, startAngle: .degrees(180), endAngle: .degrees(180 + 180 * f), clockwise: false) }
                     .stroke(glow.opacity(0.6), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                // Kerahat times, when no prayer is performed: a soft red stretch of the arc.
+                ForEach(Array(Kerahat.windows(today).enumerated()), id: \.offset) { _, w in
+                    let a = frac(w.start, times), b = frac(w.end, times)
+                    if b > a {
+                        Path { p in p.addArc(center: CGPoint(x: cx, y: horizonY), radius: r, startAngle: .degrees(180 + 180 * a), endAngle: .degrees(180 + 180 * b), clockwise: false) }
+                            .stroke(Color(hex: 0xFF8A80).opacity(0.7), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    }
+                }
                 Rectangle().fill(Color(hex: 0x0E1A2B).opacity(0.55))
                     .frame(width: size.width, height: max(0, size.height - horizonY))
                     .position(x: cx, y: horizonY + (size.height - horizonY) / 2)
@@ -352,6 +383,39 @@ struct SkyDial: View {
 }
 
 // MARK: - Cards and rows
+
+/// When the prayer time a moment belongs to begins: Tahajjud (the last third of the night), Fajr,
+/// Dhuhr, Asr, Maghrib or Isha. Moments before Tahajjud count from midnight.
+func periodGate(_ t: Date, _ day: DayTimes, _ tahajjud: Date?) -> Date {
+    let starts = ([tahajjud] + [Prayer.fajr, .dhuhr, .asr, .maghrib, .isha].map { Optional(day.at($0)) })
+        .compactMap { $0 }.sorted()
+    return starts.last { $0 <= t } ?? Calendar.current.startOfDay(for: t)
+}
+
+/// Shown while a kerahat time is on: no prayer is performed now, and when it ends.
+struct KerahatCard: View {
+    let window: Kerahat.Window
+    let now: Date
+    let dark: Bool
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(L("kerahat_now")).font(.system(size: 16, weight: .bold))
+                    .foregroundColor(dark ? Color(hex: 0xFFD6DE) : Color(hex: 0x8A2B1C))
+                Spacer()
+                Text(L("kerahat_ends_in", countdown(now, window.end))).font(.system(size: 12)).lineLimit(1)
+                    .foregroundColor(dark ? Color(hex: 0xE9B9C4) : Color(hex: 0x9C4A3B))
+            }
+            Text(L(window.detail)).font(.system(size: 13))
+                .foregroundColor(dark ? Color(hex: 0xE9C9D0) : Color(hex: 0x6B3A31))
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20).fill(dark ? Color(hex: 0x3A1E2A) : Color(hex: 0xFFEDEA)))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(dark ? Color(hex: 0x7A3B4F) : Color(hex: 0xF3B9AE)))
+        .padding(.horizontal, 16).padding(.top, 16)
+    }
+}
 
 struct NowCard: View {
     let reminder: Reminder

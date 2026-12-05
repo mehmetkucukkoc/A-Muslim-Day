@@ -40,6 +40,11 @@ object ReminderScheduler {
     const val EXTRA_TITLE = "title"
     const val EXTRA_DETAIL = "detail"
     const val EXTRA_LEVEL = "level"
+    const val EXTRA_AT = "at"
+
+    /** A reminder delivered this much later than its time is stale (the phone slept, rebooted or
+     *  the clock changed) and is dropped, so several old reminders never arrive at once. */
+    const val STALE_AFTER_MS = 20 * 60 * 1000L
 
     const val CHANNEL_FARD = "core_fard"
     const val CHANNEL_SUNNAH = "core_sunnah"
@@ -77,7 +82,9 @@ object ReminderScheduler {
         val now = LocalDateTime.now()
         val today = LocalDate.now()
         val reminders = (repo.plan(today, profile) + repo.plan(today.plusDays(1), profile))
-            .filter { it.notify && it.time.isAfter(now) && !repo.profiles.isDone(it.id) }
+            .filter { NotifType.shouldNotify(context, it) && it.time.isAfter(now) && !repo.profiles.isDone(it.id) }
+            // One alarm per rule and moment, even if two rules produce the same entry.
+            .distinctBy { it.id }
 
         val codes = mutableSetOf<String>()
         reminders.forEach { r ->
@@ -88,6 +95,7 @@ object ReminderScheduler {
                 putExtra(EXTRA_TITLE, r.title)
                 putExtra(EXTRA_DETAIL, r.detail ?: 0)
                 putExtra(EXTRA_LEVEL, r.level.name)
+                putExtra(EXTRA_AT, millis(r.time))
             }
             val pi = PendingIntent.getBroadcast(context, code, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             setAlarm(alarms, millis(r.time), pi, exact = true)
@@ -219,6 +227,9 @@ class ReminderReceiver : BroadcastReceiver() {
                 val localized = AppLanguage.wrap(context)
                 // Already marked as done in the app: no need to remind.
                 if (com.example.core.data.ProfileStore(context).isDone(id)) return
+                // Delivered long after its time: drop it instead of piling up old reminders.
+                val at = intent.getLongExtra(ReminderScheduler.EXTRA_AT, 0L)
+                if (at > 0 && System.currentTimeMillis() - at > ReminderScheduler.STALE_AFTER_MS) return
                 ReminderScheduler.show(localized, id, title, detail, level)
             }
             ReminderScheduler.ACTION_REFRESH,

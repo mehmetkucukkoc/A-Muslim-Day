@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.core.model.CalcMethod
 import com.example.core.model.Density
+import com.example.core.model.CalendarType
 import com.example.core.model.Gender
 import com.example.core.model.Madhhab
 import com.example.core.model.Profile
@@ -102,6 +103,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
+}
+
+@StringRes fun calendarName(c: CalendarType): Int = when (c) {
+    CalendarType.HIJRI -> R.string.calendar_hijri
+    CalendarType.GREGORIAN -> R.string.calendar_gregorian
 }
 
 @StringRes fun densityTitle(d: Density): Int = when (d) {
@@ -226,6 +232,14 @@ fun MeScreen(
                     Text("+", fontSize = 22.sp, color = Sky.Ink)
                 }
             }
+            Divider()
+            ChoiceRow(
+                R.string.set_calendar, CalendarType.values().toList(), profile.calendar, { calendarName(it) },
+                subtitle = R.string.set_calendar_d,
+                detail = { if (it == CalendarType.HIJRI) R.string.calendar_hijri_d else R.string.calendar_gregorian_d }
+            ) {
+                onSave(profile.copy(calendar = it), false)
+            }
         }
 
         Group {
@@ -258,6 +272,8 @@ fun MeScreen(
             }
         }
 
+        Group { NotifTypeRows() }
+
 
         Group {
             ToggleRow(R.string.set_traveling, R.string.set_traveling_d, profile.traveling) {
@@ -273,7 +289,11 @@ fun MeScreen(
 
         ReliabilityCard()
 
-        Group { SourcesRow() }
+        Group {
+            NavRow(stringResource(R.string.set_tour), stringResource(R.string.set_tour_d)) { TourStore.startAgain() }
+            Divider()
+            SourcesRow()
+        }
         Spacer(Modifier.height(32.dp))
     }
 }

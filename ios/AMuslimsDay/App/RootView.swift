@@ -56,6 +56,7 @@ struct RootView: View {
     @StateObject private var model = TodayModel()
     @StateObject private var router = Router()
     @ObservedObject private var gratitude = Gratitude.shared
+    @ObservedObject private var tour = TourStore.shared
     @State private var onboarded = OnboardingStore.done || ProfileStore.shared.load().place != nil
 
     var body: some View {
@@ -112,6 +113,16 @@ struct RootView: View {
             }
         }
         .animation(.easeOut, value: gratitude.pending)
+        // The guided tour comes once the main screen has its times, after the first setup; it can be
+        // shown again from the Me tab, which brings the user back to Today for it.
+        .overlay {
+            if tour.active && router.tab == 0 { TourOverlay() }
+        }
+        .onChange(of: model.today != nil) { ready in
+            if ready && !tour.done && !Demo.on { tour.active = true }
+        }
+        .onChange(of: tour.active) { on in if on { router.tab = 0 } }
+        .onAppear { if model.today != nil && !tour.done && !Demo.on { tour.active = true } }
         .task {
             if Demo.on { router.tab = Demo.tab; return }
             // Location is refreshed on every start when allowed (times follow the traveller);

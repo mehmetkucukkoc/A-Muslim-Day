@@ -40,6 +40,18 @@ import java.util.Locale
  * Dhikr counts, kept on the phone. The count of each remembrance starts from zero every day; the
  * total of each day is kept (about a year) so the tracker can show streaks and history.
  */
+/** A remembrance the user added themselves, counted like the built-in ones. */
+data class CustomDhikr(val id: String, val name: String, val arabic: String, val target: Int) {
+    fun toDhikr(): com.example.core.content.Dhikr = com.example.core.content.Dhikr(
+        id = id,
+        arabic = arabic.ifBlank { name },
+        transliteration = if (arabic.isBlank()) "" else name,
+        meaning = 0,
+        count = target,
+        sources = emptyList()
+    )
+}
+
 class DhikrStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("core_dhikr", Context.MODE_PRIVATE)
     private val today = LocalDate.now()
@@ -87,6 +99,33 @@ class DhikrStore(context: Context) {
     var selected: String
         get() = prefs.getString("selected", "") ?: ""
         set(value) = prefs.edit().putString("selected", value).apply()
+
+    /** Remembrances the user added: a name, optional Arabic, and how many times to say it. */
+    fun customs(): List<CustomDhikr> = runCatching {
+        val arr = org.json.JSONArray(prefs.getString("custom_dhikr", "[]"))
+        (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            CustomDhikr(o.getString("id"), o.getString("name"), o.optString("arabic", ""), o.optInt("target", 33).coerceIn(1, 100_000))
+        }
+    }.getOrDefault(emptyList())
+
+    private fun saveCustoms(list: List<CustomDhikr>) {
+        val arr = org.json.JSONArray()
+        list.forEach { c ->
+            arr.put(org.json.JSONObject().put("id", c.id).put("name", c.name).put("arabic", c.arabic).put("target", c.target))
+        }
+        prefs.edit().putString("custom_dhikr", arr.toString()).apply()
+    }
+
+    fun addCustom(name: String, arabic: String, target: Int): CustomDhikr {
+        val c = CustomDhikr("custom_" + System.currentTimeMillis(), name.trim(), arabic.trim(), target.coerceIn(1, 100_000))
+        saveCustoms(customs() + c)
+        return c
+    }
+
+    fun updateCustom(c: CustomDhikr) = saveCustoms(customs().map { if (it.id == c.id) c else it })
+
+    fun deleteCustom(id: String) = saveCustoms(customs().filterNot { it.id == id })
 
     fun prune() {
         val keepFrom = today.minusDays(400)

@@ -40,6 +40,8 @@ struct CalendarView: View {
     let hijriAdjust: Int
     let plannedFasts: Set<String>
     let embedded: Bool
+    /// Months and day numbers follow the Gregorian calendar, with the Hijri date small underneath.
+    var gregorian: Bool = false
     @State private var year = 0
     @State private var month = 0
 
@@ -47,20 +49,23 @@ struct CalendarView: View {
 
     var body: some View {
         let todayH = HijriCalendar.fromGregorian(.today, adjust: hijriAdjust)
-        let y = year == 0 ? todayH.year : year
-        let m = month == 0 ? todayH.month : month
-        let days = HijriCalendar.monthDays(year: y, month: m, adjust: hijriAdjust)
+        let todayG = LocalDay.today
+        let y = year == 0 ? (gregorian ? todayG.year : todayH.year) : year
+        let m = month == 0 ? (gregorian ? todayG.month : todayH.month) : month
+        let days = gregorian ? gregorianMonth(y, m) : HijriCalendar.monthDays(year: y, month: m, adjust: hijriAdjust)
         let events = monthEvents(days)
         VStack(alignment: .leading, spacing: 0) {
             VStack(spacing: 0) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .lastTextBaseline, spacing: 8) {
-                            Text(hijriMonthName(m)).font(.system(size: 26, weight: .semibold, design: .serif)).foregroundColor(.white)
+                            Text(gregorian ? gregorianMonthName(m) : hijriMonthName(m)).font(.system(size: 26, weight: .semibold, design: .serif)).foregroundColor(.white)
                             Text("\(y)").font(.system(size: 15, weight: .semibold)).foregroundColor(calGold)
                         }
                         if let first = days.first, let last = days.last {
-                            Text("\(fmt(first.1, "dMMMyyyy")) – \(fmt(last.1, "dMMMyyyy"))").font(.system(size: 12)).foregroundColor(.white.opacity(0.55))
+                            Text(gregorian
+                                 ? "\(first.0.day) \(hijriMonthName(first.0.month)) – \(last.0.day) \(hijriMonthName(last.0.month)) \(last.0.year)"
+                                 : "\(fmt(first.1, "dMMMyyyy")) – \(fmt(last.1, "dMMMyyyy"))").font(.system(size: 12)).foregroundColor(.white.opacity(0.55))
                         }
                     }
                     Spacer()
@@ -82,7 +87,7 @@ struct CalendarView: View {
                         ForEach(0..<7) { i in
                             ZStack {
                                 if i < rows[r].count, let c = rows[r][i] {
-                                    DayCell(h: c.0, g: c.1, isToday: c.1 == .today, planned: plannedFasts.contains(c.1.description), adjust: hijriAdjust)
+                                    DayCell(h: c.0, g: c.1, isToday: c.1 == .today, planned: plannedFasts.contains(c.1.description), adjust: hijriAdjust, gregorian: gregorian)
                                 }
                             }
                             .frame(maxWidth: .infinity).frame(height: 50)
@@ -133,6 +138,18 @@ struct CalendarView: View {
         month = nm; year = ny
     }
 
+    private func gregorianMonth(_ y: Int, _ m: Int) -> [(HijriDate, LocalDay)] {
+        let first = LocalDay(year: y, month: m, day: 1)
+        let n = LocalDay.cal.range(of: .day, in: .month, for: first.noon)?.count ?? 30
+        return (0..<n).map { first.plus($0) }.map { (HijriCalendar.fromGregorian($0, adjust: hijriAdjust), $0) }
+    }
+
+    private func gregorianMonthName(_ m: Int) -> String {
+        let f = DateFormatter()
+        f.locale = Lang.shared.effective.locale
+        return f.standaloneMonthSymbols[m - 1].capitalized(with: f.locale)
+    }
+
     private func monthEvents(_ days: [(HijriDate, LocalDay)]) -> [Event] {
         var out: [Event] = []
         for (i, d) in days.enumerated() {
@@ -175,6 +192,7 @@ private struct DayCell: View {
     let isToday: Bool
     let planned: Bool
     let adjust: Int
+    var gregorian: Bool = false
 
     var body: some View {
         let white = SacredCalendar.isWhiteDay(h)
@@ -189,8 +207,8 @@ private struct DayCell: View {
             if holy { Circle().stroke(calNight, lineWidth: 1.5).frame(width: 40, height: 40) }
             else if planned { Circle().stroke(calTeal, lineWidth: 1.5).frame(width: 40, height: 40) }
             VStack(spacing: 0) {
-                Text("\(h.day)").font(.system(size: 15, weight: isToday ? .bold : .medium)).foregroundColor(fg)
-                Text("\(g.day)").font(.system(size: 9)).foregroundColor(fg.opacity(isToday ? 0.7 : 0.45))
+                Text("\(gregorian ? g.day : h.day)").font(.system(size: 15, weight: isToday ? .bold : .medium)).foregroundColor(fg)
+                Text("\(gregorian ? h.day : g.day)").font(.system(size: 9)).foregroundColor(fg.opacity(isToday ? 0.7 : 0.45))
             }
             if forbidden || monThu {
                 Circle().fill(forbidden ? calRed : calAmber).frame(width: 4, height: 4).offset(y: 23)
@@ -221,6 +239,7 @@ private struct Legend: View {
 struct CalendarStrip: View {
     let hijriAdjust: Int
     let plannedFasts: Set<String>
+    var gregorian: Bool = false
     let onExpand: () -> Void
 
     var body: some View {
@@ -234,8 +253,10 @@ struct CalendarStrip: View {
             VStack(spacing: 12) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(h.day) \(hijriMonthName(h.month)) \(h.year)").font(.system(size: 19, weight: .semibold, design: .serif)).foregroundColor(.white).lineLimit(1)
-                        Text(fmt(today, "dMMMMEEEE")).font(.system(size: 12)).foregroundColor(.white.opacity(0.55))
+                        let hijriText = "\(h.day) \(hijriMonthName(h.month)) \(h.year)"
+                        let gregorianText = fmt(today, "dMMMMEEEE")
+                        Text(gregorian ? gregorianText : hijriText).font(.system(size: 19, weight: .semibold, design: .serif)).foregroundColor(.white).lineLimit(1)
+                        Text(gregorian ? hijriText : gregorianText).font(.system(size: 12)).foregroundColor(.white.opacity(0.55))
                     }
                     Spacer()
                     HStack(spacing: 2) {
@@ -252,7 +273,7 @@ struct CalendarStrip: View {
                         VStack(spacing: 4) {
                             Text(names[i]).font(.system(size: 10, weight: .semibold)).foregroundColor(.white.opacity(0.45))
                             DayCell(h: HijriCalendar.fromGregorian(week[i], adjust: hijriAdjust), g: week[i], isToday: week[i] == today,
-                                    planned: plannedFasts.contains(week[i].description), adjust: hijriAdjust)
+                                    planned: plannedFasts.contains(week[i].description), adjust: hijriAdjust, gregorian: gregorian)
                                 .frame(height: 50)
                         }
                         .frame(maxWidth: .infinity)

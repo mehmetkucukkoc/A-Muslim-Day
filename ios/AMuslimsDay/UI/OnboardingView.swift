@@ -14,7 +14,7 @@ struct OnboardingView: View {
     @ObservedObject var model: TodayModel
     let onFinish: () -> Void
     @State private var step = 0
-    private let steps = 3
+    private let steps = 4
 
     var body: some View {
         VStack(spacing: 0) {
@@ -50,6 +50,7 @@ struct OnboardingView: View {
                     switch step {
                     case 0: welcome
                     case 1: prefs
+                    case 2: calendarStep
                     default: permissions
                     }
                 }
@@ -123,6 +124,24 @@ struct OnboardingView: View {
                 }
             }
             Text(L("ob_method_note")).font(.system(size: 13)).foregroundColor(.white.opacity(0.55)).multilineTextAlignment(.center).padding(.top, 18)
+        }
+    }
+
+    /// Which calendar leads on the Today screen; the other is shown small underneath.
+    private var calendarStep: some View {
+        let p = model.profile
+        return VStack(spacing: 0) {
+            Emblem(icon: "calendar", size: 170)
+            Title(text: L("ob_calendar_title"))
+            BodyText(text: L("ob_calendar_body")).padding(.top, 8)
+            HStack(spacing: 10) {
+                ForEach(CalendarType.allCases, id: \.self) { c in
+                    ChoiceCard(title: calendarName(c), icon: nil, selected: c == p.calendar) { var q = p; q.calendar = c; model.saveProfile(q) }
+                }
+            }
+            .padding(.top, 20)
+            Text(L(p.calendar == .hijri ? "calendar_hijri_d" : "calendar_gregorian_d")).font(.system(size: 13)).foregroundColor(.white.opacity(0.6))
+                .multilineTextAlignment(.center).padding(.top, 14)
         }
     }
 

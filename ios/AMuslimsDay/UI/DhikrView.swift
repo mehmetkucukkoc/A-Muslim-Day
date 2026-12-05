@@ -54,6 +54,28 @@ final class DhikrStore: ObservableObject {
         return best
     }
 
+    /// Remembrances the user added (same JSON key and shape as Android, so backups move between phones).
+    func customs() -> [CustomDhikr] {
+        guard let s = prefs.string("custom_dhikr"), let d = s.data(using: .utf8),
+              let list = try? JSONDecoder().decode([CustomDhikr].self, from: d) else { return [] }
+        return list.map { var c = $0; c.target = min(max(c.target, 1), 100_000); return c }
+    }
+    private func saveCustoms(_ list: [CustomDhikr]) {
+        if let d = try? JSONEncoder().encode(list) { prefs.set("custom_dhikr", String(decoding: d, as: UTF8.self)) }
+        version += 1
+    }
+    @discardableResult
+    func addCustom(name: String, arabic: String, target: Int) -> CustomDhikr {
+        let c = CustomDhikr(id: "custom_\(Int(Date().timeIntervalSince1970 * 1000))", name: name.trimmingCharacters(in: .whitespaces),
+                            arabic: arabic.trimmingCharacters(in: .whitespaces), target: min(max(target, 1), 100_000))
+        saveCustoms(customs() + [c])
+        return c
+    }
+    func updateCustom(_ c: CustomDhikr) { saveCustoms(customs().map { $0.id == c.id ? c : $0 }) }
+    func deleteCustom(_ id: String) { saveCustoms(customs().filter { $0.id != id }) }
+    /// The user's own dhikr first, then the built-in counters.
+    var counters: [Dhikr] { customs().map(Dhikr.init(custom:)) + Adhkar.counters }
+
     var selected: String {
         get { prefs.string("selected") ?? "" }
         set { prefs.set("selected", newValue) }
@@ -86,6 +108,7 @@ struct DhikrTab: View {
     @State private var morning = Calendar.current.component(.hour, from: Date()) < 14
     @State private var prayer = guessPrayer()
     @State private var selectedId = ""
+    @State private var editing: CustomDhikr?
     @State private var highlight: String?
 
     var body: some View {
@@ -105,10 +128,25 @@ struct DhikrTab: View {
             }
             .background(Sky.ground)
             .ignoresSafeArea(edges: .top)
+            .sheet(item: $editing) { e in
+                CustomDhikrSheet(initial: e, onSave: { name, arabic, target in
+                    if e.id.isEmpty {
+                        let c = store.addCustom(name: name, arabic: arabic, target: target)
+                        selectedId = c.id; store.selected = c.id
+                    } else {
+                        var u = e; u.name = name.trimmingCharacters(in: .whitespaces); u.arabic = arabic.trimmingCharacters(in: .whitespaces); u.target = target
+                        store.updateCustom(u)
+                    }
+                    withAnimation { proxy.scrollTo("counter", anchor: .top) }
+                }, onDelete: e.id.isEmpty ? nil : {
+                    store.deleteCustom(e.id)
+                    if selectedId == e.id { selectedId = Adhkar.counters.first?.id ?? ""; store.selected = selectedId }
+                })
+            }
             .onAppear {
                 store.prune()
                 if selectedId.isEmpty {
-                    selectedId = Adhkar.counters.contains { $0.id == store.selected } ? store.selected : (Adhkar.counters.first?.id ?? "")
+                    selectedId = store.counters.contains { $0.id == store.selected } ? store.selected : (Adhkar.counters.first?.id ?? "")
                 }
                 applyFocus(proxy)
             }
@@ -124,7 +162,7 @@ struct DhikrTab: View {
         if focus.hasPrefix("@p"), let p = Int(focus.dropFirst(2)) { prayer = min(4, max(0, p)) }
         else if focus == "@morning" { morning = true }
         else if focus == "@evening" { morning = false }
-        else if Adhkar.counters.contains(where: { $0.id == focus }) { selectedId = focus; store.selected = focus }
+        else if store.counters.contains(where: { $0.id == focus }) { selectedId = focus; store.selected = focus }
         Task {
             try? await Task.sleep(nanoseconds: 350_000_000)
             if router.dhikrSection == .duas && Adhkar.duas.contains(where: { $0.id == focus }) {
@@ -227,13 +265,17 @@ struct DhikrTab: View {
     // MARK: Counter and morning/evening
 
     @ViewBuilder private func dhikr(_ proxy: ScrollViewProxy) -> some View {
-        let current = Adhkar.counters.first { $0.id == selectedId } ?? Adhkar.counters.first
+        let counters = store.counters
+        let customs = store.customs()
+        let current = counters.first { $0.id == selectedId } ?? Adhkar.counters.first
         if let c = current {
             CounterCard(current: c, count: store.count(c.id)) { store.setCount(c.id, $0) }.id("counter")
         }
         GroupTitle(text: L("dhikr_choose"))
-        ForEach(Adhkar.counters) { d in
-            CounterRow(d: d, count: store.count(d.id), selected: d.id == current?.id) {
+        AddCustomRow { editing = CustomDhikr(id: "", name: "", arabic: "", target: 100) }
+        ForEach(counters) { d in
+            let custom = customs.first { $0.id == d.id }
+            CounterRow(d: d, count: store.count(d.id), selected: d.id == current?.id, onEdit: custom.map { c in { editing = c } }) {
                 selectedId = d.id
                 store.selected = d.id
                 withAnimation { proxy.scrollTo("counter", anchor: .top) }
@@ -458,8 +500,12 @@ struct CounterCard: View {
                 Text(L("dhikr_times", current.count)).font(.system(size: 12, weight: .semibold)).foregroundColor(gold)
                     .padding(.horizontal, 12).padding(.vertical, 5).background(Capsule().fill(Color.white.opacity(0.1)))
                 ArabicText(text: current.arabic, size: 30, color: .white, center: true)
-                Text(current.translit).font(.system(size: 14)).italic().foregroundColor(.white.opacity(0.75)).multilineTextAlignment(.center)
-                Text(current.meaning).font(.system(size: 13)).foregroundColor(.white.opacity(0.55)).multilineTextAlignment(.center)
+                if !current.translit.isEmpty {
+                    Text(current.translit).font(.system(size: 14)).italic().foregroundColor(.white.opacity(0.75)).multilineTextAlignment(.center)
+                }
+                if !current.meaningKey.isEmpty {
+                    Text(current.meaning).font(.system(size: 13)).foregroundColor(.white.opacity(0.55)).multilineTextAlignment(.center)
+                }
                 Ring(count: count, target: current.count).scaleEffect(pulse ? 0.96 : 1).padding(.top, 4)
                 Text(L(finished ? "dhikr_done" : "dhikr_tap")).font(.system(size: 12, weight: .medium)).foregroundColor(finished ? mint : .white.opacity(0.55))
             }
@@ -492,7 +538,9 @@ struct CounterCard: View {
                 PillButton(icon: "arrow.uturn.backward", label: L("dhikr_undo")) { if count > 0 { onSet(count - 1) } }
                 PillButton(icon: "arrow.counterclockwise", label: L("dhikr_reset")) { onSet(0) }
             }
-            Text(current.sourcesText).font(.system(size: 12)).foregroundColor(Sky.muted).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 6)
+            if !current.sources.isEmpty {
+                Text(current.sourcesText).font(.system(size: 12)).foregroundColor(Sky.muted).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 6)
+            }
             if let n = current.noteKey {
                 Text(L(n)).font(.system(size: 13)).foregroundColor(Sky.inkSoft).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 6)
             }
@@ -544,6 +592,7 @@ struct CounterRow: View {
     let d: Dhikr
     let count: Int
     let selected: Bool
+    var onEdit: (() -> Void)? = nil
     let onClick: () -> Void
     var body: some View {
         let done = count >= d.count
@@ -551,7 +600,14 @@ struct CounterRow: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     ArabicText(text: d.arabic, size: 19).lineLimit(1)
-                    Text(d.translit).font(.system(size: 12)).italic().foregroundColor(Sky.inkSoft).lineLimit(1)
+                    if !d.translit.isEmpty {
+                        Text(d.translit).font(.system(size: 12)).italic().foregroundColor(Sky.inkSoft).lineLimit(1)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let e = onEdit {
+                    Button(action: e) { Image(systemName: "pencil").foregroundColor(Sky.muted).padding(6) }
+                        .buttonStyle(.plain).accessibilityLabel(L("dhikr_custom_edit"))
                 }
                 VStack(alignment: .trailing, spacing: 4) {
                     Text(L("dhikr_times", d.count)).font(.system(size: 13, weight: .semibold)).foregroundColor(Sky.amberInk)
@@ -609,5 +665,67 @@ struct TimeToggle: View {
             .background(Capsule().fill(selected ? Sky.ink : Sky.card))
             .overlay(Capsule().stroke(selected ? .clear : Sky.line))
         }
+    }
+}
+
+/// "Add your own dhikr" above the list of counters.
+struct AddCustomRow: View {
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: "plus").foregroundColor(Sky.amberInk)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("dhikr_custom_add")).font(.system(size: 15, weight: .semibold)).foregroundColor(Sky.ink)
+                    Text(L("dhikr_custom_add_d")).font(.system(size: 12)).foregroundColor(Sky.muted)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 16).padding(.vertical, 14)
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(goldDeep.opacity(0.6), lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 16).padding(.vertical, 6)
+    }
+}
+
+/// Add or edit a user's own remembrance: its name, optional Arabic, and the target count.
+struct CustomDhikrSheet: View {
+    let initial: CustomDhikr
+    let onSave: (String, String, Int) -> Void
+    let onDelete: (() -> Void)?
+    @State private var name = ""
+    @State private var arabic = ""
+    @State private var target = ""
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let count = Int(target)
+        let valid = !name.trimmingCharacters(in: .whitespaces).isEmpty && count.map { (1...100_000).contains($0) } == true
+        NavigationStack {
+            Form {
+                TextField(L("dhikr_custom_name"), text: $name, prompt: Text("Subhanallahi ve bihamdihi"))
+                    .onChange(of: name) { v in if v.count > 80 { name = String(v.prefix(80)) } }
+                TextField(L("dhikr_custom_arabic"), text: $arabic, axis: .vertical)
+                    .font(.system(size: 20)).multilineTextAlignment(.trailing)
+                    .onChange(of: arabic) { v in if v.count > 200 { arabic = String(v.prefix(200)) } }
+                TextField(L("dhikr_custom_count"), text: $target).keyboardType(.numberPad)
+                    .onChange(of: target) { v in let f = String(v.filter(\.isNumber).prefix(6)); if f != v { target = f } }
+                if let del = onDelete {
+                    Button(L("dhikr_custom_delete"), role: .destructive) { del(); dismiss() }
+                }
+            }
+            .navigationTitle(L(initial.id.isEmpty ? "dhikr_custom_add" : "dhikr_custom_edit"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(L("kit_cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("dhikr_custom_save")) { if let c = count { onSave(name, arabic, c); dismiss() } }.disabled(!valid)
+                }
+            }
+        }
+        .onAppear { name = initial.name; arabic = initial.arabic; target = String(initial.target) }
+        .presentationDetents([.medium, .large])
     }
 }
