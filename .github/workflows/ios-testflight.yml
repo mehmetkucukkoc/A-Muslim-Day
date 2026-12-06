@@ -1,0 +1,21 @@
+name: iOS TestFlight setup
+
+# Runs the external-testing setup whenever its script changes (the script is safe to run again).
+on:
+  push:
+    branches: [ios]
+    paths: [ios/Scripts/testflight_setup.py, .github/workflows/ios-testflight.yml]
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: Set up external testing
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APP_ID: "6843569637"
+        run: python3 ios/Scripts/testflight_setup.py
