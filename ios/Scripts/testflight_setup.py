@@ -80,10 +80,12 @@ if not g:
     print("group created")
 call("POST", f"/betaGroups/{g['id']}/relationships/builds", {"data": [{"type": "builds", "id": build["id"]}]}, ok=(200, 201, 204, 409))
 
-# Send the build to TestFlight App Review (409 = already sent).
-call("POST", "/betaAppReviewSubmissions", {"data": {"type": "betaAppReviewSubmissions",
-     "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}}}}, ok=(200, 201, 409))
+# Send the build to TestFlight App Review, unless it already went.
 state = call("GET", f"/builds/{build['id']}/betaAppReviewSubmission").get("data") or {}
+if not state:
+    call("POST", "/betaAppReviewSubmissions", {"data": {"type": "betaAppReviewSubmissions",
+         "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}}}}, ok=(200, 201, 409))
+    state = call("GET", f"/builds/{build['id']}/betaAppReviewSubmission").get("data") or {}
 print("beta review:", (state.get("attributes") or {}).get("betaReviewState"))
 
 g = call("GET", f"/betaGroups/{g['id']}")["data"]["attributes"]
