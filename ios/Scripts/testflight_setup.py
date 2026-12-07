@@ -88,8 +88,16 @@ if not state:
     state = call("GET", f"/builds/{build['id']}/betaAppReviewSubmission").get("data") or {}
 print("beta review:", (state.get("attributes") or {}).get("betaReviewState"))
 
-g = call("GET", f"/betaGroups/{g['id']}")["data"]["attributes"]
+gid = g["id"]
+g = call("GET", f"/betaGroups/{gid}")["data"]["attributes"]
 link = g.get("publicLink")
 print("PUBLIC LINK:", link or "(not yet)")
 with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as f:
     f.write(f"TestFlight public link: {link}\n")
+
+# Tester numbers: people in the external group, and installs of the newest build.
+testers = call("GET", f"/betaGroups/{gid}/betaTesters?limit=200&fields[betaTesters]=inviteType,state")["data"]
+print("external testers:", len(testers), {t["attributes"].get("state") for t in testers})
+for path in (f"/builds/{build['id']}/metrics/betaBuildUsages", f"/betaGroups/{gid}/metrics/publicLinkUsages"):
+    r = S.get(API + path)
+    print(path.split("/")[-1], r.status_code, r.text[:800])
