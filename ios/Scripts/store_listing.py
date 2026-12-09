@@ -73,7 +73,8 @@ def age_rating():
     print("age rating fields:", json.dumps(d["attributes"]))
     attrs = {}
     for k, v in d["attributes"].items():
-        if k in ("kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"):
+        if k in ("kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl",
+                 "gracRatingClassificationNumber"):
             continue
         if isinstance(v, bool) or k in ("gambling", "unrestrictedWebAccess", "lootBox", "messagingAndChat",
                                         "parentalControls", "ageAssurance", "userGeneratedContent", "advertising",
