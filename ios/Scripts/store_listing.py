@@ -77,7 +77,9 @@ def age_rating():
             continue
         if isinstance(v, bool) or k in ("gambling", "unrestrictedWebAccess", "lootBox", "messagingAndChat",
                                         "parentalControls", "ageAssurance", "userGeneratedContent", "advertising",
-                                        "healthOrWellnessTopics", "seventeenPlus", "gamblingAndContests"):
+                                        "healthOrWellnessTopics", "seventeenPlus", "gamblingAndContests",
+                                        "datingAndRelationships", "sharedLocation", "socialMedia",
+                                        "socialMediaAgeRestricted"):
             attrs[k] = False
         else:
             attrs[k] = "NONE"
@@ -95,15 +97,26 @@ def info_localizations():
     for loc in LOCALES:
         attrs = {"name": text(loc, "name"), "subtitle": text(loc, "subtitle"), "privacyPolicyUrl": PRIVACY_URL}
         try:
-            if loc in have:
-                call("PATCH", f"/appInfoLocalizations/{have[loc]}", {"data": {"type": "appInfoLocalizations", "id": have[loc], "attributes": attrs}})
-            else:
-                call("POST", "/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": {"locale": loc, **attrs},
-                                                                "relationships": {"appInfo": {"data": {"type": "appInfos", "id": INFO}}}}})
-            print(f"  app info {loc}: ok")
+            try:
+                save_info(loc, have, attrs)
+            except RuntimeError as e:
+                if "DUPLICATE" not in str(e):
+                    raise
+                # The name is taken in this language: use the English name there.
+                attrs["name"] = text("en-US", "name")
+                save_info(loc, have, attrs)
+            print(f"  app info {loc}: ok ({attrs['name']})")
         except Exception as e:
             print(f"  app info {loc}: FAILED\n{e}")
             FAILED.append(f"app info {loc}")
+
+
+def save_info(loc, have, attrs):
+    if loc in have:
+        call("PATCH", f"/appInfoLocalizations/{have[loc]}", {"data": {"type": "appInfoLocalizations", "id": have[loc], "attributes": attrs}})
+    else:
+        call("POST", "/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": {"locale": loc, **attrs},
+                                                        "relationships": {"appInfo": {"data": {"type": "appInfos", "id": INFO}}}}})
 
 
 versions = call("GET", f"/apps/{APP}/appStoreVersions?filter[platform]=IOS&filter[versionString]={VERSION}")["data"]
