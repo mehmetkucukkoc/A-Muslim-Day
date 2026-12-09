@@ -6,7 +6,7 @@ name: Android preview
 # Nothing here signs a release or talks to Google Play.
 on:
   push:
-    branches: [v21]
+    branches: [v21, v22]
   pull_request:
     paths:
       - "app/**"

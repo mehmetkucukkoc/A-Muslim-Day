@@ -433,7 +433,7 @@ private fun SourcesRow() {
                 ) { visit("https://everyayah.com") }
                 SourceBlock(
                     stringResource(R.string.src_text_t),
-                    stringResource(R.string.src_text_d) + "\n\nTanzil Quran Text (Uthmani). Copyright © 2007–2021 Tanzil Project. License: Creative Commons Attribution 3.0.",
+                    stringResource(R.string.src_text_d) + "\n\nTanzil Quran Text (Uthmani). Copyright © 2007–2021 Tanzil Project. License: Creative Commons Attribution 3.0.\n\nQur'an font: Scheherazade New © SIL International, SIL Open Font License 1.1.",
                     "tanzil.net"
                 ) { visit("https://tanzil.net") }
                 SourceBlock(stringResource(R.string.src_meal_t), stringResource(R.string.src_meal_d), "alquran.cloud") { visit("https://alquran.cloud") }

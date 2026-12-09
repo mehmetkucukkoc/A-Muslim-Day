@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.ImportContacts
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.Icon
@@ -53,8 +53,8 @@ private data class Tab(val label: Int, val icon: ImageVector)
 
 private val TABS = listOf(
     Tab(R.string.tab_today, Icons.Outlined.WbTwilight),
-    Tab(R.string.tab_quran, Icons.Outlined.MenuBook),
-    Tab(R.string.tab_dhikr, Icons.Outlined.Fingerprint),
+    Tab(R.string.tab_quran, Icons.Outlined.ImportContacts),
+    Tab(R.string.tab_dhikr, Icons.Outlined.TouchApp),
     Tab(R.string.tools_title, Icons.Outlined.Apps),
     Tab(R.string.tab_me, Icons.Outlined.Person)
 )

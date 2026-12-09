@@ -49,7 +49,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.clip
@@ -78,7 +78,7 @@ private fun CardActions(source: String, favorite: Boolean, onFavorite: () -> Uni
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(source, fontSize = 12.sp, color = Sky.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (onDhikr != null) {
-            IconButton(onClick = onDhikr) { Icon(Icons.Filled.Fingerprint, contentDescription = stringResource(R.string.esma_dhikr), tint = Sky.Amber) }
+            IconButton(onClick = onDhikr) { Icon(Icons.Outlined.TouchApp, contentDescription = stringResource(R.string.esma_dhikr), tint = Sky.Amber) }
         }
         IconButton(onClick = onShare) { Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.share), tint = Sky.Muted) }
         IconButton(onClick = onFavorite) {
@@ -251,32 +251,14 @@ fun CevsenToolScreen(favoriteIds: Set<String>, onToggleFavorite: ToggleFavorite,
                         }
                     }
                 }
-                if (bab.turkishReading.isNotBlank()) {
-                    item { SectionLabel(stringResource(R.string.cevsen_reading)) }
-                    item {
-                        KitCard {
-                            Text(bab.turkishReading, fontSize = 15.sp, lineHeight = 23.sp, fontStyle = FontStyle.Italic, color = Sky.Ink)
-                            if (bab.refrainTurkishReading.isNotBlank()) Text(bab.refrainTurkishReading, fontSize = 14.sp, lineHeight = 21.sp, color = Sky.Teal)
-                        }
-                    }
-                }
-                if (bab.turkishMeaning.isNotBlank()) {
-                    item { SectionLabel(stringResource(R.string.cevsen_meaning)) }
-                    item {
-                        KitCard {
-                            Text(bab.turkishMeaning, fontSize = 15.sp, lineHeight = 23.sp, color = Sky.Ink)
-                            if (bab.refrainTurkishMeaning.isNotBlank()) Text(bab.refrainTurkishMeaning, fontSize = 14.sp, lineHeight = 21.sp, color = Sky.Teal)
-                        }
-                    }
-                }
                 item {
                     KitCard {
                         val part = stringResource(R.string.cevsen_part, bab.babNumber)
                         CardActions(
                             source = part,
                             favorite = id in favoriteIds,
-                            onFavorite = { onToggleFavorite(id, bab.title, bab.fullArabic, bab.turkishMeaning, "Cevşen", "CEVSEN") },
-                            onShare = { ShareCards.show(bab.title, bab.fullArabic, bab.turkishMeaning, part) }
+                            onFavorite = { onToggleFavorite(id, bab.title, bab.fullArabic, "", "Cevşen", "CEVSEN") },
+                            onShare = { ShareCards.show(bab.title, bab.fullArabic, "", part) }
                         )
                     }
                 }

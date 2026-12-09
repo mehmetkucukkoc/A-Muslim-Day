@@ -214,20 +214,13 @@ struct CevsenView: View {
                     ArabicText(text: b.arabic, size: 24)
                     ArabicText(text: b.refrainArabic, size: 20, color: Sky.amber)
                 }
-                SectionLabel(text: L("cevsen_reading"))
+                // Only the Arabic text is shown: the readings and meanings are hidden until verified.
                 KitCard {
-                    Text(b.reading).font(.system(size: 14)).italic().foregroundColor(Sky.inkSoft)
-                    Text(b.refrainReading).font(.system(size: 14, weight: .semibold)).italic().foregroundColor(Sky.amberInk)
-                }
-                SectionLabel(text: L("cevsen_meaning"))
-                KitCard {
-                    Text(b.meaning).font(.system(size: 15)).foregroundColor(Sky.ink)
-                    Text(b.refrainMeaning).font(.system(size: 15, weight: .semibold)).foregroundColor(Sky.amberInk)
                     CardActions(source: b.title, favorite: favorites.contains(favId),
-                                shareText: [L("tool_cevsen"), b.title, b.arabic, b.refrainArabic, b.meaning, b.refrainMeaning, L("shared_from_app")].joined(separator: "\n\n"),
+                                shareText: [L("tool_cevsen"), b.title, b.arabic, b.refrainArabic, L("shared_from_app")].joined(separator: "\n\n"),
                                 onFavorite: {
                                     favorites.toggle(Favorite(id: favId, type: "CEVSEN", title: b.title, arabic: b.arabic + "\n" + b.refrainArabic,
-                                                              meaning: b.meaning, source: L("tool_cevsen"), category: L("tool_cevsen")))
+                                                              meaning: "", source: L("tool_cevsen"), category: L("tool_cevsen")))
                                 })
                 }
                 HStack(spacing: 10) {

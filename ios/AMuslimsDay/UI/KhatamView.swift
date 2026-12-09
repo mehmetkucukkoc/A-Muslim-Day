@@ -208,7 +208,7 @@ struct KhatamView: View {
                                 Text("\(s.place) · \(L("q_verses_fmt", s.verses)) · \(L("q_page_fmt", s.startPage))").font(.system(size: 11)).foregroundColor(Sky.muted).lineLimit(1)
                             }
                             Spacer()
-                            Text(s.arabic).font(arabicFont(18)).foregroundColor(Sky.inkSoft)
+                            Text(s.arabic).font(quranFont(18)).foregroundColor(Sky.inkSoft)
                             Button { listen(s.number) } label: { Image(systemName: "headphones").foregroundColor(Sky.amberInk).frame(width: 36, height: 36) }
                                 .accessibilityLabel(L("kh_listen"))
                             Button { store.setSurah(s.number, !done) } label: {
@@ -582,20 +582,28 @@ private struct MushafPage: View {
                                         Rectangle().fill(c.accent.opacity(0.5)).frame(width: 24, height: 1)
                                     }
                                     HStack {
-                                        Text("سُورَةُ \(quran.surah(s)?.nameArabic ?? "")").font(arabicFont(22)).bold().foregroundColor(c.accent)
+                                        Text("سُورَةُ \(quran.surah(s)?.nameArabic ?? "")").font(quranFont(22)).bold().foregroundColor(c.accent)
                                         Button { onOpenSurah(s) } label: { Image(systemName: "arrow.up.forward.square").foregroundColor(c.accent) }
                                             .accessibilityLabel(L("kh_with_meaning"))
                                     }
-                                    if s != 1 && s != 9 { Text(QuranStore.bismillah).font(arabicFont(19)).foregroundColor(c.accent) }
+                                    if s != 1 && s != 9 { Text(QuranStore.bismillah).font(quranFont(19)).foregroundColor(c.accent) }
                                 }
                                 .frame(maxWidth: .infinity).padding(14)
                                 .background(RoundedRectangle(cornerRadius: 18).fill(c.plate))
                                 .overlay(RoundedRectangle(cornerRadius: 18).stroke(c.accent.opacity(0.45)))
                             }
+                            if !withMeaning {
+                                // Without the meaning the verses flow on as one block, like a printed mushaf page.
+                                vs.reduce(Text("")) { acc, v in
+                                    acc + Text(ayahBody(v.arabic) + " ").font(quranFont(arabicSize)).foregroundColor(c.ink)
+                                        + Text(ayahMark(v.number) + " ").font(quranFont(arabicSize)).foregroundColor(c.accent)
+                                }
+                                .lineSpacing(arabicSize * 0.6).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing)
+                            } else {
                             ForEach(vs) { v in
                                 VStack(alignment: .trailing, spacing: 4) {
-                                    (Text(v.arabic.trimmingCharacters(in: CharacterSet(charactersIn: " ۝۞")) + " ").font(arabicFont(arabicSize)).foregroundColor(c.ink)
-                                     + Text("﴿\(v.number)﴾").font(arabicFont(arabicSize * 0.72)).bold().foregroundColor(c.accent))
+                                    (Text(ayahBody(v.arabic) + " ").font(quranFont(arabicSize)).foregroundColor(c.ink)
+                                     + Text(ayahMark(v.number)).font(quranFont(arabicSize)).foregroundColor(c.accent))
                                         .lineSpacing(arabicSize * 0.6).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing)
                                     let m = QuranStore.meaningEdition == nil ? quran.turkishMeaning(v.surah, v.number) : (meanings?["\(v.surah):\(v.number)"] ?? "")
                                     if withMeaning && !m.isEmpty {
@@ -603,6 +611,7 @@ private struct MushafPage: View {
                                             .frame(maxWidth: .infinity, alignment: .leading).environment(\.layoutDirection, .leftToRight)
                                     }
                                 }
+                            }
                             }
                         }
                     }

@@ -22,28 +22,28 @@
     <string name="r_tahajjud_d">Waktu terbaik untuk salat malam, doa, dan istigfar.</string>
     <string name="r_suhoor">Sahur</string>
     <string name="r_suhoor_d">Makan sahur sebelum Subuh dan berniat puasa.</string>
-    <string name="r_fajr">Subuh · 2 sunah + 2 fardu</string>
+    <string name="r_fajr">Fardu Subuh (2 rakaat)</string>
     <string name="r_fajr_warn">Matahari hampir terbit · sudah salat Subuh?</string>
     <string name="r_morning_adhkar">Zikir pagi</string>
     <string name="r_ishraq">Salat Isyraq</string>
     <string name="r_ishraq_d">Dua rakaat setelah matahari terbit dan waktu makruh berlalu.</string>
     <string name="r_duha">Salat Duha</string>
     <string name="r_duha_d">Boleh dikerjakan hingga waktu makruh menjelang Zuhur.</string>
-    <string name="r_dhuhr">Zuhur · 4 sunah + 4 fardu + 2 sunah</string>
-    <string name="r_dhuhr_2">Zuhur · 2 sunah + 4 fardu + 2 sunah</string>
-    <string name="r_dhuhr_travel">Zuhur · 2 rakaat (musafir)</string>
+    <string name="r_dhuhr">Fardu Zuhur (4 rakaat)</string>
+    <string name="r_dhuhr_2">Fardu Zuhur (4 rakaat)</string>
+    <string name="r_dhuhr_travel">Fardu Zuhur (2 rakaat, musafir)</string>
     <string name="r_jumuah_prep">Jumat · mandi, pakaian bersih, berangkat awal</string>
     <string name="r_jumuah">Salat Jumat</string>
-    <string name="r_asr">Asar · 4 fardu</string>
+    <string name="r_asr">Fardu Asar (4 rakaat)</string>
     <string name="r_asr_d">Dianjurkan empat rakaat sunah sebelum yang fardu.</string>
-    <string name="r_asr_travel">Asar · 2 rakaat (musafir)</string>
+    <string name="r_asr_travel">Fardu Asar (2 rakaat, musafir)</string>
     <string name="r_asr_warn">Jangan menunda Asar hingga matahari menguning</string>
     <string name="r_evening_adhkar">Zikir petang</string>
     <string name="r_iftar">Berbuka puasa</string>
-    <string name="r_maghrib">Magrib · 3 fardu + 2 sunah</string>
+    <string name="r_maghrib">Fardu Magrib (3 rakaat)</string>
     <string name="r_awwabin">Salat Awwabin</string>
-    <string name="r_isha">Isya · 4 sunah + 4 fardu + 2 sunah</string>
-    <string name="r_isha_travel">Isya · 2 rakaat (musafir)</string>
+    <string name="r_isha">Fardu Isya (4 rakaat)</string>
+    <string name="r_isha_travel">Fardu Isya (2 rakaat, musafir)</string>
     <string name="r_witr">Salat Witir</string>
     <string name="r_taraweeh">Salat Tarawih</string>
     <string name="r_bedtime">Sebelum tidur · Surah al-Mulk, Ayat Kursi</string>
@@ -576,7 +576,7 @@
     <string name="r_daily_quran_d">Meski beberapa halaman: setiap huruf satu kebaikan, dilipatgandakan sepuluh kali (Tirmidzi 2910).</string>
     <string name="r_friday_salawat">Shalawat kepada Nabi ﷺ</string>
     <string name="r_friday_salawat_d">Perbanyak shalawat kepadanya pada hari Jumat, shalawat kalian diperlihatkan kepadanya (Abu Dawud 1047).</string>
-    <string name="r_dhuhr_sunnah_before">Sunnah sebelum Zuhur</string>
+    <string name="r_dhuhr_sunnah_before">Sunnah sebelum Zuhur (4 rakaat)</string>
     <string name="r_jumuah_sunnah_before">Sunnah sebelum Jumat</string>
     <string name="r_dhuhr_sunnah_before_d">4 rakaat sebelum fardu (2 menurut mazhab Syafi’i); Nabi ﷺ tidak meninggalkannya (Bukhari 1182).</string>
     <string name="r_dhuhr_sunnah_after">Sunnah setelah Zuhur (2 rakaat)</string>
@@ -794,7 +794,7 @@
         <item>Zulkaidah</item>
         <item>Zulhijah</item>
     </string-array>
-    <string name="r_isha_2">Isya · 4 fardu + 2 sunah</string>
+    <string name="r_isha_2">Fardu Isya (4 rakaat)</string>
     <string name="r_isha_sunnah_before">Sunah sebelum Isya (4 rakaat)</string>
     <string name="r_isha_sunnah_before_d">Dikerjakan sebelum fardu; sunah ghairu muakkadah.</string>
     <string name="r_kerahat_sunrise">Waktu makruh 10 menit lagi · matahari terbit</string>
@@ -872,4 +872,8 @@
     <string name="tour_me_b">Mazhab, kalender, notifikasi yang kamu terima, cadangan otomatis, dan lainnya. Tur ini bisa dilihat lagi dari sini.</string>
     <string name="set_tour">Tampilkan tur lagi</string>
     <string name="set_tour_d">Tur singkat layar utama</string>
+    <string name="r_dhuhr_sunnah_before_2">Sunnah sebelum Zuhur (2 rakaat)</string>
+    <string name="gr_tea_line">Aplikasi ini tanpa iklan dan hidup dari dukungan sukarela. Mau traktir kami secangkir teh?</string>
+    <string name="gr_tea_button">Traktir teh</string>
+    <string name="gr_never">Jangan tanya lagi</string>
 </resources>

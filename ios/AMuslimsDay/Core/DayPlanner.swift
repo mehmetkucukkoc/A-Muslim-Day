@@ -140,7 +140,7 @@ enum DayPlanner {
 
         // ---- Daytime prayers ----
         if prays {
-            add("dhuhr_sunnah_before", ctx.at(.dhuhr), jumuah ? "r_jumuah_sunnah_before" : "r_dhuhr_sunnah_before", .sunnahMuakkadah, .prayer, notify: false, detail: "r_dhuhr_sunnah_before_d")
+            add("dhuhr_sunnah_before", ctx.at(.dhuhr), jumuah ? "r_jumuah_sunnah_before" : (ctx.hanafi ? "r_dhuhr_sunnah_before" : "r_dhuhr_sunnah_before_2"), .sunnahMuakkadah, .prayer, notify: false, detail: "r_dhuhr_sunnah_before_d")
             if jumuah {
                 add("dhuhr", ctx.at(.dhuhr), "r_jumuah", .fard, .prayer, end: ctx.at(.asr))
             } else if ctx.traveling {

@@ -22,28 +22,28 @@
     <string name="r_tahajjud_d">রাতের নামাজ, দোয়া ও ইস্তিগফারের সর্বোত্তম সময়।</string>
     <string name="r_suhoor">সাহরি</string>
     <string name="r_suhoor_d">ফজরের আগে সাহরি খান ও রোজার নিয়ত করুন।</string>
-    <string name="r_fajr">ফজর · ২ সুন্নত + ২ ফরজ</string>
+    <string name="r_fajr">ফজরের ফরজ (২ রাকাত)</string>
     <string name="r_fajr_warn">সূর্যোদয় কাছে · ফজর পড়েছেন?</string>
     <string name="r_morning_adhkar">সকালের জিকির</string>
     <string name="r_ishraq">ইশরাকের নামাজ</string>
     <string name="r_ishraq_d">সূর্য উঠে মাকরুহ সময় পার হলে দুই রাকাত।</string>
     <string name="r_duha">চাশতের নামাজ</string>
     <string name="r_duha_d">যোহরের আগের মাকরুহ সময় পর্যন্ত পড়া যায়।</string>
-    <string name="r_dhuhr">যোহর · ৪ সুন্নত + ৪ ফরজ + ২ সুন্নত</string>
-    <string name="r_dhuhr_2">যোহর · ২ সুন্নত + ৪ ফরজ + ২ সুন্নত</string>
-    <string name="r_dhuhr_travel">যোহর · ২ ফরজ (সফরে)</string>
+    <string name="r_dhuhr">যোহরের ফরজ (৪ রাকাত)</string>
+    <string name="r_dhuhr_2">যোহরের ফরজ (৪ রাকাত)</string>
+    <string name="r_dhuhr_travel">যোহরের ফরজ (২ রাকাত, সফরে)</string>
     <string name="r_jumuah_prep">জুমা · গোসল, পরিষ্কার পোশাক, আগে যান</string>
     <string name="r_jumuah">জুমার নামাজ</string>
-    <string name="r_asr">আসর · ৪ ফরজ</string>
+    <string name="r_asr">আসরের ফরজ (৪ রাকাত)</string>
     <string name="r_asr_d">ফরজের আগে চার রাকাত সুন্নত পড়া উত্তম।</string>
-    <string name="r_asr_travel">আসর · ২ ফরজ (সফরে)</string>
+    <string name="r_asr_travel">আসরের ফরজ (২ রাকাত, সফরে)</string>
     <string name="r_asr_warn">সূর্য হলুদ হওয়া পর্যন্ত আসর দেরি করবেন না</string>
     <string name="r_evening_adhkar">সন্ধ্যার জিকির</string>
     <string name="r_iftar">ইফতার · রোজা খুলুন</string>
-    <string name="r_maghrib">মাগরিব · ৩ ফরজ + ২ সুন্নত</string>
+    <string name="r_maghrib">মাগরিবের ফরজ (৩ রাকাত)</string>
     <string name="r_awwabin">আওয়াবিনের নামাজ</string>
-    <string name="r_isha">ইশা · ৪ সুন্নত + ৪ ফরজ + ২ সুন্নত</string>
-    <string name="r_isha_travel">ইশা · ২ ফরজ (সফরে)</string>
+    <string name="r_isha">এশার ফরজ (৪ রাকাত)</string>
+    <string name="r_isha_travel">এশার ফরজ (২ রাকাত, সফরে)</string>
     <string name="r_witr">বিতরের নামাজ</string>
     <string name="r_taraweeh">তারাবির নামাজ</string>
     <string name="r_bedtime">ঘুমের আগে · সূরা মুলক, আয়াতুল কুরসি</string>
@@ -576,7 +576,7 @@
     <string name="r_daily_quran_d">কয়েক পৃষ্ঠা হলেও: প্রতিটি অক্ষরে একটি নেকি, যা দশগুণ হয় (তিরমিজি ২৯১০)।</string>
     <string name="r_friday_salawat">নবী ﷺ-এর ওপর দরুদ</string>
     <string name="r_friday_salawat_d">জুমার দিন বেশি বেশি দরুদ পড়ুন; তা তাঁর কাছে পেশ করা হয় (আবু দাউদ ১০৪৭)।</string>
-    <string name="r_dhuhr_sunnah_before">জোহরের প্রথম সুন্নত</string>
+    <string name="r_dhuhr_sunnah_before">জোহরের প্রথম সুন্নত (৪ রাকাত)</string>
     <string name="r_jumuah_sunnah_before">জুমার প্রথম সুন্নত</string>
     <string name="r_dhuhr_sunnah_before_d">ফরজের আগে ৪ রাকাত (শাফেয়িদের মতে ২); নবী ﷺ তা ছাড়তেন না (বুখারি ১১৮২)।</string>
     <string name="r_dhuhr_sunnah_after">জোহরের শেষ সুন্নত (২ রাকাত)</string>
@@ -794,7 +794,7 @@
         <item>জিলকদ</item>
         <item>জিলহজ</item>
     </string-array>
-    <string name="r_isha_2">ইশা · ৪ ফরজ + ২ সুন্নত</string>
+    <string name="r_isha_2">এশার ফরজ (৪ রাকাত)</string>
     <string name="r_isha_sunnah_before">এশার প্রথম সুন্নত (৪ রাকাত)</string>
     <string name="r_isha_sunnah_before_d">ফরজের আগে পড়া হয়; এটি সুন্নতে গায়রে মুয়াক্কাদা।</string>
     <string name="r_kerahat_sunrise">১০ মিনিট পর মাকরূহ সময় · সূর্যোদয়</string>
@@ -872,4 +872,8 @@
     <string name="tour_me_b">মাযহাব, ক্যালেন্ডার, কোন বিজ্ঞপ্তি আসবে, স্বয়ংক্রিয় ব্যাকআপ ও আরও অনেক কিছু। এখান থেকে এই পরিচিতি আবার দেখতে পারেন।</string>
     <string name="set_tour">পরিচিতি আবার দেখান</string>
     <string name="set_tour_d">মূল পর্দার সংক্ষিপ্ত পরিচিতি</string>
+    <string name="r_dhuhr_sunnah_before_2">জোহরের প্রথম সুন্নত (২ রাকাত)</string>
+    <string name="gr_tea_line">এই অ্যাপে কোনো বিজ্ঞাপন নেই, স্বেচ্ছা সহায়তায় চলে। আমাদের এক কাপ চা খাওয়াবেন?</string>
+    <string name="gr_tea_button">চা খাওয়ান</string>
+    <string name="gr_never">আর জিজ্ঞেস করবেন না</string>
 </resources>

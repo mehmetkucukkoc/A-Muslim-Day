@@ -22,28 +22,28 @@
     <string name="r_tahajjud_d">أفضل أوقات قيام الليل والدعاء والاستغفار.</string>
     <string name="r_suhoor">السحور</string>
     <string name="r_suhoor_d">تسحّر قبل الفجر وانوِ الصيام.</string>
-    <string name="r_fajr">الفجر · ركعتان سنة + ركعتان فرض</string>
+    <string name="r_fajr">فرض الفجر (ركعتان)</string>
     <string name="r_fajr_warn">اقترب الشروق · هل صليت الفجر؟</string>
     <string name="r_morning_adhkar">أذكار الصباح</string>
     <string name="r_ishraq">صلاة الإشراق</string>
     <string name="r_ishraq_d">ركعتان بعد ارتفاع الشمس وزوال وقت الكراهة.</string>
     <string name="r_duha">صلاة الضحى</string>
     <string name="r_duha_d">تُصلّى إلى ما قبل وقت الكراهة الذي يسبق الظهر.</string>
-    <string name="r_dhuhr">الظهر · 4 سنة + 4 فرض + 2 سنة</string>
-    <string name="r_dhuhr_2">الظهر · 2 سنة + 4 فرض + 2 سنة</string>
-    <string name="r_dhuhr_travel">الظهر · ركعتان (سفر)</string>
+    <string name="r_dhuhr">فرض الظهر (4 ركعات)</string>
+    <string name="r_dhuhr_2">فرض الظهر (4 ركعات)</string>
+    <string name="r_dhuhr_travel">فرض الظهر (ركعتان، سفر)</string>
     <string name="r_jumuah_prep">الجمعة · اغتسل والبس النظيف وبكّر</string>
     <string name="r_jumuah">صلاة الجمعة</string>
-    <string name="r_asr">العصر · 4 فرض</string>
+    <string name="r_asr">فرض العصر (4 ركعات)</string>
     <string name="r_asr_d">يُستحب أربع ركعات قبل الفرض.</string>
-    <string name="r_asr_travel">العصر · ركعتان (سفر)</string>
+    <string name="r_asr_travel">فرض العصر (ركعتان، سفر)</string>
     <string name="r_asr_warn">لا تؤخر العصر حتى تصفرّ الشمس</string>
     <string name="r_evening_adhkar">أذكار المساء</string>
     <string name="r_iftar">الإفطار</string>
-    <string name="r_maghrib">المغرب · 3 فرض + 2 سنة</string>
+    <string name="r_maghrib">فرض المغرب (3 ركعات)</string>
     <string name="r_awwabin">صلاة الأوابين</string>
-    <string name="r_isha">العشاء · 4 سنة + 4 فرض + 2 سنة</string>
-    <string name="r_isha_travel">العشاء · ركعتان (سفر)</string>
+    <string name="r_isha">فرض العشاء (4 ركعات)</string>
+    <string name="r_isha_travel">فرض العشاء (ركعتان، سفر)</string>
     <string name="r_witr">صلاة الوتر</string>
     <string name="r_taraweeh">صلاة التراويح</string>
     <string name="r_bedtime">قبل النوم · سورة الملك وآية الكرسي</string>
@@ -576,7 +576,7 @@
     <string name="r_daily_quran_d">ولو صفحات قليلة: بكل حرف حسنة، والحسنة بعشر أمثالها (الترمذي 2910).</string>
     <string name="r_friday_salawat">الصلاة على النبي ﷺ</string>
     <string name="r_friday_salawat_d">أكثروا من الصلاة عليه يوم الجمعة، فإن صلاتكم معروضة عليه (أبو داود 1047).</string>
-    <string name="r_dhuhr_sunnah_before">سنة الظهر القبلية</string>
+    <string name="r_dhuhr_sunnah_before">سنة الظهر القبلية (4 ركعات)</string>
     <string name="r_jumuah_sunnah_before">سنة الجمعة القبلية</string>
     <string name="r_dhuhr_sunnah_before_d">أربع ركعات قبل الفريضة (ركعتان عند الشافعية)؛ لم يكن النبي ﷺ يدعها (البخاري 1182).</string>
     <string name="r_dhuhr_sunnah_after">سنة الظهر البعدية (ركعتان)</string>
@@ -794,7 +794,7 @@
         <item>ذو القعدة</item>
         <item>ذو الحجة</item>
     </string-array>
-    <string name="r_isha_2">العشاء · 4 فرض + 2 سنة</string>
+    <string name="r_isha_2">فرض العشاء (4 ركعات)</string>
     <string name="r_isha_sunnah_before">سنة العشاء القبلية (4 ركعات)</string>
     <string name="r_isha_sunnah_before_d">تُصلّى قبل الفرض، وهي سنة غير مؤكدة.</string>
     <string name="r_kerahat_sunrise">وقت الكراهة بعد 10 دقائق · الشروق</string>
@@ -872,4 +872,8 @@
     <string name="tour_me_b">المذهب، والتقويم، والإشعارات التي تصلك، والنسخ الاحتياطي التلقائي وغير ذلك. ويمكنك مشاهدة هذه الجولة مجددًا من هنا.</string>
     <string name="set_tour">عرض الجولة مجددًا</string>
     <string name="set_tour_d">جولة قصيرة في الشاشة الرئيسية</string>
+    <string name="r_dhuhr_sunnah_before_2">سنة الظهر القبلية (ركعتان)</string>
+    <string name="gr_tea_line">هذا التطبيق بلا إعلانات ويعيش على الدعم التطوعي. هل تدعونا إلى كوب شاي؟</string>
+    <string name="gr_tea_button">ادعُنا لشاي</string>
+    <string name="gr_never">لا تسألني مجددًا</string>
 </resources>

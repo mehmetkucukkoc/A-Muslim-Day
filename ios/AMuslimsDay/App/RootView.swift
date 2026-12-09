@@ -158,11 +158,16 @@ struct GratitudeCard: View {
             }
             if shown.askSupport {
                 Divider().background(Color.white.opacity(0.1))
+                Text(L("gr_tea_line")).font(.system(size: 12)).foregroundColor(.white.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Text(L("gr_support_line")).font(.system(size: 12)).foregroundColor(.white.opacity(0.72))
+                    Button("☕ " + L("gr_tea_button")) { Gratitude.shared.dismiss(); onSupport() }
+                        .font(.system(size: 13, weight: .semibold)).foregroundColor(Sky.headerBottom)
+                        .padding(.horizontal, 14).padding(.vertical, 7)
+                        .background(Capsule().fill(Sky.sun))
                     Spacer()
-                    Button(L("gr_support_button")) { Gratitude.shared.dismiss(); onSupport() }
-                        .font(.system(size: 13, weight: .semibold)).foregroundColor(Sky.sun)
+                    Button(L("gr_never")) { DonationNudge.never(); Gratitude.shared.dismiss() }
+                        .font(.system(size: 12)).foregroundColor(.white.opacity(0.55))
                 }
             }
         }

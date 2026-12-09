@@ -284,7 +284,7 @@ struct SurahPageView: View {
     @ViewBuilder
     private func intro(_ info: SurahInfo, _ surah: QuranSurah?) -> some View {
         VStack(spacing: 4) {
-            Text(surah?.nameArabic ?? "").font(arabicFont(40)).foregroundColor(qGold)
+            Text(surah?.nameArabic ?? "").font(quranFont(40)).foregroundColor(qGold)
             HStack(spacing: 8) {
                 Rectangle().fill(qGold.opacity(0.5)).frame(width: 28, height: 1)
                 Circle().fill(qGold).frame(width: 5, height: 5)
@@ -302,7 +302,7 @@ struct SurahPageView: View {
                 let on = audio.surah == number && audio.verse == 0
                 Button { audio.play(number, 0) } label: {
                     VStack(spacing: 4) {
-                        Text(QuranStore.bismillah).font(arabicFont(26)).foregroundColor(.white).multilineTextAlignment(.center)
+                        Text(QuranStore.bismillah).font(quranFont(26)).foregroundColor(.white).multilineTextAlignment(.center)
                         Text(L("q_bismillah_meaning")).font(.system(size: 12)).foregroundColor(.white.opacity(0.6)).multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity).padding(14)
@@ -346,7 +346,7 @@ struct VerseCard: View {
                 }
                 .accessibilityLabel(L(playing ? "q_pause" : "q_play"))
             }
-            Text(verse.arabic).font(arabicFont(28)).lineSpacing(16).foregroundColor(Sky.ink)
+            Text(ayahBody(verse.arabic) + " " + ayahMark(verse.number)).font(quranFont(28)).lineSpacing(16).foregroundColor(Sky.ink)
                 .multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing)
                 .environment(\.layoutDirection, .rightToLeft)
                 .padding(.top, 10)
@@ -448,7 +448,7 @@ struct SurahListSheet: View {
                                 Text("\(info.meaning) · \(L("q_verses_fmt", s.verseCount))").font(.system(size: 12)).foregroundColor(Sky.muted).lineLimit(1)
                             }
                             Spacer()
-                            Text(s.nameArabic).font(arabicFont(20)).foregroundColor(Sky.ink)
+                            Text(s.nameArabic).font(quranFont(20)).foregroundColor(Sky.ink)
                         }
                     }
                 }

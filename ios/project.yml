@@ -25,6 +25,8 @@ targets:
         buildPhase: resources
       - path: ../app/src/main/res/font/amiri.ttf
         buildPhase: resources
+      - path: ../app/src/main/res/font/scheherazade_new.ttf
+        buildPhase: resources
     preBuildScripts:
       # The texts of all ten languages come straight from the Android string files, so a
       # translation fixed once is fixed on both platforms.

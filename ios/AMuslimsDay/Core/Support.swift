@@ -35,7 +35,9 @@ final class Gratitude: ObservableObject {
             prefs.set(key, today.description)
         }
         var ask = DonationNudge.mayAsk(today) && Donations.shared.available
-        if let last = prefs.string("last_ask").flatMap(LocalDay.init(iso:)), today.epochDay - last.epochDay < 21 { ask = false }
+        // Finishing the day's dhikr may ask once a day (it already shows at most once a day);
+        // other moments at most once every 21 days.
+        if m != .dhikr, let last = prefs.string("last_ask").flatMap(LocalDay.init(iso:)), today.epochDay - last.epochDay < 21 { ask = false }
         if ask { prefs.set("last_ask", today.description) }
         let s = Shown(milestone: m, askSupport: ask)
         pending = s

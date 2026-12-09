@@ -102,6 +102,19 @@ func prayerName(_ p: Prayer?) -> String {
 /// The Arabic typeface shipped with the app (Amiri, shared with Android).
 func arabicFont(_ size: CGFloat) -> Font { .custom("Amiri", size: size) }
 
+/// The Qur'an typeface (Scheherazade New, SIL Open Font License; the same file as on Android).
+func quranFont(_ size: CGFloat) -> Font { .custom("Scheherazade New", size: size) }
+
+private let arabicDigits = Array("٠١٢٣٤٥٦٧٨٩")
+/// The end-of-verse mark with the verse number in Arabic-Indic digits, e.g. ۝١٢.
+func ayahMark(_ n: Int) -> String { "\u{06DD}" + String(String(n).compactMap { $0.wholeNumberValue.map { arabicDigits[$0] } }) }
+/// The verse text without any end mark it may already carry.
+func ayahBody(_ text: String) -> String {
+    var t = text
+    while let last = t.unicodeScalars.last, [" ", "\u{06DD}", "\u{06DE}", "\u{00A0}"].contains(Character(last)) { t.unicodeScalars.removeLast() }
+    return t
+}
+
 /// Theme and text size, as in the Android settings.
 enum ThemeMode: String, CaseIterable { case system = "SYSTEM", light = "LIGHT", dark = "DARK" }
 enum TextSize: String, CaseIterable {

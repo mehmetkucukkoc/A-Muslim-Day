@@ -113,6 +113,17 @@ enum class TextSize(val scale: Float) { SMALL(0.9f), NORMAL(1f), LARGE(1.15f), X
 
 val ArabicFont = FontFamily(Font(R.font.amiri))
 
+/** Qur'an text: Scheherazade New (SIL, Open Font License), clear naskh with large, well-placed harakat. */
+val QuranFont = FontFamily(Font(R.font.scheherazade_new))
+
+private const val ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+
+/** A verse number as the end-of-ayah ornament of a printed mushaf: U+06DD followed by Arabic-Indic digits. */
+fun ayahMark(n: Int): String = "\u06DD" + n.toString().map { ARABIC_DIGITS[it - '0'] }.joinToString("")
+
+/** The verse text without any ornament the data already carries at its end. */
+fun ayahBody(text: String): String = text.trimEnd(' ', '\u06DD', '\u06DE', '\u00A0')
+
 /** Sky colours (top, middle, horizon) for a moment of the day, shifted by the mode. */
 fun skyColors(phase: SkyPhase, mode: DayMode): List<Color> {
     val ramadanNight = mode == DayMode.RAMADAN || mode == DayMode.LAST_TEN_NIGHTS

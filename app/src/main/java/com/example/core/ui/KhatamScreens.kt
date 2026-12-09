@@ -112,6 +112,8 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.material3.LocalTextStyle
 import com.example.R
 import com.example.ui.WorshipViewModel
 import com.example.util.QuranRepository
@@ -312,7 +314,7 @@ fun KhatamTrackerScreen(
                                     fontSize = 11.sp, color = Sky.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            Text(s.arabic, fontFamily = ArabicFont, fontSize = 18.sp, color = Sky.InkSoft, maxLines = 1, modifier = Modifier.padding(horizontal = 4.dp))
+                            Text(s.arabic, fontFamily = QuranFont, fontSize = 18.sp, color = Sky.InkSoft, maxLines = 1, modifier = Modifier.padding(horizontal = 4.dp))
                             IconButton(onClick = { listen(s.number) }, modifier = Modifier.size(40.dp)) {
                                 Icon(Icons.Filled.Headphones, contentDescription = stringResource(R.string.kh_listen), tint = Sky.AmberInk, modifier = Modifier.size(20.dp))
                             }
@@ -644,7 +646,7 @@ private fun SurahGoTo(surahs: List<KhatamSurah>, listenMode: Boolean, onPage: (I
                             fontSize = 12.sp, color = Sky.Muted, maxLines = 1
                         )
                     }
-                    Text(s.arabic, fontFamily = ArabicFont, fontSize = 18.sp, color = Sky.InkSoft, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp))
+                    Text(s.arabic, fontFamily = QuranFont, fontSize = 18.sp, color = Sky.InkSoft, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp))
                     Surface(onClick = { onListen(s.number) }, shape = CircleShape, color = Sky.AmberBg, modifier = Modifier.size(38.dp)) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
@@ -833,48 +835,47 @@ fun HatimReaderScreen(
                             data.surahsWithVerses.forEach { (surah, verses) ->
                                 if (verses.any { it.verseNumber == 1 }) {
                                     item(key = "head_${surah.number}_$pageNum") {
-                                        Column(
-                                            Modifier.fillMaxWidth().background(c.plate, RoundedCornerShape(18.dp))
-                                                .border(1.dp, c.accent.copy(alpha = 0.45f), RoundedCornerShape(18.dp)).padding(14.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally
-                                        ) {
-                                            Row(Modifier.padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                Box(Modifier.size(width = 24.dp, height = 1.dp).background(c.accent.copy(alpha = 0.5f)))
-                                                Box(Modifier.padding(horizontal = 6.dp).size(4.dp).background(c.accent, CircleShape))
-                                                Box(Modifier.size(width = 24.dp, height = 1.dp).background(c.accent.copy(alpha = 0.5f)))
-                                            }
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Text("سُورَةُ ${surah.nameArabic}", fontFamily = ArabicFont, fontSize = 22.sp, color = c.accent, fontWeight = FontWeight.Bold)
-                                                if (onOpenSurahReader != null) {
-                                                    IconButton(onClick = { onOpenSurahReader(surah.number) }, modifier = Modifier.size(32.dp)) {
-                                                        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = stringResource(R.string.kh_with_meaning), tint = c.accent, modifier = Modifier.size(18.dp))
-                                                    }
-                                                }
-                                            }
-                                            if (surah.number != 1 && surah.number != 9) {
-                                                Text(MUSHAF_BISMILLAH, fontFamily = ArabicFont, fontSize = 19.sp, color = c.accent, textAlign = TextAlign.Center)
-                                            }
-                                        }
+                                        SurahBand(
+                                            number = surah.number, nameArabic = surah.nameArabic, colors = c,
+                                            onOpen = onOpenSurahReader?.let { open -> { open(surah.number) } }
+                                        )
                                     }
                                 }
-                                items(verses, key = { v -> "v_${surah.number}_${v.verseNumber}_$withMeaning" }) { v ->
-                                    val ayah = buildAnnotatedString {
-                                        append(v.arabicText.trimEnd(' ', '۝', '۞'))
-                                        append(" ")
-                                        withStyle(SpanStyle(fontSize = (arabicSize * 0.72f).sp, color = c.accent, fontWeight = FontWeight.Bold)) {
-                                            append("﴿${v.verseNumber}﴾")
+                                if (!withMeaning) {
+                                    // Like a printed mushaf: the verses run on as one justified text, each closed by its numbered ornament.
+                                    item(key = "flow_${surah.number}_$pageNum") {
+                                        val flow = buildAnnotatedString {
+                                            verses.forEachIndexed { i, v ->
+                                                append(ayahBody(v.arabicText))
+                                                append("\u00A0")
+                                                withStyle(SpanStyle(color = c.accent)) { append(ayahMark(v.verseNumber)) }
+                                                if (i < verses.lastIndex) append(" ")
+                                            }
                                         }
-                                    }
-                                    Column {
                                         Text(
-                                            ayah, fontFamily = ArabicFont, fontSize = arabicSize.sp, lineHeight = (arabicSize * 1.8f).sp,
+                                            flow, fontFamily = QuranFont, fontSize = arabicSize.sp, lineHeight = (arabicSize * 1.95f).sp, color = c.ink,
+                                            style = LocalTextStyle.current.copy(textDirection = TextDirection.Rtl, textAlign = TextAlign.Justify),
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)
+                                        )
+                                    }
+                                } else items(verses, key = { v -> "v_${surah.number}_${v.verseNumber}" }) { v ->
+                                    val ayah = buildAnnotatedString {
+                                        append(ayahBody(v.arabicText))
+                                        append("\u00A0")
+                                        withStyle(SpanStyle(color = c.accent)) { append(ayahMark(v.verseNumber)) }
+                                    }
+                                    Column(
+                                        Modifier.fillMaxWidth().background(c.plate.copy(alpha = 0.45f), RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp)
+                                    ) {
+                                        Text(
+                                            ayah, fontFamily = QuranFont, fontSize = arabicSize.sp, lineHeight = (arabicSize * 1.85f).sp,
                                             color = c.ink, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth()
                                         )
                                         val meaning = if (meaningEdition == null) v.turkishMeaning else meanings?.get(surah.number to v.verseNumber).orEmpty()
-                                        if (withMeaning && meaning.isNotBlank()) {
+                                        if (meaning.isNotBlank()) {
                                             Text(
                                                 "${v.verseNumber}. $meaning", fontSize = meaningSize.sp, lineHeight = (meaningSize * 1.45f).sp,
-                                                color = c.ink.copy(alpha = 0.85f), modifier = Modifier.padding(top = 4.dp)
+                                                color = c.ink.copy(alpha = 0.85f), modifier = Modifier.padding(top = 6.dp)
                                             )
                                         }
                                     }
@@ -979,6 +980,37 @@ fun HatimReaderScreen(
             },
             dismissButton = { TextButton(onClick = { confirmBulk = false }) { Text(stringResource(R.string.kit_cancel), color = Sky.Muted) } }
         )
+    }
+}
+
+/** The head of a surah on a mushaf page: the app's night band with the name and the basmala in gold. */
+@Composable
+private fun SurahBand(number: Int, nameArabic: String, colors: MushafColors, onOpen: (() -> Unit)?) {
+    Box(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(20.dp)).background(HeaderBrush)
+            .border(1.dp, MGold.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
+            .drawBehind {
+                val r = size.height * 1.4f
+                drawCircle(Brush.radialGradient(listOf(MGold.copy(alpha = 0.18f), Color.Transparent), center = Offset(size.width, 0f), radius = r), radius = r, center = Offset(size.width, 0f))
+            }
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(width = 28.dp, height = 1.dp).background(MGold.copy(alpha = 0.5f)))
+                Text("\u06DE", fontFamily = QuranFont, fontSize = 16.sp, color = MGold, modifier = Modifier.padding(horizontal = 8.dp))
+                Box(Modifier.size(width = 28.dp, height = 1.dp).background(MGold.copy(alpha = 0.5f)))
+            }
+            Text("سُورَةُ $nameArabic", fontFamily = QuranFont, fontSize = 26.sp, color = MGold, textAlign = TextAlign.Center)
+            if (number != 1 && number != 9) {
+                Text(MUSHAF_BISMILLAH, fontFamily = QuranFont, fontSize = 21.sp, color = Color.White.copy(alpha = 0.92f), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
+            }
+        }
+        if (onOpen != null) {
+            IconButton(onClick = onOpen, modifier = Modifier.align(Alignment.TopEnd).size(32.dp)) {
+                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = stringResource(R.string.kh_with_meaning), tint = MGold, modifier = Modifier.size(18.dp))
+            }
+        }
     }
 }
 

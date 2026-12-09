@@ -42,6 +42,7 @@
 	<key>UIAppFonts</key>
 	<array>
 		<string>amiri.ttf</string>
+		<string>scheherazade_new.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>
