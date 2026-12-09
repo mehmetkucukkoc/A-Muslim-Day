@@ -4,7 +4,7 @@ name: iOS App Store listing
 on:
   push:
     branches: [ios]
-    paths: [ios/AppStore/**, ios/Scripts/store_listing.py, .github/workflows/ios-listing.yml]
+    paths: [ios/AppStore/**, ios/Scripts/store_listing.py, ios/Scripts/store_screenshots.py, .github/workflows/ios-listing.yml]
   workflow_dispatch:
 
 jobs:
@@ -20,3 +20,15 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           APP_ID: "6843569637"
         run: python3 ios/Scripts/store_listing.py
+      - uses: actions/checkout@v4
+        with:
+          ref: ios-screens
+          path: shots
+      - name: Upload the screenshots
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APP_ID: "6843569637"
+          SHOTS_DIR: shots
+        run: python3 ios/Scripts/store_screenshots.py
