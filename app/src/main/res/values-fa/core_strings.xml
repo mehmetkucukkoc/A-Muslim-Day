@@ -22,28 +22,28 @@
     <string name="r_tahajjud_d">بهترین وقت نماز شب، دعا و استغفار.</string>
     <string name="r_suhoor">سحری</string>
     <string name="r_suhoor_d">پیش از صبح سحری بخورید و نیت روزه کنید.</string>
-    <string name="r_fajr">صبح · ۲ فرض</string>
+    <string name="r_fajr">فرض صبح (۲ رکعت)</string>
     <string name="r_fajr_warn">آفتاب نزدیک به طلوع است · نماز صبح خوانده شد؟</string>
     <string name="r_morning_adhkar">اذکار صبح</string>
     <string name="r_ishraq">نماز اشراق</string>
     <string name="r_ishraq_d">دو رکعت پس از طلوع آفتاب و گذشتن وقت کراهت.</string>
     <string name="r_duha">نماز چاشت (ضحی)</string>
     <string name="r_duha_d">تا پیش از وقت کراهتِ قبل از ظهر خوانده می‌شود.</string>
-    <string name="r_dhuhr">ظهر · ۴ فرض</string>
-    <string name="r_dhuhr_2">ظهر · ۴ فرض</string>
-    <string name="r_dhuhr_travel">ظهر · ۲ رکعت (سفر)</string>
+    <string name="r_dhuhr">فرض ظهر (۴ رکعت)</string>
+    <string name="r_dhuhr_2">فرض ظهر (۴ رکعت)</string>
+    <string name="r_dhuhr_travel">فرض ظهر (۲ رکعت، سفر)</string>
     <string name="r_jumuah_prep">جمعه · غسل، لباس پاکیزه، زود رفتن</string>
     <string name="r_jumuah">نماز جمعه</string>
-    <string name="r_asr">عصر · ۴ فرض</string>
+    <string name="r_asr">فرض عصر (۴ رکعت)</string>
     <string name="r_asr_d">چهار رکعت سنت پیش از فرض مستحب است.</string>
-    <string name="r_asr_travel">عصر · ۲ رکعت (سفر)</string>
+    <string name="r_asr_travel">فرض عصر (۲ رکعت، سفر)</string>
     <string name="r_asr_warn">نماز عصر را تا زرد شدن آفتاب به تأخیر نیندازید</string>
     <string name="r_evening_adhkar">اذکار شامگاه</string>
     <string name="r_iftar">افطار</string>
-    <string name="r_maghrib">مغرب · ۳ فرض</string>
+    <string name="r_maghrib">فرض مغرب (۳ رکعت)</string>
     <string name="r_awwabin">نماز اوابین</string>
-    <string name="r_isha">عشا · ۴ فرض</string>
-    <string name="r_isha_travel">عشا · ۲ رکعت (سفر)</string>
+    <string name="r_isha">فرض عشا (۴ رکعت)</string>
+    <string name="r_isha_travel">فرض عشا (۲ رکعت، سفر)</string>
     <string name="r_witr">نماز وتر</string>
     <string name="r_taraweeh">نماز تراویح</string>
     <string name="r_bedtime">پیش از خواب · سوره ملک، آیة‌الکرسی</string>
@@ -794,7 +794,7 @@
         <item>ذی‌القعده</item>
         <item>ذی‌الحجه</item>
     </string-array>
-    <string name="r_isha_2">عشا · ۴ فرض</string>
+    <string name="r_isha_2">فرض عشا (۴ رکعت)</string>
     <string name="r_isha_sunnah_before">سنت پیش از عشا (۴ رکعت)</string>
     <string name="r_isha_sunnah_before_d">پیش از فرض خوانده می‌شود؛ سنت غیرمؤکده است.</string>
     <string name="r_kerahat_sunrise">۱۰ دقیقه دیگر وقت کراهت · طلوع آفتاب</string>
@@ -873,4 +873,7 @@
     <string name="set_tour">نمایش دوبارهٔ معرفی</string>
     <string name="set_tour_d">معرفی کوتاه صفحهٔ اصلی</string>
     <string name="r_dhuhr_sunnah_before_2">سنت پیش از ظهر (۲ رکعت)</string>
+    <string name="gr_tea_line">این برنامه بدون تبلیغ است و با حمایت داوطلبانه زنده است. ما را به یک چای مهمان می‌کنی؟</string>
+    <string name="gr_tea_button">چای مهمان کن</string>
+    <string name="gr_never">دیگر نپرس</string>
 </resources>

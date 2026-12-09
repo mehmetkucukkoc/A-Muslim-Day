@@ -22,28 +22,28 @@
     <string name="r_tahajjud_d">Gece namazı, dua ve istiğfar için en kıymetli vakit.</string>
     <string name="r_suhoor">Sahur</string>
     <string name="r_suhoor_d">İmsaktan önce sahurunu yap ve niyet et.</string>
-    <string name="r_fajr">Sabah · 2 farz</string>
+    <string name="r_fajr">Sabah namazının farzı (2 rekât)</string>
     <string name="r_fajr_warn">Güneş doğmak üzere · sabah namazı kılındı mı?</string>
     <string name="r_morning_adhkar">Sabah zikirleri</string>
     <string name="r_ishraq">İşrak namazı</string>
     <string name="r_ishraq_d">Güneş doğup kerahat vakti çıktıktan sonra iki rekât.</string>
     <string name="r_duha">Kuşluk (Duhâ) namazı</string>
     <string name="r_duha_d">Öğleden önceki kerahat vaktine kadar kılınabilir.</string>
-    <string name="r_dhuhr">Öğle · 4 farz</string>
-    <string name="r_dhuhr_2">Öğle · 4 farz</string>
-    <string name="r_dhuhr_travel">Öğle · 2 farz (yolculukta)</string>
+    <string name="r_dhuhr">Öğlenin farzı (4 rekât)</string>
+    <string name="r_dhuhr_2">Öğlenin farzı (4 rekât)</string>
+    <string name="r_dhuhr_travel">Öğlenin farzı (2 rekât, yolculukta)</string>
     <string name="r_jumuah_prep">Cuma · gusül, temiz elbise, erken git</string>
     <string name="r_jumuah">Cuma namazı</string>
-    <string name="r_asr">İkindi · 4 farz</string>
+    <string name="r_asr">İkindinin farzı (4 rekât)</string>
     <string name="r_asr_d">Farzdan önce dört rekât sünnet kılmak güzeldir.</string>
-    <string name="r_asr_travel">İkindi · 2 farz (yolculukta)</string>
+    <string name="r_asr_travel">İkindinin farzı (2 rekât, yolculukta)</string>
     <string name="r_asr_warn">İkindiyi güneş sararana kadar geciktirme</string>
     <string name="r_evening_adhkar">Akşam zikirleri</string>
     <string name="r_iftar">İftar · orucunu aç</string>
-    <string name="r_maghrib">Akşam · 3 farz</string>
+    <string name="r_maghrib">Akşam namazının farzı (3 rekât)</string>
     <string name="r_awwabin">Evvâbîn namazı</string>
-    <string name="r_isha">Yatsı · 4 farz</string>
-    <string name="r_isha_travel">Yatsı · 2 farz (yolculukta)</string>
+    <string name="r_isha">Yatsının farzı (4 rekât)</string>
+    <string name="r_isha_travel">Yatsının farzı (2 rekât, yolculukta)</string>
     <string name="r_witr">Vitir namazı</string>
     <string name="r_taraweeh">Teravih namazı</string>
     <string name="r_bedtime">Uyumadan önce · Mülk sûresi, Âyetü’l-Kürsî</string>
@@ -794,7 +794,7 @@
         <item>Zilkade</item>
         <item>Zilhicce</item>
     </string-array>
-    <string name="r_isha_2">Yatsı · 4 farz</string>
+    <string name="r_isha_2">Yatsının farzı (4 rekât)</string>
     <string name="r_isha_sunnah_before">Yatsının ilk sünneti (4 rekât)</string>
     <string name="r_isha_sunnah_before_d">Farzdan önce kılınır; gayr-i müekkede sünnettir.</string>
     <string name="r_kerahat_sunrise">10 dakika sonra kerahat vakti · güneş doğuşu</string>
@@ -873,4 +873,7 @@
     <string name="set_tour">Tanıtımı tekrar göster</string>
     <string name="set_tour_d">Ana ekranın kısa bir tanıtımı</string>
     <string name="r_dhuhr_sunnah_before_2">Öğlenin ilk sünneti (2 rekât)</string>
+    <string name="gr_tea_line">Bu uygulama reklamsız, gönüllü destekle yaşıyor. Bize bir çay ısmarlar mısın?</string>
+    <string name="gr_tea_button">Çay ısmarla</string>
+    <string name="gr_never">Bir daha sorma</string>
 </resources>

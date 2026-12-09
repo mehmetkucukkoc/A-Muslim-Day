@@ -62,6 +62,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import com.example.R
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -107,8 +110,10 @@ object Gratitude {
             p.edit().putString(key, today.toString()).apply()
         }
         val lastAsk = p.getString("last_ask", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        val ask = DonationNudge.mayAsk(c, today) &&
-            (lastAsk == null || ChronoUnit.DAYS.between(lastAsk, today) >= SUPPORT_GAP_DAYS)
+        // Finishing the day's dhikr may bring the support line once a day; other moments only now and then.
+        val ask = DonationNudge.mayAsk(c, today) && (
+            m == Milestone.DHIKR || lastAsk == null || ChronoUnit.DAYS.between(lastAsk, today) >= SUPPORT_GAP_DAYS
+        )
         if (ask) p.edit().putString("last_ask", today.toString()).apply()
         pending = Shown(m, ask)
     }
@@ -159,13 +164,14 @@ fun GratitudeHost(onSupport: () -> Unit) {
     ) {
         val visible = remember(shown) { MutableTransitionState(false).apply { targetState = true } }
         AnimatedVisibility(visibleState = visible, enter = fadeIn() + slideInVertically { it / 2 }) {
-            GratitudeCard(shown, onSupport = { Gratitude.dismiss(); onSupport() })
+            val context = LocalContext.current
+            GratitudeCard(shown, onSupport = { Gratitude.dismiss(); onSupport() }, onNever = { DonationNudge.never(context); Gratitude.dismiss() })
         }
     }
 }
 
 @Composable
-private fun GratitudeCard(shown: Gratitude.Shown, onSupport: () -> Unit) {
+private fun GratitudeCard(shown: Gratitude.Shown, onSupport: () -> Unit, onNever: () -> Unit) {
     val gold = Color(0xFFFFD27A)
     Surface(
         shape = RoundedCornerShape(24.dp),
@@ -200,15 +206,21 @@ private fun GratitudeCard(shown: Gratitude.Shown, onSupport: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
-                        stringResource(R.string.gr_support_line), color = Color.White.copy(alpha = 0.72f),
-                        fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.weight(1f)
-                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.gr_tea_line), color = Color.White.copy(alpha = 0.78f),
+                            fontSize = 12.sp, lineHeight = 16.sp
+                        )
+                        Text(
+                            stringResource(R.string.gr_never), color = Color.White.copy(alpha = 0.45f), fontSize = 11.sp,
+                            modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(6.dp)).clickable { onNever() }
+                        )
+                    }
                     Surface(onClick = onSupport, shape = RoundedCornerShape(50), color = gold.copy(alpha = 0.18f)) {
                         Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, tint = gold, modifier = Modifier.size(14.dp))
+                            Text("☕", fontSize = 13.sp)
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.gr_support_button), color = gold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.gr_tea_button), color = gold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

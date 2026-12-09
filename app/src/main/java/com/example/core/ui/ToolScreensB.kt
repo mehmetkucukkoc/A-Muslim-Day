@@ -49,7 +49,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.clip
@@ -78,7 +78,7 @@ private fun CardActions(source: String, favorite: Boolean, onFavorite: () -> Uni
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(source, fontSize = 12.sp, color = Sky.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (onDhikr != null) {
-            IconButton(onClick = onDhikr) { Icon(Icons.Filled.Fingerprint, contentDescription = stringResource(R.string.esma_dhikr), tint = Sky.Amber) }
+            IconButton(onClick = onDhikr) { Icon(Icons.Outlined.TouchApp, contentDescription = stringResource(R.string.esma_dhikr), tint = Sky.Amber) }
         }
         IconButton(onClick = onShare) { Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.share), tint = Sky.Muted) }
         IconButton(onClick = onFavorite) {
