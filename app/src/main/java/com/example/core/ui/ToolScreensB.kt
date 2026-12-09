@@ -251,15 +251,6 @@ fun CevsenToolScreen(favoriteIds: Set<String>, onToggleFavorite: ToggleFavorite,
                         }
                     }
                 }
-                if (bab.turkishReading.isNotBlank()) {
-                    item { SectionLabel(stringResource(R.string.cevsen_reading)) }
-                    item {
-                        KitCard {
-                            Text(bab.turkishReading, fontSize = 15.sp, lineHeight = 23.sp, fontStyle = FontStyle.Italic, color = Sky.Ink)
-                            if (bab.refrainTurkishReading.isNotBlank()) Text(bab.refrainTurkishReading, fontSize = 14.sp, lineHeight = 21.sp, color = Sky.Teal)
-                        }
-                    }
-                }
                 if (bab.turkishMeaning.isNotBlank()) {
                     item { SectionLabel(stringResource(R.string.cevsen_meaning)) }
                     item {
