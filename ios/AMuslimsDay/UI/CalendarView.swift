@@ -60,10 +60,10 @@ struct CalendarView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .lastTextBaseline, spacing: 8) {
                             Text(gregorian ? gregorianMonthName(m) : hijriMonthName(m)).font(.system(size: 26, weight: .semibold, design: .serif)).foregroundColor(.white)
-                            Text("\(y)").font(.system(size: 15, weight: .semibold)).foregroundColor(calGold)
+                            Text(verbatim: String(y)).font(.system(size: 15, weight: .semibold)).foregroundColor(calGold)
                         }
                         if let first = days.first, let last = days.last {
-                            Text(gregorian
+                            Text(verbatim: gregorian
                                  ? "\(first.0.day) \(hijriMonthName(first.0.month)) – \(last.0.day) \(hijriMonthName(last.0.month)) \(last.0.year)"
                                  : "\(fmt(first.1, "dMMMyyyy")) – \(fmt(last.1, "dMMMyyyy"))").font(.system(size: 12)).foregroundColor(.white.opacity(0.55))
                         }
