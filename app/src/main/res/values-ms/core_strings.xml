@@ -22,15 +22,15 @@
     <string name="r_tahajjud_d">Waktu terbaik untuk solat malam, doa dan istighfar.</string>
     <string name="r_suhoor">Sahur</string>
     <string name="r_suhoor_d">Bersahur sebelum Subuh dan berniat puasa.</string>
-    <string name="r_fajr">Subuh · 2 sunat + 2 fardu</string>
+    <string name="r_fajr">Subuh · 2 fardu</string>
     <string name="r_fajr_warn">Matahari hampir terbit · sudah solat Subuh?</string>
     <string name="r_morning_adhkar">Zikir pagi</string>
     <string name="r_ishraq">Solat Isyraq</string>
     <string name="r_ishraq_d">Dua rakaat selepas matahari terbit dan waktu makruh berlalu.</string>
     <string name="r_duha">Solat Dhuha</string>
     <string name="r_duha_d">Boleh dilakukan sehingga waktu makruh sebelum Zohor.</string>
-    <string name="r_dhuhr">Zohor · 4 sunat + 4 fardu + 2 sunat</string>
-    <string name="r_dhuhr_2">Zohor · 2 sunat + 4 fardu + 2 sunat</string>
+    <string name="r_dhuhr">Zohor · 4 fardu</string>
+    <string name="r_dhuhr_2">Zohor · 4 fardu</string>
     <string name="r_dhuhr_travel">Zohor · 2 rakaat (musafir)</string>
     <string name="r_jumuah_prep">Jumaat · mandi, pakaian bersih, pergi awal</string>
     <string name="r_jumuah">Solat Jumaat</string>
@@ -40,9 +40,9 @@
     <string name="r_asr_warn">Jangan lewatkan Asar hingga matahari menguning</string>
     <string name="r_evening_adhkar">Zikir petang</string>
     <string name="r_iftar">Berbuka puasa</string>
-    <string name="r_maghrib">Maghrib · 3 fardu + 2 sunat</string>
+    <string name="r_maghrib">Maghrib · 3 fardu</string>
     <string name="r_awwabin">Solat Awwabin</string>
-    <string name="r_isha">Isyak · 4 sunat + 4 fardu + 2 sunat</string>
+    <string name="r_isha">Isyak · 4 fardu</string>
     <string name="r_isha_travel">Isyak · 2 rakaat (musafir)</string>
     <string name="r_witr">Solat Witir</string>
     <string name="r_taraweeh">Solat Tarawih</string>
@@ -576,7 +576,7 @@
     <string name="r_daily_quran_d">Walaupun beberapa muka surat: setiap huruf satu kebaikan, digandakan sepuluh kali (Tirmizi 2910).</string>
     <string name="r_friday_salawat">Selawat ke atas Nabi ﷺ</string>
     <string name="r_friday_salawat_d">Perbanyakkan selawat ke atasnya pada hari Jumaat; selawat kamu dipersembahkan kepadanya (Abu Dawud 1047).</string>
-    <string name="r_dhuhr_sunnah_before">Sunat sebelum Zuhur</string>
+    <string name="r_dhuhr_sunnah_before">Sunat sebelum Zuhur (4 rakaat)</string>
     <string name="r_jumuah_sunnah_before">Sunat sebelum Jumaat</string>
     <string name="r_dhuhr_sunnah_before_d">4 rakaat sebelum fardu (2 menurut mazhab Syafie); Nabi ﷺ tidak meninggalkannya (Bukhari 1182).</string>
     <string name="r_dhuhr_sunnah_after">Sunat selepas Zuhur (2 rakaat)</string>
@@ -794,7 +794,7 @@
         <item>Zulkaedah</item>
         <item>Zulhijjah</item>
     </string-array>
-    <string name="r_isha_2">Isyak · 4 fardu + 2 sunat</string>
+    <string name="r_isha_2">Isyak · 4 fardu</string>
     <string name="r_isha_sunnah_before">Sunat sebelum Isyak (4 rakaat)</string>
     <string name="r_isha_sunnah_before_d">Dikerjakan sebelum fardu; sunat ghairu muakkadah.</string>
     <string name="r_kerahat_sunrise">Waktu makruh 10 minit lagi · matahari terbit</string>
@@ -872,4 +872,5 @@
     <string name="tour_me_b">Mazhab, kalendar, pemberitahuan yang anda terima, sandaran automatik dan banyak lagi. Lawatan ini boleh ditonton semula dari sini.</string>
     <string name="set_tour">Tunjukkan lawatan semula</string>
     <string name="set_tour_d">Lawatan ringkas skrin utama</string>
+    <string name="r_dhuhr_sunnah_before_2">Sunat sebelum Zuhur (2 rakaat)</string>
 </resources>

@@ -22,15 +22,15 @@
     <string name="r_tahajjud_d">قیام اللیل، دعا اور استغفار کا بہترین وقت۔</string>
     <string name="r_suhoor">سحری</string>
     <string name="r_suhoor_d">فجر سے پہلے سحری کریں اور روزے کی نیت کریں۔</string>
-    <string name="r_fajr">فجر · 2 سنت + 2 فرض</string>
+    <string name="r_fajr">فجر · 2 فرض</string>
     <string name="r_fajr_warn">طلوعِ آفتاب قریب ہے · کیا فجر پڑھ لی؟</string>
     <string name="r_morning_adhkar">صبح کے اذکار</string>
     <string name="r_ishraq">نمازِ اشراق</string>
     <string name="r_ishraq_d">سورج طلوع ہونے اور مکروہ وقت گزرنے کے بعد دو رکعت۔</string>
     <string name="r_duha">نمازِ چاشت</string>
     <string name="r_duha_d">ظہر سے پہلے کے مکروہ وقت تک پڑھی جا سکتی ہے۔</string>
-    <string name="r_dhuhr">ظہر · 4 سنت + 4 فرض + 2 سنت</string>
-    <string name="r_dhuhr_2">ظہر · 2 سنت + 4 فرض + 2 سنت</string>
+    <string name="r_dhuhr">ظہر · 4 فرض</string>
+    <string name="r_dhuhr_2">ظہر · 4 فرض</string>
     <string name="r_dhuhr_travel">ظہر · 2 فرض (سفر)</string>
     <string name="r_jumuah_prep">جمعہ · غسل، صاف کپڑے، جلدی جائیں</string>
     <string name="r_jumuah">نمازِ جمعہ</string>
@@ -40,9 +40,9 @@
     <string name="r_asr_warn">عصر کو سورج زرد ہونے تک مؤخر نہ کریں</string>
     <string name="r_evening_adhkar">شام کے اذکار</string>
     <string name="r_iftar">افطار · روزہ کھولیں</string>
-    <string name="r_maghrib">مغرب · 3 فرض + 2 سنت</string>
+    <string name="r_maghrib">مغرب · 3 فرض</string>
     <string name="r_awwabin">نمازِ اوابین</string>
-    <string name="r_isha">عشاء · 4 سنت + 4 فرض + 2 سنت</string>
+    <string name="r_isha">عشاء · 4 فرض</string>
     <string name="r_isha_travel">عشاء · 2 فرض (سفر)</string>
     <string name="r_witr">نمازِ وتر</string>
     <string name="r_taraweeh">نمازِ تراویح</string>
@@ -576,7 +576,7 @@
     <string name="r_daily_quran_d">چند صفحے ہی سہی: ہر حرف پر ایک نیکی، اور نیکی دس گنا (ترمذی 2910)۔</string>
     <string name="r_friday_salawat">نبی ﷺ پر درود</string>
     <string name="r_friday_salawat_d">جمعہ کے دن کثرت سے درود بھیجیں، آپ کا درود ان پر پیش کیا جاتا ہے (ابو داود 1047)۔</string>
-    <string name="r_dhuhr_sunnah_before">ظہر کی پہلی سنت</string>
+    <string name="r_dhuhr_sunnah_before">ظہر کی پہلی سنت (4 رکعت)</string>
     <string name="r_jumuah_sunnah_before">جمعہ کی پہلی سنت</string>
     <string name="r_dhuhr_sunnah_before_d">فرض سے پہلے 4 رکعت (شافعیوں کے ہاں 2)؛ نبی ﷺ انہیں نہیں چھوڑتے تھے (بخاری 1182)۔</string>
     <string name="r_dhuhr_sunnah_after">ظہر کی آخری سنت (2 رکعت)</string>
@@ -794,7 +794,7 @@
         <item>ذوالقعدہ</item>
         <item>ذوالحجہ</item>
     </string-array>
-    <string name="r_isha_2">عشاء · 4 فرض + 2 سنت</string>
+    <string name="r_isha_2">عشاء · 4 فرض</string>
     <string name="r_isha_sunnah_before">عشاء سے پہلے کی سنت (4 رکعت)</string>
     <string name="r_isha_sunnah_before_d">فرض سے پہلے پڑھی جاتی ہے؛ سنتِ غیر مؤکدہ ہے۔</string>
     <string name="r_kerahat_sunrise">10 منٹ بعد مکروہ وقت · طلوعِ آفتاب</string>
@@ -872,4 +872,5 @@
     <string name="tour_me_b">مسلک، کیلنڈر، کون سی اطلاعات آئیں، خودکار بیک اپ اور مزید۔ یہ تعارف یہاں سے دوبارہ دیکھ سکتے ہیں۔</string>
     <string name="set_tour">تعارف دوبارہ دکھائیں</string>
     <string name="set_tour_d">مرکزی اسکرین کا مختصر تعارف</string>
+    <string name="r_dhuhr_sunnah_before_2">ظہر کی پہلی سنت (2 رکعت)</string>
 </resources>

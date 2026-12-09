@@ -22,15 +22,15 @@
     <string name="r_tahajjud_d">Le meilleur moment pour la prière de nuit, l’invocation et le repentir.</string>
     <string name="r_suhoor">Souhour</string>
     <string name="r_suhoor_d">Mangez avant le Fajr et formulez votre intention de jeûner.</string>
-    <string name="r_fajr">Fajr · 2 sunna + 2 obligatoires</string>
+    <string name="r_fajr">Fajr · 2 obligatoires</string>
     <string name="r_fajr_warn">Le soleil va se lever · avez-vous prié le Fajr ?</string>
     <string name="r_morning_adhkar">Évocations du matin</string>
     <string name="r_ishraq">Prière de l’Ichraq</string>
     <string name="r_ishraq_d">Deux rak’as une fois le soleil levé et le moment déconseillé passé.</string>
     <string name="r_duha">Prière du Duha</string>
     <string name="r_duha_d">Prière de la matinée, jusqu’au moment déconseillé avant le Dhohr.</string>
-    <string name="r_dhuhr">Dhohr · 4 sunna + 4 obligatoires + 2 sunna</string>
-    <string name="r_dhuhr_2">Dhohr · 2 sunna + 4 obligatoires + 2 sunna</string>
+    <string name="r_dhuhr">Dhohr · 4 obligatoires</string>
+    <string name="r_dhuhr_2">Dhohr · 4 obligatoires</string>
     <string name="r_dhuhr_travel">Dhohr · 2 obligatoires (voyage)</string>
     <string name="r_jumuah_prep">Vendredi · grand lavage, habits propres, partez tôt</string>
     <string name="r_jumuah">Prière du vendredi</string>
@@ -40,9 +40,9 @@
     <string name="r_asr_warn">Ne retardez pas l’Asr jusqu’au jaunissement du soleil</string>
     <string name="r_evening_adhkar">Évocations du soir</string>
     <string name="r_iftar">Iftar · rompez le jeûne</string>
-    <string name="r_maghrib">Maghrib · 3 obligatoires + 2 sunna</string>
+    <string name="r_maghrib">Maghrib · 3 obligatoires</string>
     <string name="r_awwabin">Prière des Awwabin</string>
-    <string name="r_isha">Icha · 4 sunna + 4 obligatoires + 2 sunna</string>
+    <string name="r_isha">Icha · 4 obligatoires</string>
     <string name="r_isha_travel">Icha · 2 obligatoires (voyage)</string>
     <string name="r_witr">Prière du Witr</string>
     <string name="r_taraweeh">Prière des Tarawih</string>
@@ -576,7 +576,7 @@
     <string name="r_daily_quran_d">Même quelques pages : chaque lettre vaut une bonne action, multipliée par dix (Tirmidhi 2910).</string>
     <string name="r_friday_salawat">Prières sur le Prophète ﷺ</string>
     <string name="r_friday_salawat_d">Multipliez les prières sur lui le vendredi : elles lui sont présentées (Abu Dawud 1047).</string>
-    <string name="r_dhuhr_sunnah_before">Sunna avant le Dhuhr</string>
+    <string name="r_dhuhr_sunnah_before">Sunna avant le Dhuhr (4 rak‘as)</string>
     <string name="r_jumuah_sunnah_before">Sunna avant le Jumu‘a</string>
     <string name="r_dhuhr_sunnah_before_d">4 rak‘as avant la prière obligatoire (2 chez les chafiites) ; le Prophète ﷺ ne les délaissait pas (Bukhari 1182).</string>
     <string name="r_dhuhr_sunnah_after">Sunna après le Dhuhr (2 rak‘as)</string>
@@ -794,7 +794,7 @@
         <item>Dhou al-qi’da</item>
         <item>Dhou al-hijja</item>
     </string-array>
-    <string name="r_isha_2">Icha · 4 obligatoires + 2 sunna</string>
+    <string name="r_isha_2">Icha · 4 obligatoires</string>
     <string name="r_isha_sunnah_before">Sunna avant l’Icha (4 rak‘as)</string>
     <string name="r_isha_sunnah_before_d">Avant l’obligatoire ; sunna non confirmée.</string>
     <string name="r_kerahat_sunrise">Moment déconseillé dans 10 min · lever du soleil</string>
@@ -872,4 +872,5 @@
     <string name="tour_me_b">École juridique, calendrier, notifications reçues, sauvegarde automatique et plus. Vous pouvez revoir cette visite d\'ici.</string>
     <string name="set_tour">Revoir la visite</string>
     <string name="set_tour_d">Un petit tour de l\'écran principal</string>
+    <string name="r_dhuhr_sunnah_before_2">Sunna avant le Dhuhr (2 rak‘as)</string>
 </resources>

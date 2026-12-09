@@ -468,7 +468,7 @@ private fun SurahPage(
         item(key = "intro") {
             Surface(shape = RoundedCornerShape(28.dp), color = Color.Transparent, shadowElevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.background(HeaderBrush).padding(horizontal = 18.dp, vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(surah.nameArabic, fontFamily = ArabicFont, fontSize = 40.sp, color = QGold)
+                    Text(surah.nameArabic, fontFamily = QuranFont, fontSize = 40.sp, color = QGold)
                     Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(width = 28.dp, height = 1.dp).background(QGold.copy(alpha = 0.5f)))
                         Box(Modifier.padding(horizontal = 8.dp).size(5.dp).background(QGold, CircleShape))
@@ -499,7 +499,7 @@ private fun SurahPage(
                             modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
                         ) {
                             Column(Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(BISMILLAH, fontFamily = ArabicFont, fontSize = 26.sp, color = Color.White, textAlign = TextAlign.Center)
+                                Text(BISMILLAH, fontFamily = QuranFont, fontSize = 26.sp, color = Color.White, textAlign = TextAlign.Center)
                                 Text(stringResource(R.string.q_bismillah_meaning), fontSize = 12.sp, color = Color.White.copy(alpha = 0.6f), textAlign = TextAlign.Center)
                             }
                         }
@@ -605,8 +605,8 @@ private fun VerseCard(
                 }
             }
             Text(
-                verse.arabicText,
-                fontFamily = ArabicFont, fontSize = 28.sp, lineHeight = 54.sp, color = Sky.Ink, textAlign = TextAlign.End,
+                ayahBody(verse.arabicText) + " " + ayahMark(verse.verseNumber),
+                fontFamily = QuranFont, fontSize = 28.sp, lineHeight = 54.sp, color = Sky.Ink, textAlign = TextAlign.End,
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onPlay)
             )
             if (showReading && verse.turkishReading.isNotBlank()) {
@@ -748,7 +748,7 @@ private fun SurahListSheet(surahs: List<QuranSurah>, current: Int, language: Str
                             fontSize = 12.sp, color = Sky.Muted, maxLines = 1
                         )
                     }
-                    Text(s.nameArabic, fontFamily = ArabicFont, fontSize = 20.sp, color = Sky.InkSoft)
+                    Text(s.nameArabic, fontFamily = QuranFont, fontSize = 20.sp, color = Sky.InkSoft)
                 }
             }
         }
@@ -821,7 +821,7 @@ private fun TopicVersesScreen(topic: QuranTopic, surahs: List<QuranSurah>, langu
                 KitCard {
                     Text("$name · ${context.getString(R.string.q_verse_fmt, verse.verseNumber)}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Sky.Amber)
                     Text(
-                        verse.arabicText, fontFamily = ArabicFont, fontSize = 24.sp, lineHeight = 44.sp, color = Sky.Ink,
+                        ayahBody(verse.arabicText) + " " + ayahMark(verse.verseNumber), fontFamily = QuranFont, fontSize = 24.sp, lineHeight = 44.sp, color = Sky.Ink,
                         textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth()
                     )
                     Text(verse.turkishMeaning, fontSize = 14.sp, lineHeight = 21.sp, color = Sky.Ink)

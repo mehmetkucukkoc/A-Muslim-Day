@@ -170,7 +170,7 @@ object DayPlanner {
 
         // ---- Daytime prayers ----
         if (prays) {
-            add("dhuhr_sunnah_before", ctx.at(Prayer.DHUHR), if (jumuah) R.string.r_jumuah_sunnah_before else R.string.r_dhuhr_sunnah_before, Level.SUNNAH_MUAKKADAH, Kind.PRAYER, notify = false, detail = R.string.r_dhuhr_sunnah_before_d)
+            add("dhuhr_sunnah_before", ctx.at(Prayer.DHUHR), when { jumuah -> R.string.r_jumuah_sunnah_before; ctx.hanafi -> R.string.r_dhuhr_sunnah_before; else -> R.string.r_dhuhr_sunnah_before_2 }, Level.SUNNAH_MUAKKADAH, Kind.PRAYER, notify = false, detail = R.string.r_dhuhr_sunnah_before_d)
             when {
                 jumuah -> add("dhuhr", ctx.at(Prayer.DHUHR), R.string.r_jumuah, Level.FARD, Kind.PRAYER, end = ctx.at(Prayer.ASR))
                 ctx.traveling -> add("dhuhr", ctx.at(Prayer.DHUHR), R.string.r_dhuhr_travel, Level.FARD, Kind.PRAYER, end = ctx.at(Prayer.ASR))
