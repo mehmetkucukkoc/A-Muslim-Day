@@ -251,23 +251,14 @@ fun CevsenToolScreen(favoriteIds: Set<String>, onToggleFavorite: ToggleFavorite,
                         }
                     }
                 }
-                if (bab.turkishMeaning.isNotBlank()) {
-                    item { SectionLabel(stringResource(R.string.cevsen_meaning)) }
-                    item {
-                        KitCard {
-                            Text(bab.turkishMeaning, fontSize = 15.sp, lineHeight = 23.sp, color = Sky.Ink)
-                            if (bab.refrainTurkishMeaning.isNotBlank()) Text(bab.refrainTurkishMeaning, fontSize = 14.sp, lineHeight = 21.sp, color = Sky.Teal)
-                        }
-                    }
-                }
                 item {
                     KitCard {
                         val part = stringResource(R.string.cevsen_part, bab.babNumber)
                         CardActions(
                             source = part,
                             favorite = id in favoriteIds,
-                            onFavorite = { onToggleFavorite(id, bab.title, bab.fullArabic, bab.turkishMeaning, "Cevşen", "CEVSEN") },
-                            onShare = { ShareCards.show(bab.title, bab.fullArabic, bab.turkishMeaning, part) }
+                            onFavorite = { onToggleFavorite(id, bab.title, bab.fullArabic, "", "Cevşen", "CEVSEN") },
+                            onShare = { ShareCards.show(bab.title, bab.fullArabic, "", part) }
                         )
                     }
                 }
