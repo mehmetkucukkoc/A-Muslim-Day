@@ -1,0 +1,22 @@
+name: iOS App Store listing
+
+# Fills the App Store listing whenever its texts or script change (safe to run again; never submits).
+on:
+  push:
+    branches: [ios]
+    paths: [ios/AppStore/**, ios/Scripts/store_listing.py, .github/workflows/ios-listing.yml]
+  workflow_dispatch:
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: Fill the listing
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APP_ID: "6843569637"
+        run: python3 ios/Scripts/store_listing.py
