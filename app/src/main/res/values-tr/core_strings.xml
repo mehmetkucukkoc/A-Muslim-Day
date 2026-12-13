@@ -207,6 +207,9 @@
     <string name="dhikr_after_prayer">Namaz sonrası · 33·33·34</string>
     <string name="dhikr_choose">Zikir seç</string>
     <string name="dhikr_tap">Saymak için halkaya dokun</string>
+    <string name="dhikr_round">%1$d. döngü</string>
+    <string name="dhikr_sound_on">Tesbih sesini aç</string>
+    <string name="dhikr_sound_off">Tesbih sesini kapat</string>
     <string name="dhikr_tap_next">Tamamlandı · sıradaki için dokun</string>
     <string name="dhikr_done">Tamamlandı · Allah kabul etsin</string>
     <string name="dhikr_undo">Geri al</string>

@@ -207,6 +207,9 @@
     <string name="dhikr_after_prayer">নামাজের পর · ৩৩·৩৩·৩৪</string>
     <string name="dhikr_choose">জিকির বেছে নিন</string>
     <string name="dhikr_tap">গণনার জন্য বৃত্তে ট্যাপ করুন</string>
+    <string name="dhikr_round">রাউন্ড %1$d</string>
+    <string name="dhikr_sound_on">তাসবিহের শব্দ চালু করুন</string>
+    <string name="dhikr_sound_off">তাসবিহের শব্দ বন্ধ করুন</string>
     <string name="dhikr_tap_next">সম্পূর্ণ · পরেরটির জন্য ট্যাপ করুন</string>
     <string name="dhikr_done">সম্পূর্ণ · আল্লাহ কবুল করুন</string>
     <string name="dhikr_undo">পূর্বাবস্থা</string>

@@ -207,6 +207,9 @@
     <string name="dhikr_after_prayer">Après la prière · 33·33·34</string>
     <string name="dhikr_choose">Choisir un dhikr</string>
     <string name="dhikr_tap">Touchez le cercle pour compter</string>
+    <string name="dhikr_round">Tour %1$d</string>
+    <string name="dhikr_sound_on">Activer le son du chapelet</string>
+    <string name="dhikr_sound_off">Couper le son du chapelet</string>
     <string name="dhikr_tap_next">Terminé · touchez pour le suivant</string>
     <string name="dhikr_done">Terminé · qu’Allah l’accepte</string>
     <string name="dhikr_undo">Annuler</string>

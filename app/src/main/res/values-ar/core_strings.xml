@@ -207,6 +207,9 @@
     <string name="dhikr_after_prayer">بعد الصلاة · 33·33·34</string>
     <string name="dhikr_choose">اختر ذكرًا</string>
     <string name="dhikr_tap">اضغط على الدائرة للعدّ</string>
+    <string name="dhikr_round">الدورة %1$d</string>
+    <string name="dhikr_sound_on">تشغيل صوت حبات المسبحة</string>
+    <string name="dhikr_sound_off">إيقاف صوت حبات المسبحة</string>
     <string name="dhikr_tap_next">اكتمل · اضغط للانتقال إلى التالي</string>
     <string name="dhikr_done">اكتمل · تقبّل الله</string>
     <string name="dhikr_undo">تراجع</string>

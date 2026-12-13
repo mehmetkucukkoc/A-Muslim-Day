@@ -207,6 +207,9 @@
     <string name="dhikr_after_prayer">После намаза · 33·33·34</string>
     <string name="dhikr_choose">Выберите зикр</string>
     <string name="dhikr_tap">Нажимайте на круг для счёта</string>
+    <string name="dhikr_round">Круг %1$d</string>
+    <string name="dhikr_sound_on">Включить звук чёток</string>
+    <string name="dhikr_sound_off">Выключить звук чёток</string>
     <string name="dhikr_tap_next">Готово · нажмите для следующего</string>
     <string name="dhikr_done">Готово · да примет Аллах</string>
     <string name="dhikr_undo">Отменить</string>

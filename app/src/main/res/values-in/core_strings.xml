@@ -207,6 +207,9 @@
     <string name="dhikr_after_prayer">Setelah salat · 33·33·34</string>
     <string name="dhikr_choose">Pilih zikir</string>
     <string name="dhikr_tap">Ketuk lingkaran untuk menghitung</string>
+    <string name="dhikr_round">Putaran %1$d</string>
+    <string name="dhikr_sound_on">Nyalakan suara tasbih</string>
+    <string name="dhikr_sound_off">Matikan suara tasbih</string>
     <string name="dhikr_tap_next">Selesai · ketuk untuk berikutnya</string>
     <string name="dhikr_done">Selesai · semoga Allah menerima</string>
     <string name="dhikr_undo">Urungkan</string>
