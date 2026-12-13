@@ -17,7 +17,9 @@ DESCRIPTION = (
     "Free, no ads, no account, nothing leaves your phone.\n\n"
     "Please try the onboarding, the Today screen, reminders and the Qur'an player, and send feedback from TestFlight."
 )
-WHATS_NEW = "First iPhone test build. Please report anything that looks wrong, with a screenshot if you can."
+WHATS_NEW = ("New in this build: on a dhikr card only the counter counts, a read item shows a single tick, the big counter "
+             "counts from its ring, a soft bead click you can turn off with the speaker button, and counting goes on in "
+             "rounds past the target (33, 66, 99...). Please report anything that looks wrong, with a screenshot if you can.")
 CONTACT = {"contactFirstName": "Mehmet", "contactLastName": "Kucukkoc",
            "contactPhone": "+905421422436", "contactEmail": "mhmtkckkc@icloud.com"}
 FEEDBACK_EMAIL = "mhmtkckkc@icloud.com"
