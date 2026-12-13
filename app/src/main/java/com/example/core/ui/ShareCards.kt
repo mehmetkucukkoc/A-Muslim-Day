@@ -11,13 +11,14 @@ import com.example.ui.components.ShareCardDialog
  * verse and hadith of the day, the names of Allah, the hadith collection, Cevşen.
  */
 object ShareCards {
-    data class Request(val title: String, val arabic: String?, val body: String, val source: String)
+    data class Request(val title: String, val arabic: String?, val body: String, val source: String, val transliteration: String? = null)
 
     var pending by mutableStateOf<Request?>(null)
         private set
 
-    fun show(title: String, arabic: String?, body: String?, source: String) {
-        pending = Request(title, arabic?.takeIf { it.isNotBlank() }, body.orEmpty(), source)
+    /** [transliteration], when given, is drawn in its own (italic) style above the meaning in [body]. */
+    fun show(title: String, arabic: String?, body: String?, source: String, transliteration: String? = null) {
+        pending = Request(title, arabic?.takeIf { it.isNotBlank() }, body.orEmpty(), source, transliteration?.takeIf { it.isNotBlank() })
     }
 
     fun dismiss() { pending = null }
@@ -31,6 +32,7 @@ fun ShareCardHost() {
         title = r.title,
         source = r.source,
         arabicText = r.arabic,
+        transliteration = r.transliteration,
         onDismiss = { ShareCards.dismiss() }
     )
 }

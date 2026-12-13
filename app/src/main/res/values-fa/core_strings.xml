@@ -206,7 +206,10 @@
     <string name="dhikr_tab_duas">دعاها</string>
     <string name="dhikr_after_prayer">پس از نماز · ۳۳·۳۳·۳۴</string>
     <string name="dhikr_choose">انتخاب ذکر</string>
-    <string name="dhikr_tap">برای شمردن هر جای کارت را لمس کنید</string>
+    <string name="dhikr_tap">برای شمردن روی دایره بزنید</string>
+    <string name="dhikr_round">دور %1$d</string>
+    <string name="dhikr_sound_on">روشن کردن صدای تسبیح</string>
+    <string name="dhikr_sound_off">خاموش کردن صدای تسبیح</string>
     <string name="dhikr_tap_next">کامل شد · برای بعدی ضربه بزنید</string>
     <string name="dhikr_done">کامل شد · خدا قبول کند</string>
     <string name="dhikr_undo">واگرد</string>
@@ -876,4 +879,6 @@
     <string name="gr_tea_line">این برنامه بدون تبلیغ است و با حمایت داوطلبانه زنده است. ما را به یک چای مهمان می‌کنی؟</string>
     <string name="gr_tea_button">چای مهمان کن</string>
     <string name="gr_never">دیگر نپرس</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">در Google Play</string>
 </resources>

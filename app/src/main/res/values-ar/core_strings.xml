@@ -206,7 +206,10 @@
     <string name="dhikr_tab_duas">الأدعية</string>
     <string name="dhikr_after_prayer">بعد الصلاة · 33·33·34</string>
     <string name="dhikr_choose">اختر ذكرًا</string>
-    <string name="dhikr_tap">اضغط في أي مكان على البطاقة للعدّ</string>
+    <string name="dhikr_tap">اضغط على الدائرة للعدّ</string>
+    <string name="dhikr_round">الدورة %1$d</string>
+    <string name="dhikr_sound_on">تشغيل صوت حبات المسبحة</string>
+    <string name="dhikr_sound_off">إيقاف صوت حبات المسبحة</string>
     <string name="dhikr_tap_next">اكتمل · اضغط للانتقال إلى التالي</string>
     <string name="dhikr_done">اكتمل · تقبّل الله</string>
     <string name="dhikr_undo">تراجع</string>
@@ -876,4 +879,6 @@
     <string name="gr_tea_line">هذا التطبيق بلا إعلانات ويعيش على الدعم التطوعي. هل تدعونا إلى كوب شاي؟</string>
     <string name="gr_tea_button">ادعُنا لشاي</string>
     <string name="gr_never">لا تسألني مجددًا</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">على Google Play</string>
 </resources>

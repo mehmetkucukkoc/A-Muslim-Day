@@ -206,7 +206,10 @@
     <string name="dhikr_tab_duas">Invocations</string>
     <string name="dhikr_after_prayer">Après la prière · 33·33·34</string>
     <string name="dhikr_choose">Choisir un dhikr</string>
-    <string name="dhikr_tap">Touchez la carte n’importe où pour compter</string>
+    <string name="dhikr_tap">Touchez le cercle pour compter</string>
+    <string name="dhikr_round">Tour %1$d</string>
+    <string name="dhikr_sound_on">Activer le son du chapelet</string>
+    <string name="dhikr_sound_off">Couper le son du chapelet</string>
     <string name="dhikr_tap_next">Terminé · touchez pour le suivant</string>
     <string name="dhikr_done">Terminé · qu’Allah l’accepte</string>
     <string name="dhikr_undo">Annuler</string>
@@ -876,4 +879,6 @@
     <string name="gr_tea_line">Cette application est sans publicité et vit de dons volontaires. Vous nous offrez un thé ?</string>
     <string name="gr_tea_button">Offrir un thé</string>
     <string name="gr_never">Ne plus demander</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">sur Google Play</string>
 </resources>

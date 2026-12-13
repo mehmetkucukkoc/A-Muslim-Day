@@ -206,7 +206,10 @@
     <string name="dhikr_tab_duas">Doa</string>
     <string name="dhikr_after_prayer">Setelah salat · 33·33·34</string>
     <string name="dhikr_choose">Pilih zikir</string>
-    <string name="dhikr_tap">Ketuk di mana saja pada kartu untuk menghitung</string>
+    <string name="dhikr_tap">Ketuk lingkaran untuk menghitung</string>
+    <string name="dhikr_round">Putaran %1$d</string>
+    <string name="dhikr_sound_on">Nyalakan suara tasbih</string>
+    <string name="dhikr_sound_off">Matikan suara tasbih</string>
     <string name="dhikr_tap_next">Selesai · ketuk untuk berikutnya</string>
     <string name="dhikr_done">Selesai · semoga Allah menerima</string>
     <string name="dhikr_undo">Urungkan</string>
@@ -876,4 +879,6 @@
     <string name="gr_tea_line">Aplikasi ini tanpa iklan dan hidup dari dukungan sukarela. Mau traktir kami secangkir teh?</string>
     <string name="gr_tea_button">Traktir teh</string>
     <string name="gr_never">Jangan tanya lagi</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">di Google Play</string>
 </resources>

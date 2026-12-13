@@ -87,7 +87,9 @@ object IslamicCardImageGenerator {
         source: String,
         theme: CardTheme = CardTheme.EMERALD_GOLD,
         appSignature: String = "A Muslim's Day",
-        sourcePrefix: String = "Kaynak: %s"
+        sourcePrefix: String = "Kaynak: %s",
+        transliteration: String = "",
+        storeLine: String = "Google Play"
     ): Bitmap {
         val width = 1080
         val height = 1920 // Exact 9:16 Aspect Ratio for Instagram Story & WhatsApp Status
@@ -121,6 +123,15 @@ object IslamicCardImageGenerator {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
         }
 
+        // The transliteration is set apart from the meaning, as on the Du'as page: italic, a little
+        // smaller and softer.
+        val translitPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = theme.bodyColor
+            alpha = 185
+            textSize = 33f
+            typeface = Typeface.create(Typeface.SERIF, Typeface.ITALIC)
+        }
+
         val sourcePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = theme.accentColor
             textSize = 28f
@@ -141,25 +152,39 @@ object IslamicCardImageGenerator {
 
         // Long texts (a hadith, a Cevşen part) must stay inside the card: shrink the type first,
         // then shorten the text. The full text still goes out with "copy" and "share as text".
-        val fixedHeight = 50f + 35f + 64f + 40f + (if (source.isNotBlank()) 65f else 0f) + 60f
-        val roomForText = (height - 210f) - 170f - fixedHeight
+        // Safe bounds for Instagram Story (avoid the top 170px); the bottom keeps room for the app name
+        // and the store line, which sit inside the frame.
+        val safeTop = 170f
+        val safeBottom = height - 280f
+        val bismillahGap = 78f // room under the Bismillah so its kasra marks stay clear of the title badge
+        val translitGap = 26f
+        val fixedHeight = 50f + (bismillahGap - 20f) + 64f + 40f + (if (source.isNotBlank()) 65f else 0f) + 60f
+        val roomForText = safeBottom - safeTop - fixedHeight
         var arabicSource = arabicText?.trim().orEmpty()
         var bodySource = turkishText.trim()
+        var translitSource = transliteration.trim()
         var arabicSize = 48f
         var bodySize = 36f
         var arabicLayout: StaticLayout? = null
         var bodyLayout: StaticLayout? = null
+        var translitLayout: StaticLayout? = null
         while (true) {
             arabicPaint.textSize = arabicSize
             bodyPaint.textSize = bodySize
+            translitPaint.textSize = bodySize * 0.92f
             arabicLayout = if (arabicSource.isNotBlank()) {
                 createStaticLayout(arabicSource, arabicPaint, innerBoxWidth, Layout.Alignment.ALIGN_CENTER, 1.35f)
+            } else null
+            translitLayout = if (translitSource.isNotBlank()) {
+                createStaticLayout(translitSource, translitPaint, innerBoxWidth, Layout.Alignment.ALIGN_NORMAL, 1.3f)
             } else null
             bodyLayout = if (bodySource.isNotBlank()) {
                 createStaticLayout(bodySource, bodyPaint, innerBoxWidth, Layout.Alignment.ALIGN_NORMAL, 1.3f)
             } else null
+            val textBlock = (translitLayout?.height ?: 0) + (bodyLayout?.height ?: 0) +
+                (if (translitLayout != null && bodyLayout != null) translitGap else 0f)
             val used = (arabicLayout?.let { it.height + innerBoxPadding * 2f + 35f } ?: 0f) +
-                (bodyLayout?.let { it.height + innerBoxPadding * 2f + 35f } ?: 0f)
+                (if (textBlock > 0f) textBlock + innerBoxPadding * 2f + 35f else 0f)
             if (used <= roomForText) break
             if (bodySize > 24f) {
                 arabicSize = maxOf(30f, arabicSize * 0.92f)
@@ -167,16 +192,18 @@ object IslamicCardImageGenerator {
             } else {
                 val shorterArabic = shorten(arabicSource)
                 val shorterBody = shorten(bodySource)
-                if (shorterArabic == arabicSource && shorterBody == bodySource) break
+                val shorterTranslit = shorten(translitSource)
+                if (shorterArabic == arabicSource && shorterBody == bodySource && shorterTranslit == translitSource) break
                 arabicSource = shorterArabic
                 bodySource = shorterBody
+                translitSource = shorterTranslit
             }
         }
 
         // Measure height of all elements to vertically center nicely within 9:16 safe area
         var measuredContentHeight = 0f
         measuredContentHeight += 50f // Bismillah
-        measuredContentHeight += 35f // Gap
+        measuredContentHeight += bismillahGap - 20f // Gap
         measuredContentHeight += 64f // Title badge
         measuredContentHeight += 40f // Gap
 
@@ -186,8 +213,10 @@ object IslamicCardImageGenerator {
             h
         } else 0f
 
-        val bodyBoxHeight = if (bodyLayout != null) {
-            val h = bodyLayout.height + innerBoxPadding * 2f
+        val textBlockHeight = (translitLayout?.height ?: 0) + (bodyLayout?.height ?: 0) +
+            (if (translitLayout != null && bodyLayout != null) translitGap else 0f)
+        val bodyBoxHeight = if (textBlockHeight > 0f) {
+            val h = textBlockHeight + innerBoxPadding * 2f
             measuredContentHeight += h + 35f
             h
         } else 0f
@@ -198,9 +227,6 @@ object IslamicCardImageGenerator {
 
         measuredContentHeight += 60f // Separator and gap
 
-        // Safe bounds for Instagram Story (Avoid Top 160px & Bottom 200px)
-        val safeTop = 170f
-        val safeBottom = height - 210f
         val availableSafeHeight = safeBottom - safeTop
 
         // Calculate starting Y to center content perfectly in the safe area
@@ -247,7 +273,7 @@ object IslamicCardImageGenerator {
 
         // Top Bismillah Banner
         canvas.drawText("⊰ ❖  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ  ❖ ⊱", width / 2f, currentY, bismillahPaint)
-        currentY += 55f
+        currentY += bismillahGap
 
         // Title Badge
         val titleText = title.uppercase()
@@ -300,8 +326,8 @@ object IslamicCardImageGenerator {
             currentY += arabicBoxHeight + 35f
         }
 
-        // Turkish Body Container
-        if (bodyLayout != null) {
+        // Transliteration + meaning container
+        if (bodyBoxHeight > 0f) {
             val boxRect = RectF(padding, currentY, width - padding, currentY + bodyBoxHeight)
 
             val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -317,10 +343,30 @@ object IslamicCardImageGenerator {
             }
             canvas.drawRoundRect(boxRect, 24f, 24f, boxStroke)
 
-            canvas.save()
-            canvas.translate(padding + innerBoxPadding, currentY + innerBoxPadding)
-            bodyLayout.draw(canvas)
-            canvas.restore()
+            var textY = currentY + innerBoxPadding
+            translitLayout?.let {
+                canvas.save()
+                canvas.translate(padding + innerBoxPadding, textY)
+                it.draw(canvas)
+                canvas.restore()
+                textY += it.height + translitGap
+            }
+            if (translitLayout != null && bodyLayout != null) {
+                // a short accent rule between the transliteration and the meaning
+                val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = theme.accentColor
+                    alpha = 110
+                    strokeWidth = 2f
+                }
+                val ruleY = textY - translitGap / 2f
+                canvas.drawLine(padding + innerBoxPadding, ruleY, padding + innerBoxPadding + 60f, ruleY, rule)
+            }
+            bodyLayout?.let {
+                canvas.save()
+                canvas.translate(padding + innerBoxPadding, textY)
+                it.draw(canvas)
+                canvas.restore()
+            }
 
             currentY += bodyBoxHeight + 35f
         }
@@ -342,7 +388,7 @@ object IslamicCardImageGenerator {
             alpha = 110
             strokeWidth = 1.5f
         }
-        val divY = height - 190f
+        val divY = height - 255f
         canvas.drawLine(width * 0.22f, divY, width * 0.78f, divY, divPaint)
 
         val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -359,17 +405,20 @@ object IslamicCardImageGenerator {
         } else {
             "✦ $appSignature ✦"
         }
-        canvas.drawText(footerBrand, width / 2f, height - 148f, footerPaint)
-
-        val linkPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (theme.isDark) 0x88FFFFFF.toInt() else 0x88000000.toInt()
-            textSize = 21f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
-            textAlign = Paint.Align.CENTER
-        }
-        canvas.drawText("https://play.google.com/store/apps/details?id=com.aistudio.muslumaninbirgunu.vbrzkm", width / 2f, height - 116f, linkPaint)
+        // App name and the store line sit well inside the frame (it was cut off by the frame before).
+        canvas.drawText(footerBrand, width / 2f, height - 205f, footerPaint)
+        canvas.drawText(storeLine, width / 2f, height - 166f, storeLinePaint(theme))
 
         return bitmap
+    }
+
+    /** "on Google Play" (or the app's language) under the app name, readable instead of the long link. */
+    private fun storeLinePaint(theme: CardTheme) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = if (theme.isDark) 0xBBFFFFFF.toInt() else 0xBB000000.toInt()
+        textSize = 25f
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        textAlign = Paint.Align.CENTER
+        letterSpacing = 0.04f
     }
 
     private fun drawCornerOrnaments(canvas: Canvas, rect: RectF, color: Int) {
@@ -425,7 +474,8 @@ object IslamicCardImageGenerator {
         bitmap: Bitmap,
         theme: CardTheme = CardTheme.EMERALD_GOLD,
         appSignature: String = "A Muslim's Day",
-        chooserTitle: String = "Paylaş"
+        chooserTitle: String = "Paylaş",
+        storeLine: String = "Google Play"
     ): Bitmap {
         val targetWidth = 1080
         val targetHeight = 1920
@@ -460,7 +510,7 @@ object IslamicCardImageGenerator {
 
         // Scale and draw input bitmap in center (safe area between 160f and 1720f)
         val availableWidth = targetWidth - 100f
-        val availableHeight = targetHeight - 340f
+        val availableHeight = targetHeight - 410f
         val scale = Math.min(availableWidth / bitmap.width.toFloat(), availableHeight / bitmap.height.toFloat())
 
         val scaledW = bitmap.width * scale
@@ -483,14 +533,8 @@ object IslamicCardImageGenerator {
         } else {
             "✦ $appSignature ✦"
         }
-        canvas.drawText(footerBrand, targetWidth / 2f, targetHeight - 148f, footerPaint)
-
-        val linkPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (theme.isDark) 0x88FFFFFF.toInt() else 0x88000000.toInt()
-            textSize = 21f
-            textAlign = Paint.Align.CENTER
-        }
-        canvas.drawText("https://play.google.com/store/apps/details?id=com.aistudio.muslumaninbirgunu.vbrzkm", targetWidth / 2f, targetHeight - 116f, linkPaint)
+        canvas.drawText(footerBrand, targetWidth / 2f, targetHeight - 205f, footerPaint)
+        canvas.drawText(storeLine, targetWidth / 2f, targetHeight - 166f, storeLinePaint(theme))
 
         return storyBitmap
     }
@@ -539,10 +583,11 @@ object IslamicCardImageGenerator {
         title: String,
         theme: CardTheme = CardTheme.EMERALD_GOLD,
         appSignature: String = "A Muslim's Day",
-        chooserTitle: String = "Paylaş"
+        chooserTitle: String = "Paylaş",
+        storeLine: String = "Google Play"
     ) {
         try {
-            val storyBitmap = fitBitmapToStory9x16(bitmap, theme, appSignature)
+            val storyBitmap = fitBitmapToStory9x16(bitmap, theme, appSignature, chooserTitle, storeLine)
             val uri = saveCardToCacheAndGetUri(context, storyBitmap)
             if (uri != null) {
                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -584,11 +629,13 @@ object IslamicCardImageGenerator {
         theme: CardTheme,
         appSignature: String = "A Muslim's Day",
         sourcePrefix: String = "Kaynak: %s",
-        chooserTitle: String = "Paylaş"
+        chooserTitle: String = "Paylaş",
+        transliteration: String = "",
+        storeLine: String = "Google Play"
     ) {
         try {
-            val bitmap = createCardBitmap(context, title, arabicText, turkishText, source, theme, appSignature, sourcePrefix)
-            shareBitmapAsImage(context, bitmap, title, theme, appSignature, chooserTitle)
+            val bitmap = createCardBitmap(context, title, arabicText, turkishText, source, theme, appSignature, sourcePrefix, transliteration, storeLine)
+            shareBitmapAsImage(context, bitmap, title, theme, appSignature, chooserTitle, storeLine)
         } catch (e: Exception) {
             e.printStackTrace()
         }

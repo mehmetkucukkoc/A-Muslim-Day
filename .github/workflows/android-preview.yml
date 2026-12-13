@@ -1,12 +1,12 @@
 name: Android preview
 
-# Builds a debug APK from the v21 work branch so changes can be tried on a phone before they go to
+# Builds a debug APK from the v21-v23 work branches so changes can be tried on a phone before they go to
 # Google Play. The preview installs next to the Play version (its own package name and the label
 # "A Muslim's Day (Önizleme)"), so the installed app, its data and closed-test enrolment are untouched.
 # Nothing here signs a release or talks to Google Play.
 on:
   push:
-    branches: [v21, v22]
+    branches: [v21, v22, v23]
   pull_request:
     paths:
       - "app/**"

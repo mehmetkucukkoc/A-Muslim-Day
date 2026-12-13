@@ -206,7 +206,10 @@
     <string name="dhikr_tab_duas">دعائیں</string>
     <string name="dhikr_after_prayer">نماز کے بعد · 33·33·34</string>
     <string name="dhikr_choose">ذکر منتخب کریں</string>
-    <string name="dhikr_tap">گننے کے لیے کارڈ پر کہیں بھی ٹیپ کریں</string>
+    <string name="dhikr_tap">گننے کے لیے دائرے پر ٹیپ کریں</string>
+    <string name="dhikr_round">دور %1$d</string>
+    <string name="dhikr_sound_on">تسبیح کی آواز چلائیں</string>
+    <string name="dhikr_sound_off">تسبیح کی آواز بند کریں</string>
     <string name="dhikr_tap_next">مکمل · اگلے کے لیے ٹیپ کریں</string>
     <string name="dhikr_done">مکمل · اللہ قبول فرمائے</string>
     <string name="dhikr_undo">واپس</string>
@@ -876,4 +879,6 @@
     <string name="gr_tea_line">یہ ایپ اشتہارات سے پاک ہے اور رضاکارانہ تعاون سے چلتی ہے۔ کیا آپ ہمیں ایک کپ چائے پلائیں گے؟</string>
     <string name="gr_tea_button">چائے پلائیں</string>
     <string name="gr_never">دوبارہ نہ پوچھیں</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">Google Play پر</string>
 </resources>

@@ -206,7 +206,10 @@
     <string name="dhikr_tab_duas">Dualar</string>
     <string name="dhikr_after_prayer">Namaz sonrası · 33·33·34</string>
     <string name="dhikr_choose">Zikir seç</string>
-    <string name="dhikr_tap">Saymak için kartın herhangi bir yerine dokun</string>
+    <string name="dhikr_tap">Saymak için halkaya dokun</string>
+    <string name="dhikr_round">%1$d. döngü</string>
+    <string name="dhikr_sound_on">Tesbih sesini aç</string>
+    <string name="dhikr_sound_off">Tesbih sesini kapat</string>
     <string name="dhikr_tap_next">Tamamlandı · sıradaki için dokun</string>
     <string name="dhikr_done">Tamamlandı · Allah kabul etsin</string>
     <string name="dhikr_undo">Geri al</string>
@@ -876,4 +879,6 @@
     <string name="gr_tea_line">Bu uygulama reklamsız, gönüllü destekle yaşıyor. Bize bir çay ısmarlar mısın?</string>
     <string name="gr_tea_button">Çay ısmarla</string>
     <string name="gr_never">Bir daha sorma</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">Google Play\'de</string>
 </resources>

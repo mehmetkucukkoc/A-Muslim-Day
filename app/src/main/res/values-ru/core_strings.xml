@@ -206,7 +206,10 @@
     <string name="dhikr_tab_duas">Мольбы</string>
     <string name="dhikr_after_prayer">После намаза · 33·33·34</string>
     <string name="dhikr_choose">Выберите зикр</string>
-    <string name="dhikr_tap">Нажимайте в любом месте карточки для счёта</string>
+    <string name="dhikr_tap">Нажимайте на круг для счёта</string>
+    <string name="dhikr_round">Круг %1$d</string>
+    <string name="dhikr_sound_on">Включить звук чёток</string>
+    <string name="dhikr_sound_off">Выключить звук чёток</string>
     <string name="dhikr_tap_next">Готово · нажмите для следующего</string>
     <string name="dhikr_done">Готово · да примет Аллах</string>
     <string name="dhikr_undo">Отменить</string>
@@ -876,4 +879,6 @@
     <string name="gr_tea_line">В приложении нет рекламы, оно живёт на добровольную поддержку. Угостите нас чаем?</string>
     <string name="gr_tea_button">Угостить чаем</string>
     <string name="gr_never">Больше не спрашивать</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">в Google Play</string>
 </resources>

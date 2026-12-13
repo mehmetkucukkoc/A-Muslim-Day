@@ -1,5 +1,12 @@
 package com.example.core.ui
 
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioTrack
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -7,7 +14,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -234,11 +240,13 @@ fun DhikrScreen(
                 items(steps, key = { "tsb_" + it.id + "_" + prayer }) { d ->
                     val key = keyOf(d)
                     DhikrCard(d, count = countOf(key), onCount = {
-                        val next = (countOf(key) + 1).coerceAtMost(d.count)
+                        // A counted item (33, 34...) does not stop at its number: it goes on in rounds (34 starts round 2 at 1).
+                        val next = if (d.count > 1) countOf(key) + 1 else (countOf(key) + 1).coerceAtMost(d.count)
                         setCount(key, next)
-                        if (next >= d.count) {
+                        BeadClick.play(context)
+                        if (next % d.count == 0) {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            if (steps.all { countOf(keyOf(it)) >= it.count }) Gratitude.show(context, Milestone.DHIKR)
+                            if (next == d.count && steps.all { countOf(keyOf(it)) >= it.count }) Gratitude.show(context, Milestone.DHIKR)
                         } else {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         }
@@ -462,6 +470,8 @@ private fun TesbihatHeader(prayer: Int, done: Int, total: Int, onPrayer: (Int) -
                     Spacer(Modifier.width(12.dp))
                     Text(stringResource(R.string.dhikr_progress, done, total), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Sky.InkSoft)
                     Spacer(Modifier.width(8.dp))
+                    SoundToggle()
+                    Spacer(Modifier.width(8.dp))
                     RoundAction(Icons.Outlined.Refresh, stringResource(R.string.dhikr_reset), Sky.InkSoft, onReset)
                 }
             }
@@ -512,7 +522,7 @@ private fun DuaCard(d: Dhikr, favorite: Boolean, highlight: Boolean, onToggleFav
                 ) { onToggleFavorite(d, title, body, sources, category) }
                 Spacer(Modifier.width(8.dp))
                 RoundAction(Icons.Outlined.Share, stringResource(R.string.share), Sky.InkSoft) {
-                    ShareCards.show(title, d.arabic, body, sources)
+                    ShareCards.show(title, d.arabic, meaning, sources, transliteration = d.transliteration)
                 }
             }
         }
@@ -525,7 +535,7 @@ private fun DuaCard(d: Dhikr, favorite: Boolean, highlight: Boolean, onToggleFav
 private fun CounterCard(current: Dhikr, count: Int, onSet: (Int) -> Unit) {
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
-    val finished = count >= current.count
+    val finished = count > 0 && count % current.count.coerceAtLeast(1) == 0
     val pulse = remember { Animatable(1f) }
     LaunchedEffect(count) {
         if (count > 0) {
@@ -533,28 +543,25 @@ private fun CounterCard(current: Dhikr, count: Int, onSet: (Int) -> Unit) {
             pulse.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 500f))
         }
     }
+    // Only the ring in the middle counts (with its press effect, haptic and bead click); the rest of the card does not.
+    // It does not stop at the number: past 33 it starts again at 1 as round 2, then round 3 at 67, and so on.
+    fun countOnce() {
+        val next = count + 1
+        onSet(next)
+        BeadClick.play(context)
+        if (next % current.count.coerceAtLeast(1) == 0) {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (next == current.count) Gratitude.show(context, Milestone.DHIKR)
+        } else {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // The whole card is the bead: tap anywhere on it to count.
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = Color.Transparent,
             shadowElevation = 6.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                    if (finished) {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        return@clickable
-                    }
-                    val next = count + 1
-                    onSet(next)
-                    if (next >= current.count) {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        Gratitude.show(context, Milestone.DHIKR)
-                    } else {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
-                }
+            modifier = Modifier.fillMaxWidth()
         ) {
             Box(Modifier.background(HeaderBrush)) {
                 Box(
@@ -581,7 +588,12 @@ private fun CounterCard(current: Dhikr, count: Int, onSet: (Int) -> Unit) {
                         Text(stringResource(current.meaning), fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = 0.55f), textAlign = TextAlign.Center)
                     }
                     Spacer(Modifier.height(4.dp))
-                    Box(Modifier.graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }) {
+                    Box(
+                        Modifier
+                            .graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }
+                            .clip(CircleShape)
+                            .clickable { countOnce() }
+                    ) {
                         Ring(count = count, target = current.count)
                     }
                     Text(
@@ -589,6 +601,7 @@ private fun CounterCard(current: Dhikr, count: Int, onSet: (Int) -> Unit) {
                         fontSize = 12.sp, color = if (finished) Mint else Color.White.copy(alpha = 0.55f), fontWeight = FontWeight.Medium
                     )
                 }
+                SoundToggle(onDark = true, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -667,7 +680,10 @@ private fun TrackerLink(onClick: () -> Unit) {
 
 @Composable
 private fun Ring(count: Int, target: Int) {
-    val progress by animateFloatAsState(if (target <= 0) 0f else (count.toFloat() / target).coerceIn(0f, 1f), label = "ring")
+    val t = target.coerceAtLeast(1)
+    val round = if (count <= 0) 1 else (count - 1) / t + 1
+    val inRound = if (count <= 0) 0 else (count - 1) % t + 1
+    val progress by animateFloatAsState((inRound.toFloat() / t).coerceIn(0f, 1f), label = "ring")
     val done = progress >= 1f
     Box(Modifier.size(210.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
@@ -683,8 +699,11 @@ private fun Ring(count: Int, target: Int) {
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$count", fontSize = 60.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, color = Color.White)
+            Text("$inRound", fontSize = 60.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, color = Color.White)
             Text("/ $target", fontSize = 14.sp, color = Color.White.copy(alpha = 0.55f))
+            if (round > 1) {
+                Text(stringResource(R.string.dhikr_round, round), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Gold)
+            }
         }
     }
 }
@@ -763,7 +782,6 @@ private fun DhikrCard(d: Dhikr, count: Int?, onCount: (() -> Unit)?, highlight: 
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
-            .then(if (onCount != null && !done) Modifier.clickable(onClick = onCount) else Modifier)
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
@@ -777,11 +795,12 @@ private fun DhikrCard(d: Dhikr, count: Int?, onCount: (() -> Unit)?, highlight: 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(sources, fontSize = 12.sp, color = Sky.Muted, modifier = Modifier.weight(1f))
                 if (count != null) {
-                    CountBadge(count = count, target = d.count)
+                    // Only the counter counts (with its press effect and haptic), not the whole card.
+                    CountBadge(count = count, target = d.count, onCount = if (onCount != null && (d.count > 1 || !done)) onCount else null)
                 } else {
                     val duaTitle = stringResource(R.string.dhikr_tab_duas)
                     Surface(
-                        onClick = { ShareCards.show(duaTitle, d.arabic, listOf(d.transliteration, meaning).filter { it.isNotBlank() }.joinToString("\n\n"), sources) },
+                        onClick = { ShareCards.show(duaTitle, d.arabic, meaning, sources, transliteration = d.transliteration) },
                         shape = CircleShape, color = Sky.Ground, modifier = Modifier.size(38.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -794,17 +813,37 @@ private fun DhikrCard(d: Dhikr, count: Int?, onCount: (() -> Unit)?, highlight: 
     }
 }
 
-/** A small ring that fills as the card is tapped; a check when done. */
+/**
+ * A small ring that fills as it is tapped; a check when done. It is the only part of a card that counts.
+ * A once-only item shows just the green check when done, with no "Read ✓" text beside it.
+ */
 @Composable
-private fun CountBadge(count: Int, target: Int) {
-    val done = count >= target
-    val f by animateFloatAsState(if (target <= 0) 0f else (count.toFloat() / target).coerceIn(0f, 1f), label = "badge")
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            if (target > 1) "$count / $target" else stringResource(if (done) R.string.dhikr_read else R.string.dhikr_mark_read),
-            fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (done) Sky.Teal else Sky.AmberInk
-        )
-        Spacer(Modifier.width(8.dp))
+private fun CountBadge(count: Int, target: Int, onCount: (() -> Unit)? = null) {
+    val t = target.coerceAtLeast(1)
+    val round = if (count <= 0) 1 else (count - 1) / t + 1
+    val inRound = if (count <= 0) 0 else (count - 1) % t + 1
+    // Done shows the green check at the end of each round; in the middle of a later round the ring fills again.
+    val done = if (target > 1) inRound == t else count >= target
+    val f by animateFloatAsState((inRound.toFloat() / t).coerceIn(0f, 1f), label = "badge")
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .then(if (onCount != null) Modifier.clickable(onClick = onCount) else Modifier)
+            .padding(start = 10.dp, top = 4.dp, bottom = 4.dp, end = 4.dp)
+    ) {
+        if (target > 1 || !done) {
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    if (target > 1) "$inRound / $target" else stringResource(R.string.dhikr_mark_read),
+                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (done) Sky.Teal else Sky.AmberInk
+                )
+                if (target > 1 && round > 1) {
+                    Text(stringResource(R.string.dhikr_round, round), fontSize = 11.sp, color = Sky.Muted)
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+        }
         Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
             if (done) {
                 Box(Modifier.size(34.dp).background(Sky.Teal, CircleShape), contentAlignment = Alignment.Center) {
@@ -869,6 +908,107 @@ private fun RoundAction(icon: ImageVector, description: String, tint: Color, onC
     Surface(onClick = onClick, shape = CircleShape, color = Sky.Ground, modifier = Modifier.size(38.dp)) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+/** The speaker button that turns the bead click on or off; the choice is kept. */
+@Composable
+private fun SoundToggle(onDark: Boolean = false, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var on by remember { mutableStateOf(BeadClick.isOn(context)) }
+    val icon = if (on) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff
+    val label = stringResource(if (on) R.string.dhikr_sound_off else R.string.dhikr_sound_on)
+    val toggle = { on = !on; BeadClick.setOn(context, on) }
+    if (onDark) {
+        Surface(onClick = toggle, shape = CircleShape, color = Color.White.copy(alpha = 0.12f), modifier = modifier.size(38.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = label, tint = Color.White.copy(alpha = if (on) 0.9f else 0.6f), modifier = Modifier.size(18.dp))
+            }
+        }
+    } else {
+        Box(modifier) { RoundAction(icon, label, Sky.InkSoft, toggle) }
+    }
+}
+
+/**
+ * A soft "tick" like one tesbih bead knocking on the next, played on each count.
+ * The sound is made here in code (two short decaying tones), so no audio file or outside licence is needed.
+ * It plays only when the phone's ringer is on normal (silent or vibrate keeps it quiet) and the speaker button is on.
+ */
+private object BeadClick {
+    private const val RATE = 44100
+    private const val PREFS = "core_dhikr"
+    private const val KEY_ON = "bead_sound_on"
+    private var track: AudioTrack? = null
+
+    fun isOn(context: Context): Boolean =
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ON, true)
+
+    fun setOn(context: Context, on: Boolean) {
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ON, on).apply()
+    }
+
+    private fun samples(): ShortArray {
+        val n = (RATE * 0.09).toInt()
+        val out = FloatArray(n)
+        val partials = floatArrayOf(2150f, 3380f, 4870f, 6900f)
+        val gains = floatArrayOf(1f, 0.55f, 0.32f, 0.16f)
+        val decays = floatArrayOf(0.011f, 0.0075f, 0.0055f, 0.0035f)
+        val rnd = java.util.Random(7)
+        fun hit(start: Int, amp: Float) {
+            for (i in start until n) {
+                val t = (i - start) / RATE.toFloat()
+                var v = 0f
+                for (k in partials.indices) {
+                    v += gains[k] * kotlin.math.exp(-t / decays[k]) * kotlin.math.sin(2.0 * Math.PI * partials[k] * t).toFloat()
+                }
+                if (t < 0.0015f) v += (rnd.nextFloat() * 2f - 1f) * (1f - t / 0.0015f) * 0.7f
+                out[i] += amp * v
+            }
+        }
+        hit(0, 1f)
+        hit((RATE * 0.012).toInt(), 0.4f)
+        val peak = out.maxOf { kotlin.math.abs(it) }.coerceAtLeast(1e-6f)
+        return ShortArray(n) { i ->
+            val fadeOut = if (i > n - 200) (n - i) / 200f else 1f
+            (out[i] / peak * 0.5f * fadeOut * Short.MAX_VALUE).toInt().toShort()
+        }
+    }
+
+    private fun build(): AudioTrack {
+        val data = samples()
+        val t = AudioTrack.Builder()
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(RATE)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+            )
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .setBufferSizeInBytes(data.size * 2)
+            .build()
+        t.write(data, 0, data.size)
+        t.setVolume(0.6f)
+        track = t
+        return t
+    }
+
+    fun play(context: Context) {
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || !isOn(context)) return
+        runCatching {
+            val t = track ?: build()
+            if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop()
+            t.reloadStaticData()
+            t.play()
         }
     }
 }

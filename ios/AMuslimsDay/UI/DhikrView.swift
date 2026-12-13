@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 enum DhikrSection: Int { case tesbihat = 0, duas = 1, dhikr = 2 }
 
@@ -225,6 +226,7 @@ struct DhikrTab: View {
                 HStack(spacing: 12) {
                     ProgressLine(done: done, total: steps.count)
                     Text(L("dhikr_progress", done, steps.count)).font(.system(size: 12, weight: .semibold)).foregroundColor(Sky.inkSoft)
+                    SoundToggle()
                     RoundAction(icon: "arrow.counterclockwise", label: L("dhikr_reset"), tint: Sky.inkSoft) {
                         steps.forEach { store.setCount(keyOf($0), 0) }
                     }
@@ -238,11 +240,13 @@ struct DhikrTab: View {
         ForEach(steps) { d in
             let key = keyOf(d)
             DhikrCardView(d: d, count: store.count(key), onCount: {
-                let next = min(d.count, store.count(key) + 1)
+                // A counted item (33, 34...) does not stop at its number: it goes on in rounds (34 starts round 2 at 1).
+                let next = d.count > 1 ? store.count(key) + 1 : min(d.count, store.count(key) + 1)
                 store.setCount(key, next)
-                if next >= d.count {
+                BeadClick.shared.play()
+                if next % max(1, d.count) == 0 {
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
-                    if steps.allSatisfy({ store.count(keyOf($0)) >= $0.count }) { Gratitude.shared.show(.dhikr) }
+                    if next == d.count && steps.allSatisfy({ store.count(keyOf($0)) >= $0.count }) { Gratitude.shared.show(.dhikr) }
                 } else {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
@@ -406,7 +410,7 @@ struct DhikrCardView: View {
                 Text(d.sourcesText).font(.system(size: 12)).foregroundColor(Sky.muted)
                 Spacer()
                 if let c = count {
-                    CountBadge(count: c, target: d.count)
+                    CountBadge(count: c, target: d.count, onCount: (d.count > 1 || !done) ? onCount : nil)
                 } else {
                     ShareLink(item: shareText(d)) {
                         Image(systemName: "square.and.arrow.up").foregroundColor(Sky.inkSoft).frame(width: 38, height: 38).background(Circle().fill(Sky.ground))
@@ -418,8 +422,6 @@ struct DhikrCardView: View {
         .background(RoundedRectangle(cornerRadius: 24).fill(Sky.card))
         .overlay(RoundedRectangle(cornerRadius: 24).stroke(highlight ? goldDeep : (done ? Sky.teal.opacity(0.55) : Sky.line.opacity(0.7)), lineWidth: highlight ? 2 : 1))
         .padding(.horizontal, 16).padding(.vertical, 6)
-        .contentShape(Rectangle())
-        .onTapGesture { if !done { onCount?() } }
     }
 }
 
@@ -430,23 +432,44 @@ func shareText(_ d: Dhikr, title: String? = nil) -> String {
 struct CountBadge: View {
     let count: Int
     let target: Int
+    var onCount: (() -> Void)? = nil
     var body: some View {
-        let done = count >= target
-        HStack(spacing: 8) {
-            Text(target > 1 ? "\(count) / \(target)" : L(done ? "dhikr_read" : "dhikr_mark_read"))
-                .font(.system(size: 12, weight: .semibold)).foregroundColor(done ? Sky.teal : Sky.amberInk)
+        let t = max(1, target)
+        let round = count <= 0 ? 1 : (count - 1) / t + 1
+        let inRound = count <= 0 ? 0 : (count - 1) % t + 1
+        // Done shows the green check at the end of each round; in the middle of a later round the ring fills again.
+        let done = target > 1 ? inRound == t : count >= target
+        let content = HStack(spacing: 8) {
+            if target > 1 || !done {
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(target > 1 ? "\(inRound) / \(target)" : L("dhikr_mark_read"))
+                        .font(.system(size: 12, weight: .semibold)).foregroundColor(done ? Sky.teal : Sky.amberInk)
+                    if target > 1 && round > 1 {
+                        Text(L("dhikr_round", round)).font(.system(size: 11)).foregroundColor(Sky.muted)
+                    }
+                }
+            }
             ZStack {
                 if done {
                     Circle().fill(Sky.teal)
                     Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundColor(.white)
                 } else {
                     Circle().stroke(Sky.line, lineWidth: 3)
-                    Circle().trim(from: 0, to: target <= 0 ? 0 : CGFloat(count) / CGFloat(target))
+                    Circle().trim(from: 0, to: CGFloat(inRound) / CGFloat(t))
                         .stroke(goldDeep, style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
+                        .animation(.easeOut(duration: 0.2), value: count)
                     Image(systemName: "hand.tap").font(.system(size: 13)).foregroundColor(Sky.amberInk)
                 }
             }
             .frame(width: 34, height: 34)
+        }
+        .padding(.leading, 10).padding(.vertical, 4).padding(.trailing, 4)
+        if let tap = onCount {
+            Button(action: tap) { content.contentShape(Capsule()) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("dhikr_tap"))
+        } else {
+            content
         }
     }
 }
@@ -493,8 +516,22 @@ struct CounterCard: View {
     let onSet: (Int) -> Void
     @State private var pulse = false
 
+    private func countOnce() {
+        let next = count + 1
+        onSet(next)
+        BeadClick.shared.play()
+        withAnimation(.spring(response: 0.15, dampingFraction: 0.45)) { pulse = true }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.45).delay(0.1)) { pulse = false }
+        if next % max(1, current.count) == 0 {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            if next == current.count { Gratitude.shared.show(.dhikr) }
+        } else {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        }
+    }
+
     var body: some View {
-        let finished = count >= current.count
+        let finished = count > 0 && count % max(1, current.count) == 0
         VStack(spacing: 14) {
             VStack(spacing: 10) {
                 Text(L("dhikr_times", current.count)).font(.system(size: 12, weight: .semibold)).foregroundColor(gold)
@@ -506,7 +543,13 @@ struct CounterCard: View {
                 if !current.meaningKey.isEmpty {
                     Text(current.meaning).font(.system(size: 13)).foregroundColor(.white.opacity(0.55)).multilineTextAlignment(.center)
                 }
-                Ring(count: count, target: current.count).scaleEffect(pulse ? 0.96 : 1).padding(.top, 4)
+                // Only the ring in the middle counts; it does not stop at the number but goes on in rounds.
+                Button(action: countOnce) {
+                    Ring(count: count, target: current.count).contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .scaleEffect(pulse ? 0.96 : 1).padding(.top, 4)
+                .accessibilityLabel(L("dhikr_tap"))
                 Text(L(finished ? "dhikr_done" : "dhikr_tap")).font(.system(size: 12, weight: .medium)).foregroundColor(finished ? mint : .white.opacity(0.55))
             }
             .frame(maxWidth: .infinity)
@@ -517,23 +560,9 @@ struct CounterCard: View {
                     Circle().fill(RadialGradient(colors: [(finished ? mint : gold).opacity(0.1), .clear], center: .center, startRadius: 0, endRadius: 160)).frame(width: 320, height: 320)
                 }
             )
+            .overlay(alignment: .topTrailing) { SoundToggle(onDark: true).padding(10) }
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                // The whole card is the bead: tap anywhere on it to count.
-                if finished { UINotificationFeedbackGenerator().notificationOccurred(.warning); return }
-                let next = count + 1
-                onSet(next)
-                withAnimation(.spring(response: 0.15, dampingFraction: 0.45)) { pulse = true }
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.45).delay(0.1)) { pulse = false }
-                if next >= current.count {
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                    Gratitude.shared.show(.dhikr)
-                } else {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                }
-            }
             HStack(spacing: 10) {
                 PillButton(icon: "arrow.uturn.backward", label: L("dhikr_undo")) { if count > 0 { onSet(count - 1) } }
                 PillButton(icon: "arrow.counterclockwise", label: L("dhikr_reset")) { onSet(0) }
@@ -553,7 +582,10 @@ struct Ring: View {
     let count: Int
     let target: Int
     var body: some View {
-        let p = target <= 0 ? 0 : min(1, CGFloat(count) / CGFloat(target))
+        let t = max(1, target)
+        let round = count <= 0 ? 1 : (count - 1) / t + 1
+        let inRound = count <= 0 ? 0 : (count - 1) % t + 1
+        let p = CGFloat(inRound) / CGFloat(t)
         ZStack {
             Circle().fill(Color.white.opacity(0.05)).padding(12)
             Circle().stroke(Color.white.opacity(0.12), lineWidth: 12).padding(6)
@@ -563,8 +595,11 @@ struct Ring: View {
                 .rotationEffect(.degrees(-90)).padding(6)
                 .animation(.easeOut(duration: 0.25), value: count)
             VStack(spacing: 0) {
-                Text("\(count)").font(.system(size: 60, weight: .semibold, design: .serif)).foregroundColor(.white)
+                Text("\(inRound)").font(.system(size: 60, weight: .semibold, design: .serif)).foregroundColor(.white)
                 Text("/ \(target)").font(.system(size: 14)).foregroundColor(.white.opacity(0.55))
+                if round > 1 {
+                    Text(L("dhikr_round", round)).font(.system(size: 12, weight: .semibold)).foregroundColor(gold).padding(.top, 2)
+                }
             }
         }
         .frame(width: 210, height: 210)
@@ -727,5 +762,92 @@ struct CustomDhikrSheet: View {
         }
         .onAppear { name = initial.name; arabic = initial.arabic; target = String(initial.target) }
         .presentationDetents([.medium, .large])
+    }
+}
+
+/// The speaker button that turns the bead click on or off; the choice is kept.
+struct SoundToggle: View {
+    var onDark = false
+    @State private var on = BeadClick.shared.isOn
+    var body: some View {
+        Button {
+            on.toggle()
+            BeadClick.shared.isOn = on
+        } label: {
+            Image(systemName: on ? "speaker.wave.2" : "speaker.slash")
+                .font(.system(size: 15))
+                .foregroundColor(onDark ? .white.opacity(0.85) : Sky.inkSoft)
+                .frame(width: 38, height: 38)
+                .background(Circle().fill(onDark ? Color.white.opacity(0.12) : Sky.ground))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L(on ? "dhikr_sound_off" : "dhikr_sound_on"))
+    }
+}
+
+/// A soft wooden "tick" like a prayer bead, made in code. It plays as an ambient sound,
+/// so the silent switch mutes it and music from other apps keeps playing.
+final class BeadClick {
+    static let shared = BeadClick()
+    private let prefs = Prefs(name: "core_dhikr")
+    private var player: AVAudioPlayer?
+
+    var isOn: Bool {
+        get { prefs.bool("bead_sound_on", true) }
+        set { prefs.set("bead_sound_on", newValue) }
+    }
+
+    @MainActor func play() {
+        guard isOn else { return }
+        // While the Qur'an player is open it owns the audio session; otherwise the click is ambient.
+        let session = AVAudioSession.sharedInstance()
+        if QuranAudio.shared.surah == nil && session.category != .ambient {
+            try? session.setCategory(.ambient, options: [.mixWithOthers])
+        }
+        if player == nil { player = try? AVAudioPlayer(data: Self.wav()); player?.volume = 0.6; player?.prepareToPlay() }
+        guard let p = player else { return }
+        p.currentTime = 0
+        p.play()
+    }
+
+    private static func wav() -> Data {
+        let rate = 44100
+        let n = Int(Double(rate) * 0.09)
+        var out = [Float](repeating: 0, count: n)
+        let partials: [Float] = [2150, 3380, 4870, 6900]
+        let gains: [Float] = [1, 0.55, 0.32, 0.16]
+        let decays: [Float] = [0.011, 0.0075, 0.0055, 0.0035]
+        var seed: UInt64 = 7
+        func rnd() -> Float {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Float((seed >> 33) & 0xFFFFFF) / Float(0xFFFFFF)
+        }
+        func hit(_ start: Int, _ amp: Float) {
+            for i in start..<n {
+                let t = Float(i - start) / Float(rate)
+                var v: Float = 0
+                for k in 0..<partials.count {
+                    v += gains[k] * exp(-t / decays[k]) * sin(2 * Float.pi * partials[k] * t)
+                }
+                if t < 0.0015 { v += (rnd() * 2 - 1) * (1 - t / 0.0015) * 0.7 }
+                out[i] += amp * v
+            }
+        }
+        hit(0, 1)
+        hit(Int(Double(rate) * 0.012), 0.4)
+        let peak = max(out.map { abs($0) }.max() ?? 1, 1e-6)
+        var pcm = Data(capacity: n * 2)
+        for i in 0..<n {
+            let fade: Float = i > n - 200 ? Float(n - i) / 200 : 1
+            var v = Int16(max(-32767, min(32767, out[i] / peak * 0.5 * fade * 32767)))
+            withUnsafeBytes(of: &v) { pcm.append(contentsOf: $0) }
+        }
+        var d = Data()
+        func u32(_ x: UInt32) { var v = x.littleEndian; withUnsafeBytes(of: &v) { d.append(contentsOf: $0) } }
+        func u16(_ x: UInt16) { var v = x.littleEndian; withUnsafeBytes(of: &v) { d.append(contentsOf: $0) } }
+        d.append(contentsOf: Array("RIFF".utf8)); u32(UInt32(36 + pcm.count)); d.append(contentsOf: Array("WAVE".utf8))
+        d.append(contentsOf: Array("fmt ".utf8)); u32(16); u16(1); u16(1); u32(UInt32(rate)); u32(UInt32(rate * 2)); u16(2); u16(16)
+        d.append(contentsOf: Array("data".utf8)); u32(UInt32(pcm.count)); d.append(pcm)
+        return d
     }
 }
