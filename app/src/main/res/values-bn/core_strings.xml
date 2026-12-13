@@ -206,7 +206,7 @@
     <string name="dhikr_tab_duas">দোয়া</string>
     <string name="dhikr_after_prayer">নামাজের পর · ৩৩·৩৩·৩৪</string>
     <string name="dhikr_choose">জিকির বেছে নিন</string>
-    <string name="dhikr_tap">গণনার জন্য কার্ডের যেকোনো জায়গায় ট্যাপ করুন</string>
+    <string name="dhikr_tap">গণনার জন্য বৃত্তে ট্যাপ করুন</string>
     <string name="dhikr_tap_next">সম্পূর্ণ · পরেরটির জন্য ট্যাপ করুন</string>
     <string name="dhikr_done">সম্পূর্ণ · আল্লাহ কবুল করুন</string>
     <string name="dhikr_undo">পূর্বাবস্থা</string>

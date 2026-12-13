@@ -206,7 +206,7 @@
     <string name="dhikr_tab_duas">دعاها</string>
     <string name="dhikr_after_prayer">پس از نماز · ۳۳·۳۳·۳۴</string>
     <string name="dhikr_choose">انتخاب ذکر</string>
-    <string name="dhikr_tap">برای شمردن هر جای کارت را لمس کنید</string>
+    <string name="dhikr_tap">برای شمردن روی دایره بزنید</string>
     <string name="dhikr_tap_next">کامل شد · برای بعدی ضربه بزنید</string>
     <string name="dhikr_done">کامل شد · خدا قبول کند</string>
     <string name="dhikr_undo">واگرد</string>

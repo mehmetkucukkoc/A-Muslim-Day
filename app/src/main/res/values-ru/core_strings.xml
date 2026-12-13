@@ -206,7 +206,7 @@
     <string name="dhikr_tab_duas">Мольбы</string>
     <string name="dhikr_after_prayer">После намаза · 33·33·34</string>
     <string name="dhikr_choose">Выберите зикр</string>
-    <string name="dhikr_tap">Нажимайте в любом месте карточки для счёта</string>
+    <string name="dhikr_tap">Нажимайте на круг для счёта</string>
     <string name="dhikr_tap_next">Готово · нажмите для следующего</string>
     <string name="dhikr_done">Готово · да примет Аллах</string>
     <string name="dhikr_undo">Отменить</string>

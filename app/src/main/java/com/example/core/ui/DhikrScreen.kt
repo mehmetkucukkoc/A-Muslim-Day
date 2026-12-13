@@ -1,5 +1,10 @@
 package com.example.core.ui
 
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioTrack
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -7,7 +12,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -236,6 +240,7 @@ fun DhikrScreen(
                     DhikrCard(d, count = countOf(key), onCount = {
                         val next = (countOf(key) + 1).coerceAtMost(d.count)
                         setCount(key, next)
+                        BeadClick.play(context)
                         if (next >= d.count) {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             if (steps.all { countOf(keyOf(it)) >= it.count }) Gratitude.show(context, Milestone.DHIKR)
@@ -533,28 +538,28 @@ private fun CounterCard(current: Dhikr, count: Int, onSet: (Int) -> Unit) {
             pulse.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 500f))
         }
     }
+    // Only the ring in the middle counts (with its press effect, haptic and bead click); the rest of the card does not.
+    fun countOnce() {
+        if (finished) {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            return
+        }
+        val next = count + 1
+        onSet(next)
+        BeadClick.play(context)
+        if (next >= current.count) {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            Gratitude.show(context, Milestone.DHIKR)
+        } else {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // The whole card is the bead: tap anywhere on it to count.
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = Color.Transparent,
             shadowElevation = 6.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                    if (finished) {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        return@clickable
-                    }
-                    val next = count + 1
-                    onSet(next)
-                    if (next >= current.count) {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        Gratitude.show(context, Milestone.DHIKR)
-                    } else {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
-                }
+            modifier = Modifier.fillMaxWidth()
         ) {
             Box(Modifier.background(HeaderBrush)) {
                 Box(
@@ -581,7 +586,12 @@ private fun CounterCard(current: Dhikr, count: Int, onSet: (Int) -> Unit) {
                         Text(stringResource(current.meaning), fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = 0.55f), textAlign = TextAlign.Center)
                     }
                     Spacer(Modifier.height(4.dp))
-                    Box(Modifier.graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }) {
+                    Box(
+                        Modifier
+                            .graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }
+                            .clip(CircleShape)
+                            .clickable { countOnce() }
+                    ) {
                         Ring(count = count, target = current.count)
                     }
                     Text(
@@ -880,6 +890,79 @@ private fun RoundAction(icon: ImageVector, description: String, tint: Color, onC
     Surface(onClick = onClick, shape = CircleShape, color = Sky.Ground, modifier = Modifier.size(38.dp)) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+/**
+ * A soft "tick" like one tesbih bead knocking on the next, played on each count.
+ * The sound is made here in code (two short decaying tones), so no audio file or outside licence is needed.
+ * It plays only when the phone's ringer is on normal: silent or vibrate keeps it quiet.
+ */
+private object BeadClick {
+    private const val RATE = 44100
+    private var track: AudioTrack? = null
+
+    private fun samples(): ShortArray {
+        val n = (RATE * 0.09).toInt()
+        val out = FloatArray(n)
+        val partials = floatArrayOf(2150f, 3380f, 4870f, 6900f)
+        val gains = floatArrayOf(1f, 0.55f, 0.32f, 0.16f)
+        val decays = floatArrayOf(0.011f, 0.0075f, 0.0055f, 0.0035f)
+        val rnd = java.util.Random(7)
+        fun hit(start: Int, amp: Float) {
+            for (i in start until n) {
+                val t = (i - start) / RATE.toFloat()
+                var v = 0f
+                for (k in partials.indices) {
+                    v += gains[k] * kotlin.math.exp(-t / decays[k]) * kotlin.math.sin(2.0 * Math.PI * partials[k] * t).toFloat()
+                }
+                if (t < 0.0015f) v += (rnd.nextFloat() * 2f - 1f) * (1f - t / 0.0015f) * 0.7f
+                out[i] += amp * v
+            }
+        }
+        hit(0, 1f)
+        hit((RATE * 0.012).toInt(), 0.4f)
+        val peak = out.maxOf { kotlin.math.abs(it) }.coerceAtLeast(1e-6f)
+        return ShortArray(n) { i ->
+            val fadeOut = if (i > n - 200) (n - i) / 200f else 1f
+            (out[i] / peak * 0.5f * fadeOut * Short.MAX_VALUE).toInt().toShort()
+        }
+    }
+
+    private fun build(): AudioTrack {
+        val data = samples()
+        val t = AudioTrack.Builder()
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(RATE)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+            )
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .setBufferSizeInBytes(data.size * 2)
+            .build()
+        t.write(data, 0, data.size)
+        t.setVolume(0.6f)
+        track = t
+        return t
+    }
+
+    fun play(context: Context) {
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+        runCatching {
+            val t = track ?: build()
+            if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop()
+            t.reloadStaticData()
+            t.play()
         }
     }
 }

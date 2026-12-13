@@ -610,7 +610,7 @@
     <string name="dhikr_tab_duas">Du\'as</string>
     <string name="dhikr_after_prayer">After prayer · 33·33·34</string>
     <string name="dhikr_choose">Choose a dhikr</string>
-    <string name="dhikr_tap">Tap anywhere on the card to count</string>
+    <string name="dhikr_tap">Tap the circle to count</string>
     <string name="dhikr_tap_next">Complete · tap for the next one</string>
     <string name="dhikr_done">Complete · may Allah accept it</string>
     <string name="dhikr_undo">Undo</string>

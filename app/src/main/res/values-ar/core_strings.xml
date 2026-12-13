@@ -206,7 +206,7 @@
     <string name="dhikr_tab_duas">الأدعية</string>
     <string name="dhikr_after_prayer">بعد الصلاة · 33·33·34</string>
     <string name="dhikr_choose">اختر ذكرًا</string>
-    <string name="dhikr_tap">اضغط في أي مكان على البطاقة للعدّ</string>
+    <string name="dhikr_tap">اضغط على الدائرة للعدّ</string>
     <string name="dhikr_tap_next">اكتمل · اضغط للانتقال إلى التالي</string>
     <string name="dhikr_done">اكتمل · تقبّل الله</string>
     <string name="dhikr_undo">تراجع</string>
