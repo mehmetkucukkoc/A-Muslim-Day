@@ -876,4 +876,6 @@
     <string name="gr_tea_line">این برنامه بدون تبلیغ است و با حمایت داوطلبانه زنده است. ما را به یک چای مهمان می‌کنی؟</string>
     <string name="gr_tea_button">چای مهمان کن</string>
     <string name="gr_never">دیگر نپرس</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">در Google Play</string>
 </resources>

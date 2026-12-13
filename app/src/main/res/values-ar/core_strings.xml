@@ -876,4 +876,6 @@
     <string name="gr_tea_line">هذا التطبيق بلا إعلانات ويعيش على الدعم التطوعي. هل تدعونا إلى كوب شاي؟</string>
     <string name="gr_tea_button">ادعُنا لشاي</string>
     <string name="gr_never">لا تسألني مجددًا</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">على Google Play</string>
 </resources>

@@ -876,4 +876,6 @@
     <string name="gr_tea_line">এই অ্যাপে কোনো বিজ্ঞাপন নেই, স্বেচ্ছা সহায়তায় চলে। আমাদের এক কাপ চা খাওয়াবেন?</string>
     <string name="gr_tea_button">চা খাওয়ান</string>
     <string name="gr_never">আর জিজ্ঞেস করবেন না</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">Google Play-তে</string>
 </resources>

@@ -512,7 +512,7 @@ private fun DuaCard(d: Dhikr, favorite: Boolean, highlight: Boolean, onToggleFav
                 ) { onToggleFavorite(d, title, body, sources, category) }
                 Spacer(Modifier.width(8.dp))
                 RoundAction(Icons.Outlined.Share, stringResource(R.string.share), Sky.InkSoft) {
-                    ShareCards.show(title, d.arabic, body, sources)
+                    ShareCards.show(title, d.arabic, meaning, sources, transliteration = d.transliteration)
                 }
             }
         }
@@ -763,7 +763,6 @@ private fun DhikrCard(d: Dhikr, count: Int?, onCount: (() -> Unit)?, highlight: 
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
-            .then(if (onCount != null && !done) Modifier.clickable(onClick = onCount) else Modifier)
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
@@ -777,11 +776,12 @@ private fun DhikrCard(d: Dhikr, count: Int?, onCount: (() -> Unit)?, highlight: 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(sources, fontSize = 12.sp, color = Sky.Muted, modifier = Modifier.weight(1f))
                 if (count != null) {
-                    CountBadge(count = count, target = d.count)
+                    // Only the counter counts (with its press effect and haptic), not the whole card.
+                    CountBadge(count = count, target = d.count, onCount = if (onCount != null && !done) onCount else null)
                 } else {
                     val duaTitle = stringResource(R.string.dhikr_tab_duas)
                     Surface(
-                        onClick = { ShareCards.show(duaTitle, d.arabic, listOf(d.transliteration, meaning).filter { it.isNotBlank() }.joinToString("\n\n"), sources) },
+                        onClick = { ShareCards.show(duaTitle, d.arabic, meaning, sources, transliteration = d.transliteration) },
                         shape = CircleShape, color = Sky.Ground, modifier = Modifier.size(38.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -794,17 +794,28 @@ private fun DhikrCard(d: Dhikr, count: Int?, onCount: (() -> Unit)?, highlight: 
     }
 }
 
-/** A small ring that fills as the card is tapped; a check when done. */
+/**
+ * A small ring that fills as it is tapped; a check when done. It is the only part of a card that counts.
+ * A once-only item shows just the green check when done, with no "Read ✓" text beside it.
+ */
 @Composable
-private fun CountBadge(count: Int, target: Int) {
+private fun CountBadge(count: Int, target: Int, onCount: (() -> Unit)? = null) {
     val done = count >= target
     val f by animateFloatAsState(if (target <= 0) 0f else (count.toFloat() / target).coerceIn(0f, 1f), label = "badge")
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            if (target > 1) "$count / $target" else stringResource(if (done) R.string.dhikr_read else R.string.dhikr_mark_read),
-            fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (done) Sky.Teal else Sky.AmberInk
-        )
-        Spacer(Modifier.width(8.dp))
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .then(if (onCount != null) Modifier.clickable(onClick = onCount) else Modifier)
+            .padding(start = 10.dp, top = 4.dp, bottom = 4.dp, end = 4.dp)
+    ) {
+        if (target > 1 || !done) {
+            Text(
+                if (target > 1) "$count / $target" else stringResource(R.string.dhikr_mark_read),
+                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (done) Sky.Teal else Sky.AmberInk
+            )
+            Spacer(Modifier.width(8.dp))
+        }
         Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
             if (done) {
                 Box(Modifier.size(34.dp).background(Sky.Teal, CircleShape), contentAlignment = Alignment.Center) {

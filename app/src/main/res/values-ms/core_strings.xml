@@ -876,4 +876,6 @@
     <string name="gr_tea_line">Aplikasi ini tanpa iklan dan bergantung pada sokongan sukarela. Sudi belanja kami secawan teh?</string>
     <string name="gr_tea_button">Belanja teh</string>
     <string name="gr_never">Jangan tanya lagi</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">di Google Play</string>
 </resources>

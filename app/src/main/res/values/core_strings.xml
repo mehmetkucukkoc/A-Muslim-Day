@@ -911,4 +911,6 @@
     <string name="gr_tea_line">This app has no ads and lives on voluntary support. Would you buy us a tea?</string>
     <string name="gr_tea_button">Buy a tea</string>
     <string name="gr_never">Don\'t ask again</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">on Google Play</string>
 </resources>

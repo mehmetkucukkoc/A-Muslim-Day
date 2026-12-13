@@ -876,4 +876,6 @@
     <string name="gr_tea_line">Cette application est sans publicité et vit de dons volontaires. Vous nous offrez un thé ?</string>
     <string name="gr_tea_button">Offrir un thé</string>
     <string name="gr_never">Ne plus demander</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">sur Google Play</string>
 </resources>

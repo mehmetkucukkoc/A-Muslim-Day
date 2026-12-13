@@ -876,4 +876,6 @@
     <string name="gr_tea_line">В приложении нет рекламы, оно живёт на добровольную поддержку. Угостите нас чаем?</string>
     <string name="gr_tea_button">Угостить чаем</string>
     <string name="gr_never">Больше не спрашивать</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">в Google Play</string>
 </resources>

@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -43,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.R
 import com.example.ui.theme.LocalAppStrings
 import com.example.ui.theme.AppStrings
 import com.example.util.IslamicCardImageGenerator
@@ -120,6 +123,7 @@ fun ShareCardDialog(
     title: String,
     source: String,
     arabicText: String? = null,
+    transliteration: String? = null,
     onDismiss: () -> Unit
 ) {
     val strings = LocalAppStrings.current
@@ -128,6 +132,9 @@ fun ShareCardDialog(
     val graphicsLayer = rememberGraphicsLayer()
     var isSharingImage by remember { mutableStateOf(false) }
     var selectedTheme by remember { mutableStateOf(ShareCardTheme.EMERALD_GOLD) }
+    // "on Google Play" in the app's language: shown on the card instead of the long store link.
+    val storeLine = stringResource(R.string.share_store_line)
+    val translit = transliteration?.trim().orEmpty()
 
     // Parse arabic text if content contains arabic and separate arabic from body
     val (extractedArabic, extractedBody) = remember(content, arabicText) {
@@ -302,7 +309,7 @@ fun ShareCardDialog(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = selectedTheme.badgeText,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(6.dp))
@@ -313,7 +320,7 @@ fun ShareCardDialog(
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
                         // Başlık Rozeti
                         Surface(
@@ -360,22 +367,38 @@ fun ShareCardDialog(
                             Spacer(modifier = Modifier.height(10.dp))
                         }
 
-                        // Meal & Açıklama
-                        if (extractedBody.isNotBlank()) {
+                        // Okunuş (italik, soluk) ve Meal (düz), Dualar sayfasındaki gibi ayrı stillerde
+                        if (extractedBody.isNotBlank() || translit.isNotBlank()) {
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = selectedTheme.containerBg,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(
-                                    text = extractedBody,
-                                    fontSize = 13.sp,
-                                    lineHeight = 19.sp,
-                                    fontWeight = FontWeight.Normal,
-                                    color = selectedTheme.bodyTextColor,
-                                    textAlign = TextAlign.Start,
-                                    modifier = Modifier.padding(12.dp)
-                                )
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    if (translit.isNotBlank()) {
+                                        Text(
+                                            text = translit,
+                                            fontSize = 12.5.sp,
+                                            lineHeight = 18.sp,
+                                            fontStyle = FontStyle.Italic,
+                                            color = selectedTheme.bodyTextColor.copy(alpha = 0.72f),
+                                            textAlign = TextAlign.Start
+                                        )
+                                    }
+                                    if (extractedBody.isNotBlank()) {
+                                        Text(
+                                            text = extractedBody,
+                                            fontSize = 13.sp,
+                                            lineHeight = 19.sp,
+                                            fontWeight = FontWeight.Normal,
+                                            color = selectedTheme.bodyTextColor,
+                                            textAlign = TextAlign.Start
+                                        )
+                                    }
+                                }
                             }
                         }
 
@@ -444,10 +467,10 @@ fun ShareCardDialog(
                             }
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = String.format(strings.shareCardAppUrlLabel, "https://play.google.com/store/apps/details?id=com.aistudio.muslumaninbirgunu.vbrzkm"),
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = selectedTheme.bodyTextColor.copy(alpha = 0.7f),
+                                text = storeLine,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = selectedTheme.bodyTextColor.copy(alpha = 0.75f),
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -458,12 +481,16 @@ fun ShareCardDialog(
 
                 // Alt Aksiyon Butonları (Görsel Kartı Paylaş, Kopyala, Metin)
                 val appShareLink = "https://play.google.com/store/apps/details?id=com.aistudio.muslumaninbirgunu.vbrzkm"
-                val fullShareText = remember(title, content, source, extractedArabic, extractedBody, strings) {
+                val fullShareText = remember(title, content, source, extractedArabic, extractedBody, translit, strings) {
                     buildString {
                         appendLine("✨ $title ✨")
                         appendLine()
                         if (!extractedArabic.isNullOrBlank()) {
                             appendLine(extractedArabic)
+                            appendLine()
+                        }
+                        if (translit.isNotBlank()) {
+                            appendLine(translit)
                             appendLine()
                         }
                         if (extractedBody.isNotBlank()) {
@@ -510,9 +537,11 @@ fun ShareCardDialog(
                                         title = title,
                                         arabicText = extractedArabic,
                                         turkishText = extractedBody,
+                                        transliteration = translit,
                                         source = source,
                                         theme = selectedTheme.generatorTheme,
                                         appSignature = strings.shareCardAppSignature,
+                                        storeLine = storeLine,
                                         sourcePrefix = strings.shareCardSourcePrefix,
                                         chooserTitle = chooserTitle
                                     )

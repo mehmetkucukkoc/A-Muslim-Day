@@ -876,4 +876,6 @@
     <string name="gr_tea_line">Bu uygulama reklamsız, gönüllü destekle yaşıyor. Bize bir çay ısmarlar mısın?</string>
     <string name="gr_tea_button">Çay ısmarla</string>
     <string name="gr_never">Bir daha sorma</string>
+    <!-- Under the app name on a shared card, instead of the store link -->
+    <string name="share_store_line">Google Play\'de</string>
 </resources>
