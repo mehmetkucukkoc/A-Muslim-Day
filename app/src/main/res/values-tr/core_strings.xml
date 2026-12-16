@@ -881,4 +881,6 @@
     <string name="gr_never">Bir daha sorma</string>
     <!-- Under the app name on a shared card, instead of the store link -->
     <string name="share_store_line">Google Play\'de</string>
+    <string name="src_thanks_t">Teşekkür</string>
+    <string name="src_thanks_d">Bu uygulama, emeğini herkesle paylaşanlar sayesinde var: tilavetleriyle kâriler ve EveryAyah, Tanzil Projesi, AlQuran.cloud ve mütercimler, Amiri ve Scheherazade New yazı tiplerini hazırlayanlar. Uygulamayı deneyip önerileriyle daha iyi hâle getiren test kullanıcılarımıza da teşekkür ederiz. Allah hepsinden razı olsun.</string>
 </resources>

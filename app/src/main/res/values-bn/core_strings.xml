@@ -881,4 +881,6 @@
     <string name="gr_never">আর জিজ্ঞেস করবেন না</string>
     <!-- Under the app name on a shared card, instead of the store link -->
     <string name="share_store_line">Google Play-তে</string>
+    <string name="src_thanks_t">কৃতজ্ঞতা</string>
+    <string name="src_thanks_d">এই অ্যাপটি তাঁদের কারণে সম্ভব হয়েছে, যাঁরা নিজেদের কাজ সবার সঙ্গে ভাগ করে নেন: কারীগণ ও EveryAyah, তানজিল প্রজেক্ট, AlQuran.cloud ও অনুবাদকগণ, এবং Amiri ও Scheherazade New ফন্টের নির্মাতারা। আমাদের পরীক্ষকদেরও ধন্যবাদ, যাঁদের পরামর্শ অ্যাপটিকে আরও ভালো করে। আল্লাহ তাঁদের সবাইকে উত্তম প্রতিদান দিন।</string>
 </resources>

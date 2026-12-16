@@ -121,8 +121,15 @@ private const val ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
 /** A verse number as the end-of-ayah ornament of a printed mushaf: U+06DD followed by Arabic-Indic digits. */
 fun ayahMark(n: Int): String = "\u06DD" + n.toString().map { ARABIC_DIGITS[it - '0'] }.joinToString("")
 
-/** The verse text without any ornament the data already carries at its end. */
-fun ayahBody(text: String): String = text.trimEnd(' ', '\u06DD', '\u06DE', '\u00A0')
+/**
+ * The verse text without any ornament the data already carries at its end. The pause (waqf) marks
+ * (U+06D6..U+06DC) stand alone between two spaces in the Tanzil text, so they read as big as a word with
+ * a wide gap on both sides. Here each one is joined to the end of the word before it, so the font sets it
+ * small above that word, as in printed mushafs.
+ */
+fun ayahBody(text: String): String = text.trimEnd(' ', '\u06DD', '\u06DE', '\u00A0').replace(WAQF_GAP, "$1")
+
+private val WAQF_GAP = Regex("[ \u00A0]+([\u06D6-\u06DC])")
 
 /** Sky colours (top, middle, horizon) for a moment of the day, shifted by the mode. */
 fun skyColors(phase: SkyPhase, mode: DayMode): List<Color> {

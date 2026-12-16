@@ -254,7 +254,7 @@ fun OtherWaysToHelp(onPromise: () -> Unit) {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText)
         runCatching { context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
-    HelpRow(Icons.Outlined.VisibilityOff, stringResource(R.string.support_promise_link), stringResource(R.string.promise_card_title), onPromise)
+    HelpRow(AppIcons.OpenBookHeart, stringResource(R.string.support_promise_link), stringResource(R.string.promise_card_title), onPromise)
 }
 
 @Composable

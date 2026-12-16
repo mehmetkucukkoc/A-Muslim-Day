@@ -881,4 +881,6 @@
     <string name="gr_never">دیگر نپرس</string>
     <!-- Under the app name on a shared card, instead of the store link -->
     <string name="share_store_line">در Google Play</string>
+    <string name="src_thanks_t">سپاسگزاری</string>
+    <string name="src_thanks_d">این برنامه به لطف کسانی وجود دارد که کار خود را با همه به اشتراک می‌گذارند: قاریان و EveryAyah، پروژهٔ تنزیل، AlQuran.cloud و مترجمان، و سازندگان قلم‌های امیری و شهرزاد نو. از آزمایش‌کنندگان برنامه نیز سپاسگزاریم که با پیشنهادهایشان آن را بهتر می‌کنند. خداوند به همهٔ آنان پاداش خیر دهد.</string>
 </resources>

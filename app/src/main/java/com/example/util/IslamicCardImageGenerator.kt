@@ -9,10 +9,14 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.FileProvider
+import androidx.core.content.res.ResourcesCompat
+import com.example.R
 import java.io.File
 import java.io.FileOutputStream
 
 object IslamicCardImageGenerator {
+
+    private const val BISMILLAH_LINE = "⊰ ❖  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ  ❖ ⊱"
 
     enum class CardTheme(
         val displayName: String,
@@ -97,6 +101,10 @@ object IslamicCardImageGenerator {
         val contentWidth = (width - padding * 2).toInt()
 
         // 1. Text Paints
+        // Arabic is drawn in Amiri (the app's Arabic font) at regular weight: the bold system serif made
+        // the harakat run into each other.
+        val arabicFace = runCatching { ResourcesCompat.getFont(context, R.font.amiri) }.getOrNull()
+            ?: Typeface.create(Typeface.SERIF, Typeface.NORMAL)
         val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = theme.headerColor
             textSize = 34f
@@ -107,14 +115,14 @@ object IslamicCardImageGenerator {
         val bismillahPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = theme.accentColor
             textSize = 38f
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            typeface = arabicFace
             textAlign = Paint.Align.CENTER
         }
 
         val arabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = theme.arabicColor
             textSize = 48f
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            typeface = arabicFace
         }
 
         val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -156,7 +164,10 @@ object IslamicCardImageGenerator {
         // and the store line, which sit inside the frame.
         val safeTop = 170f
         val safeBottom = height - 280f
-        val bismillahGap = 78f // room under the Bismillah so its kasra marks stay clear of the title badge
+        // Room under the Bismillah, measured from how far its kasra marks reach below the line, so they
+        // stay clear of the title badge (whose top sits 42px above the next baseline) with a clear margin.
+        val bismillahBottom = Rect().also { bismillahPaint.getTextBounds(BISMILLAH_LINE, 0, BISMILLAH_LINE.length, it) }.bottom
+        val bismillahGap = maxOf(84f, bismillahBottom + 26f + 42f)
         val translitGap = 26f
         val fixedHeight = 50f + (bismillahGap - 20f) + 64f + 40f + (if (source.isNotBlank()) 65f else 0f) + 60f
         val roomForText = safeBottom - safeTop - fixedHeight
@@ -173,7 +184,7 @@ object IslamicCardImageGenerator {
             bodyPaint.textSize = bodySize
             translitPaint.textSize = bodySize * 0.92f
             arabicLayout = if (arabicSource.isNotBlank()) {
-                createStaticLayout(arabicSource, arabicPaint, innerBoxWidth, Layout.Alignment.ALIGN_CENTER, 1.35f)
+                createStaticLayout(arabicSource, arabicPaint, innerBoxWidth, Layout.Alignment.ALIGN_CENTER, 1.45f)
             } else null
             translitLayout = if (translitSource.isNotBlank()) {
                 createStaticLayout(translitSource, translitPaint, innerBoxWidth, Layout.Alignment.ALIGN_NORMAL, 1.3f)
@@ -272,7 +283,7 @@ object IslamicCardImageGenerator {
         drawCornerOrnaments(canvas, outerRect, theme.accentColor)
 
         // Top Bismillah Banner
-        canvas.drawText("⊰ ❖  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ  ❖ ⊱", width / 2f, currentY, bismillahPaint)
+        canvas.drawText(BISMILLAH_LINE, width / 2f, currentY, bismillahPaint)
         currentY += bismillahGap
 
         // Title Badge

@@ -881,4 +881,6 @@
     <string name="gr_never">لا تسألني مجددًا</string>
     <!-- Under the app name on a shared card, instead of the store link -->
     <string name="share_store_line">على Google Play</string>
+    <string name="src_thanks_t">شكر وتقدير</string>
+    <string name="src_thanks_d">هذا التطبيق موجود بفضل من يشاركون جهودهم مع الجميع: القرّاء وموقع EveryAyah، ومشروع تنزيل، وAlQuran.cloud والمترجمون، ومصمّمو خطَّي أميري وشهرزاد الجديد. ونشكر أيضًا المختبرين الذين يجعلون التطبيق أفضل باقتراحاتهم. جزاهم الله جميعًا خيرًا.</string>
 </resources>

@@ -881,4 +881,6 @@
     <string name="gr_never">Jangan tanya lagi</string>
     <!-- Under the app name on a shared card, instead of the store link -->
     <string name="share_store_line">di Google Play</string>
+    <string name="src_thanks_t">Terima kasih</string>
+    <string name="src_thanks_d">Aplikasi ini ada berkat mereka yang membagikan karyanya untuk semua: para qari dan EveryAyah, Proyek Tanzil, AlQuran.cloud dan para penerjemah, serta pembuat font Amiri dan Scheherazade New. Terima kasih juga kepada para penguji yang membuat aplikasi ini makin baik dengan saran mereka. Semoga Allah membalas mereka semua dengan kebaikan.</string>
 </resources>

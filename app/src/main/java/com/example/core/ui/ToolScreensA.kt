@@ -1,6 +1,10 @@
 package com.example.core.ui
 
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.CircleShape
 import android.app.Activity
@@ -604,6 +608,27 @@ fun FavoritesToolScreen(favorites: List<FavoriteEntity>, onRemove: (Long) -> Uni
 
 // ---------------------------------------------------------------- Support / donations
 
+private data class DonationTierRow(val tier: Donations.Tier, val title: Int, val detail: Int, val emoji: String)
+
+/** The warm green "Support 🎁" button on the support screen (the dark ink button looked cold there). */
+@Composable
+private fun DonateButton(text: String, onClick: () -> Unit, enabled: Boolean) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFF1E9E5A), contentColor = Color.White,
+            disabledContainerColor = Color(0xFF1E9E5A).copy(alpha = 0.35f), disabledContentColor = Color.White.copy(alpha = 0.8f)
+        ),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+    ) {
+        Text(text, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Spacer(Modifier.width(8.dp))
+        Text("🎁", fontSize = 18.sp)
+    }
+}
+
 @Composable
 fun SupportToolScreen(onBack: () -> Unit, onPromise: () -> Unit = {}) {
     val context = LocalContext.current
@@ -613,13 +638,17 @@ fun SupportToolScreen(onBack: () -> Unit, onPromise: () -> Unit = {}) {
     val status by donations.status.collectAsState()
     LaunchedEffect(status) { if (status == Donations.Status.THANKS) DonationNudge.markDonated(context) }
     val prices by donations.prices.collectAsState()
+    // tier, title, detail, emoji (tea, coffee, a meal)
     val tiers = listOf(
-        Triple(Donations.Tier.SMALL, R.string.donate_small, R.string.donate_small_d),
-        Triple(Donations.Tier.MEDIUM, R.string.donate_medium, R.string.donate_medium_d),
-        Triple(Donations.Tier.LARGE, R.string.donate_large, R.string.donate_large_d)
+        DonationTierRow(Donations.Tier.SMALL, R.string.donate_small, R.string.donate_small_d, "🍵"),
+        DonationTierRow(Donations.Tier.MEDIUM, R.string.donate_medium, R.string.donate_medium_d, "☕"),
+        DonationTierRow(Donations.Tier.LARGE, R.string.donate_large, R.string.donate_large_d, "🍽️")
     )
 
-    ToolScaffold(title = stringResource(R.string.tool_support), onBack = onBack, subtitle = stringResource(R.string.support_intro)) {
+    ToolScaffold(
+        title = stringResource(R.string.tool_support), onBack = onBack, subtitle = stringResource(R.string.support_intro),
+        titleIcon = Icons.Outlined.VolunteerActivism
+    ) {
         val message = when (status) {
             Donations.Status.NOT_FROM_PLAY -> R.string.donate_not_from_play
             Donations.Status.UNAVAILABLE -> R.string.donate_unavailable
@@ -643,14 +672,19 @@ fun SupportToolScreen(onBack: () -> Unit, onPromise: () -> Unit = {}) {
                 }
             }
         }
-        items(tiers) { (tier, title, detail) ->
+        items(tiers) { (tier, title, detail, emoji) ->
             KitCard {
-                Text(stringResource(title), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Sky.Ink)
-                Text(stringResource(detail), fontSize = 13.sp, lineHeight = 19.sp, color = Sky.InkSoft)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(emoji, fontSize = 26.sp, modifier = Modifier.padding(end = 12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(title), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Sky.Ink)
+                        Text(stringResource(detail), fontSize = 13.sp, lineHeight = 19.sp, color = Sky.InkSoft)
+                    }
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(prices[tier] ?: "—", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Sky.Ink, modifier = Modifier.weight(1f))
-                    Box(Modifier.width(150.dp)) {
-                        PrimaryButton(
+                    Box(Modifier.width(160.dp)) {
+                        DonateButton(
                             stringResource(R.string.donate_button),
                             onClick = { (context as? Activity)?.let { donations.buy(it, tier) } },
                             enabled = status == Donations.Status.READY || status == Donations.Status.THANKS ||

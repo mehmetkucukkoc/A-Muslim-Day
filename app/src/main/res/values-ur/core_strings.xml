@@ -881,4 +881,6 @@
     <string name="gr_never">دوبارہ نہ پوچھیں</string>
     <!-- Under the app name on a shared card, instead of the store link -->
     <string name="share_store_line">Google Play پر</string>
+    <string name="src_thanks_t">شکریہ</string>
+    <string name="src_thanks_d">یہ ایپ ان لوگوں کی بدولت ہے جو اپنا کام سب کے ساتھ بانٹتے ہیں: قاری حضرات اور EveryAyah، تنزیل پروجیکٹ، AlQuran.cloud اور مترجمین، اور امیری اور شہرزاد نیو فونٹس بنانے والے۔ ہم اپنے ٹیسٹرز کا بھی شکریہ ادا کرتے ہیں جن کی تجاویز ایپ کو بہتر بناتی ہیں۔ اللہ ان سب کو جزائے خیر دے۔</string>
 </resources>

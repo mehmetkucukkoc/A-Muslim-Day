@@ -245,9 +245,22 @@ fun CevsenToolScreen(favoriteIds: Set<String>, onToggleFavorite: ToggleFavorite,
             ToolScaffold(title = stringResource(R.string.cevsen_part, bab.babNumber), onBack = { open = 0 }, subtitle = bab.title) {
                 item {
                     KitCard {
-                        Text(bab.arabicBody.ifBlank { bab.fullArabic }, style = ArabicStyle, fontSize = 22.sp, lineHeight = 42.sp, color = Sky.Ink, modifier = Modifier.fillMaxWidth())
+                        // v24: justified on both sides (right-to-left), so the lines no longer end ragged on the left.
+                        val justified = ArabicStyle.copy(textAlign = TextAlign.Justify)
+                        Text(bab.arabicBody.ifBlank { bab.fullArabic }, style = justified, fontSize = 22.sp, lineHeight = 42.sp, color = Sky.Ink, modifier = Modifier.fillMaxWidth())
                         if (bab.refrainArabic.isNotBlank()) {
-                            Text(bab.refrainArabic, style = ArabicStyle, fontSize = 20.sp, lineHeight = 38.sp, color = Sky.Teal, modifier = Modifier.fillMaxWidth())
+                            Text(bab.refrainArabic, style = justified, fontSize = 20.sp, lineHeight = 38.sp, color = Sky.Teal, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+                if (bab.turkishReading.isNotBlank()) {
+                    item { SectionLabel(stringResource(R.string.cevsen_reading)) }
+                    item {
+                        KitCard {
+                            Text(bab.turkishReading, fontSize = 15.sp, lineHeight = 24.sp, fontStyle = FontStyle.Italic, color = Sky.Ink, textAlign = TextAlign.Justify, modifier = Modifier.fillMaxWidth())
+                            if (bab.refrainTurkishReading.isNotBlank()) {
+                                Text(bab.refrainTurkishReading, fontSize = 14.sp, lineHeight = 22.sp, color = Sky.Teal, textAlign = TextAlign.Justify, modifier = Modifier.fillMaxWidth())
+                            }
                         }
                     }
                 }

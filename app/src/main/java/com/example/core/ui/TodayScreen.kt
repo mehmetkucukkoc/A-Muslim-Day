@@ -644,7 +644,11 @@ private fun NowCard(reminder: Reminder, periodEnd: LocalDateTime, done: Boolean,
             ) {
                 Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(if (done) R.string.prayed else R.string.mark_prayed), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // The button already shows a tick icon, so the label drops the "✓" the text carries.
+                Text(
+                    stringResource(if (done) R.string.prayed else R.string.mark_prayed).replace("✓", "").trim(),
+                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
