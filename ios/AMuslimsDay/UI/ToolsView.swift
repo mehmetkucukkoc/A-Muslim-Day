@@ -31,7 +31,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .kaza: return "arrow.triangle.2.circlepath"
         case .khatam: return "book"
         case .dhikrTracker: return "hand.tap"
-        case .esma: return "sparkles"
+        case .esma: return "star" // drawn as an eight-pointed star by ToolGlyph
         case .zakat: return "function"
         case .hadith: return "quote.opening"
         case .cevsen: return "text.book.closed"
@@ -62,7 +62,7 @@ struct ToolsTab: View {
                         Button { router.openTool = tool } label: {
                             HStack(spacing: 14) {
                                 let tint = toolTints[i % toolTints.count]
-                                Image(systemName: tool.icon).font(.system(size: 19)).foregroundColor(tint)
+                                ToolGlyph(tool: tool, tint: tint)
                                     .frame(width: 40, height: 40).background(RoundedRectangle(cornerRadius: 12).fill(tint.opacity(0.14)))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(L(tool.titleKey)).font(.system(size: 15, weight: .medium)).foregroundColor(Sky.ink)
@@ -87,6 +87,65 @@ struct ToolsTab: View {
     }
 }
 
+/// A tool's icon in the list; the Beautiful Names get an eight-pointed star (the sparkles looked AI-made).
+struct ToolGlyph: View {
+    let tool: Tool
+    let tint: Color
+    var body: some View {
+        if tool == .esma {
+            ZStack {
+                EightPointStar().stroke(tint, style: StrokeStyle(lineWidth: 1.7, lineJoin: .round))
+                Circle().stroke(tint, lineWidth: 1.5).frame(width: 6, height: 6)
+            }
+            .frame(width: 21, height: 21)
+        } else {
+            Image(systemName: tool.icon).font(.system(size: 19)).foregroundColor(tint)
+        }
+    }
+}
+
+/// Two squares, one turned 45 degrees: the eight-pointed star of Islamic art.
+struct EightPointStar: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        let c = CGPoint(x: r.midX, y: r.midY)
+        let radius = min(r.width, r.height) / 2
+        for k in 0..<2 {
+            for i in 0..<4 {
+                let a = Double(k) * .pi / 4 + Double(i) * .pi / 2 - .pi / 2
+                let pt = CGPoint(x: c.x + radius * CGFloat(cos(a)), y: c.y + radius * CGFloat(sin(a)))
+                if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+            }
+            p.closeSubpath()
+        }
+        return p
+    }
+}
+
+/// A hand holding a heart, by the title of the support screen.
+struct HandHeartGlyph: View {
+    var body: some View {
+        ZStack {
+            Image(systemName: "hand.raised.fill").font(.system(size: 24)).foregroundColor(Sky.sun)
+            Image(systemName: "heart.fill").font(.system(size: 10)).foregroundColor(Color(hex: 0xE0565B)).offset(y: 4)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// An open book with a heart: "Read our promise".
+struct BookHeartGlyph: View {
+    let tint: Color
+    var body: some View {
+        ZStack {
+            Image(systemName: "book").font(.system(size: 18)).foregroundColor(tint)
+            Image(systemName: "heart.fill").font(.system(size: 7)).foregroundColor(tint).offset(y: -9)
+        }
+        .frame(width: 24, height: 24)
+        .accessibilityHidden(true)
+    }
+}
+
 struct HeroBackground: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -101,6 +160,7 @@ struct HeroBackground: View {
 struct ToolScaffold<Header: View, Content: View>: View {
     let title: String
     var subtitle: String? = nil
+    var titleHeart = false
     let onBack: () -> Void
     @ViewBuilder var header: () -> Header
     @ViewBuilder var content: () -> Content
@@ -114,8 +174,11 @@ struct ToolScaffold<Header: View, Content: View>: View {
                         .overlay(Circle().stroke(Color.white.opacity(0.14)))
                 }
                 .accessibilityLabel(L("tool_back"))
-                Text(title).font(.system(size: 28, weight: .semibold, design: .serif)).foregroundColor(.white).lineLimit(2)
-                    .padding(.leading, 4).padding(.top, 14)
+                HStack(spacing: 10) {
+                    Text(title).font(.system(size: 28, weight: .semibold, design: .serif)).foregroundColor(.white).lineLimit(2)
+                    if titleHeart { HandHeartGlyph() }
+                }
+                .padding(.leading, 4).padding(.top, 14)
                 if let s = subtitle {
                     Text(s).font(.system(size: 13)).foregroundColor(.white.opacity(0.65)).padding(.leading, 4).padding(.top, 6)
                 }
@@ -135,8 +198,8 @@ struct ToolScaffold<Header: View, Content: View>: View {
 }
 
 extension ToolScaffold where Header == EmptyView {
-    init(title: String, subtitle: String? = nil, onBack: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content) {
-        self.title = title; self.subtitle = subtitle; self.onBack = onBack
+    init(title: String, subtitle: String? = nil, titleHeart: Bool = false, onBack: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title; self.subtitle = subtitle; self.titleHeart = titleHeart; self.onBack = onBack
         self.header = { EmptyView() }; self.content = content
     }
 }
@@ -850,7 +913,7 @@ struct SupportView: View {
     @ObservedObject private var donations = Donations.shared
 
     var body: some View {
-        ToolScaffold(title: L("tool_support"), subtitle: L("support_intro"), onBack: onBack) {
+        ToolScaffold(title: L("tool_support"), subtitle: L("support_intro"), titleHeart: true, onBack: onBack) {
             let message: String? = {
                 switch donations.status {
                 case .unavailable: return L("donate_unavailable")
@@ -866,18 +929,30 @@ struct SupportView: View {
                     .background(RoundedRectangle(cornerRadius: 20).fill(donations.status == .thanks ? Sky.tealBg : Sky.amberBg))
                     .padding(.horizontal, 16).padding(.vertical, 8)
             }
-            ForEach([(Donations.Tier.small, "donate_small"), (.medium, "donate_medium"), (.large, "donate_large")], id: \.0) { tier, key in
+            // tier, text key, emoji (tea, coffee, a meal)
+            ForEach([(Donations.Tier.small, "donate_small", "🍵"), (.medium, "donate_medium", "☕"), (.large, "donate_large", "🍽️")], id: \.0) { tier, key, emoji in
                 KitCard {
-                    Text(L(key)).font(.system(size: 17, weight: .semibold)).foregroundColor(Sky.ink)
-                    Text(L(key + "_d")).font(.system(size: 13)).foregroundColor(Sky.inkSoft)
+                    HStack(spacing: 12) {
+                        Text(emoji).font(.system(size: 26))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(L(key)).font(.system(size: 17, weight: .semibold)).foregroundColor(Sky.ink)
+                            Text(L(key + "_d")).font(.system(size: 13)).foregroundColor(Sky.inkSoft)
+                        }
+                    }
                     HStack {
                         Text(donations.products[tier]?.displayPrice ?? "—").font(.system(size: 16, weight: .bold)).foregroundColor(Sky.ink)
                         Spacer()
+                        // A warm green "Support 🎁" button (the dark ink button looked cold here).
                         Button { Task { await donations.buy(tier) } } label: {
-                            Text(L("donate_button")).font(.system(size: 15, weight: .semibold)).foregroundColor(Sky.onInk)
-                                .frame(width: 150, height: 46).background(RoundedRectangle(cornerRadius: 14).fill(Sky.ink))
+                            HStack(spacing: 8) {
+                                Text(L("donate_button")).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                                Text("🎁").font(.system(size: 17))
+                            }
+                            .foregroundColor(.white)
+                            .frame(width: 160, height: 48).background(Capsule().fill(Color(hex: 0x1E9E5A)))
                         }
                         .disabled(donations.products[tier] == nil || donations.status == .purchasing)
+                        .opacity(donations.products[tier] == nil || donations.status == .purchasing ? 0.4 : 1)
                     }
                 }
             }
@@ -886,7 +961,7 @@ struct SupportView: View {
             SectionLabel(text: L("support_other_ways"))
             KitCard(action: onPromise) {
                 HStack(spacing: 14) {
-                    Image(systemName: "eye.slash").foregroundColor(Sky.teal)
+                    BookHeartGlyph(tint: Sky.teal)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L("support_promise_link")).font(.system(size: 15, weight: .semibold)).foregroundColor(Sky.ink)
                         Text(L("promise_card_title")).font(.system(size: 13)).foregroundColor(Sky.muted)

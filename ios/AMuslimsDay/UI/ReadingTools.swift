@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Zakat
 
@@ -211,10 +212,21 @@ struct CevsenView: View {
             }) {
                 KitCard {
                     Text(L("cevsen_part", b.number)).font(.system(size: 11, weight: .semibold)).tracking(0.8).foregroundColor(Sky.amberInk)
-                    ArabicText(text: b.arabic, size: 24)
-                    ArabicText(text: b.refrainArabic, size: 20, color: Sky.amber)
+                    // v24: justified on both sides (right to left), so the lines no longer end ragged.
+                    JustifiedText(text: b.arabic, font: amiriUIFont(24), color: Sky.ink, rtl: true, lineSpacing: 24 * 0.6)
+                    JustifiedText(text: b.refrainArabic, font: amiriUIFont(20), color: Sky.amber, rtl: true, lineSpacing: 20 * 0.6)
                 }
-                // Only the Arabic text is shown: the readings and meanings are hidden until verified.
+                // v24: the Latin reading of every bab (Turkish style in Turkish, scholarly in English and Indonesian);
+                // Arabic-script languages read the Arabic itself. The meanings stay hidden until verified.
+                if !b.reading.isEmpty {
+                    SectionLabel(text: L("cevsen_reading"))
+                    KitCard {
+                        JustifiedText(text: b.reading, font: .italicSystemFont(ofSize: 15), color: Sky.ink, lineSpacing: 6)
+                        if !b.refrainReading.isEmpty {
+                            JustifiedText(text: b.refrainReading, font: .systemFont(ofSize: 14), color: Sky.teal, lineSpacing: 5)
+                        }
+                    }
+                }
                 KitCard {
                     CardActions(source: b.title, favorite: favorites.contains(favId),
                                 shareText: [L("tool_cevsen"), b.title, b.arabic, b.refrainArabic, L("shared_from_app")].joined(separator: "\n\n"),
@@ -312,4 +324,52 @@ struct IlmihalView: View {
 
 extension Array {
     subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
+}
+
+// MARK: - Justified text
+
+/// Amiri as a UIKit font (the PostScript name first, then the family), for text that UIKit lays out.
+func amiriUIFont(_ size: CGFloat) -> UIFont {
+    if let f = UIFont(name: "Amiri-Regular", size: size) ?? UIFont(name: "Amiri", size: size) { return f }
+    if let name = UIFont.fontNames(forFamilyName: "Amiri").first, let f = UIFont(name: name, size: size) { return f }
+    return .systemFont(ofSize: size)
+}
+
+/// Text justified on both sides (SwiftUI's Text cannot do this), right to left for Arabic.
+struct JustifiedText: UIViewRepresentable {
+    let text: String
+    let font: UIFont
+    let color: Color
+    var rtl = false
+    var lineSpacing: CGFloat = 4
+
+    func makeUIView(context: Context) -> UILabel {
+        let l = UILabel()
+        l.numberOfLines = 0
+        l.lineBreakMode = .byWordWrapping
+        l.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        l.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        return l
+    }
+
+    func updateUIView(_ l: UILabel, context: Context) {
+        l.attributedText = attributed
+        l.semanticContentAttribute = rtl ? .forceRightToLeft : .forceLeftToRight
+    }
+
+    private var attributed: NSAttributedString {
+        let p = NSMutableParagraphStyle()
+        p.alignment = .justified
+        p.baseWritingDirection = rtl ? .rightToLeft : .leftToRight
+        p.lineSpacing = lineSpacing
+        return NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: UIColor(color), .paragraphStyle: p])
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UILabel, context: Context) -> CGSize? {
+        var w = UIScreen.main.bounds.width - 64
+        if let pw = proposal.width, pw.isFinite, pw > 0 { w = pw }
+        let h = attributed.boundingRect(with: CGSize(width: w, height: .greatestFiniteMagnitude),
+                                        options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil).height
+        return CGSize(width: w, height: ceil(h) + 2)
+    }
 }

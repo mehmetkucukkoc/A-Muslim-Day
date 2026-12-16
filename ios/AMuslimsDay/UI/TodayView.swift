@@ -437,7 +437,9 @@ struct NowCard: View {
             Button(action: onToggle) {
                 HStack {
                     Image(systemName: "checkmark")
-                    Text(L(done ? "prayed" : "mark_prayed")).fontWeight(.semibold).lineLimit(1)
+                    // The button already shows a tick icon, so the label drops the "✓" the text carries.
+                    Text(L(done ? "prayed" : "mark_prayed").replacingOccurrences(of: "✓", with: "").trimmingCharacters(in: .whitespaces))
+                        .fontWeight(.semibold).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity).frame(height: 48)
                 .foregroundColor(done ? .white : (dark ? Color(hex: 0x2A1B00) : Sky.onInk))

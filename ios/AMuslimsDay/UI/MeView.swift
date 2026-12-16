@@ -195,7 +195,7 @@ struct MeView: View {
         .task { notifOK = await Notifier.isAuthorized() }
         .sheet(item: $sheet) { s in sheetView(s, p) }
         .sheet(isPresented: $showTune, onDismiss: { model.saveProfile(model.profile) }) { FineTuneSheet() }
-        .sheet(isPresented: $showSources) { SourcesSheet() }
+        .sheet(isPresented: $showSources) { SourcesSheet().presentationDetents([.large]) }
         .fileExporter(isPresented: $exporting, document: BackupDocument(data: Backup.export()), contentType: .json,
                       defaultFilename: Backup.fileName()) { result in
             message = (try? result.get()) != nil ? L("backup_done") : L("backup_failed")
@@ -442,6 +442,7 @@ struct SourcesSheet: View {
                                 text: L("src_text_d") + "\n\nTanzil Quran Text (Uthmani). Copyright © 2007–2021 Tanzil Project. License: Creative Commons Attribution 3.0.",
                                 link: "https://tanzil.net")
                     SourceBlock(title: L("src_meal_t"), text: L("src_meal_d"), link: "https://alquran.cloud")
+                    ThanksBlock()
                     Text(L("src_rights")).font(.system(size: 12)).foregroundColor(Sky.muted)
                 }
                 .padding(20)
@@ -450,6 +451,21 @@ struct SourcesSheet: View {
             .navigationTitle(L("src_title"))
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+}
+
+/// The thank-you part of "Sources and thanks": a soft gold card with a heart.
+struct ThanksBlock: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: "heart").foregroundColor(Sky.amber).font(.system(size: 15))
+                Text(L("src_thanks_t")).font(.system(size: 15, weight: .semibold)).foregroundColor(Sky.amberInk)
+            }
+            Text(L("src_thanks_d")).font(.system(size: 13)).foregroundColor(Sky.amberInk)
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Sky.amberBg))
     }
 }
 

@@ -242,9 +242,18 @@ def two_strings(block):
 
 ref_read = {k: two_strings(v) for k, v in lang_branches(body_of("private fun getRefrainReading")).items() if k != "else"}
 ref_mean = {k: two_strings(v) for k, v in lang_branches(body_of("private fun getRefrainMeaning")).items()}
-translit_blocks = lang_branches(body_of("private fun getReadingAndMeaning"))
-translit = {k: [(json.loads('"' + a + '"'), json.loads('"' + b + '"')) for a, b in re.findall(r'\.replace\("((?:\\.|[^"\\])*)", "((?:\\.|[^"\\])*)"\)', v)]
-            for k, v in translit_blocks.items()}
+# The Latin readings of the 101 babs (refrain excluded), as CevsenCatalog takes them from CevsenReadings (v24):
+# Turkish style for "tr", scholarly style for "en" and "id"; Arabic-script languages read the Arabic itself.
+readings_src = read("util/CevsenReadings.kt")
+
+
+def kt_list(name):
+    blk = readings_src.split(f"val {name}: List<String> = listOf(")[1].split("\n    )")[0]
+    return [json.loads('"' + x + '"') for x in re.findall(r'"((?:\\.|[^"\\])*)"', blk)]
+
+
+READ_TR, READ_LATIN = kt_list("turkish"), kt_list("latin")
+assert len(READ_TR) == 101 and len(READ_LATIN) == 101, (len(READ_TR), len(READ_LATIN))
 fmt_body = body_of("private fun formatArabicWithAyahSeparators")
 special = {int(n): json.loads('"' + t + '"') for n, t in re.findall(r'if \(babNumber == (\d+)\) \{\s*return "((?:\\.|[^"\\])*)"', fmt_body)}
 intro = [json.loads('"' + x + '"') for x in re.findall(r'"((?:\\.|[^"\\])*)"', fmt_body.split("introPrefixes = listOf(")[1].split(")")[0])]
@@ -287,9 +296,7 @@ for code in ["tr", "en", "ar", "id", "ur"]:
             starts_la = refrain.startswith(tr_lit[0])
             rr = (tr_lit[1] if starts_la else tr_lit[2]) if hallisna else (tr_lit[4] if starts_la else tr_lit[5])
         rm = ref_mean.get(code, ref_mean["else"])
-        reading = body
-        for a, b in translit.get(code, translit["else"]):
-            reading = reading.replace(a, b)
+        reading = READ_TR[i] if code == "tr" else READ_LATIN[i] if code in ("en", "id") else ""
         mw = meanings.get(code, meanings["else"])["_when"]
         meaning = mw.get(str(n), mw["else"])
         title = titles["cevsenHatimeBabTitle"] if n == 101 else titles["cevsenGenericBabTitle"].replace("%d", str(n))

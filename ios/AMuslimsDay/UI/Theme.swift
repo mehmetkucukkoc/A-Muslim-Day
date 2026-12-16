@@ -112,7 +112,9 @@ func ayahMark(_ n: Int) -> String { "\u{06DD}" + String(String(n).compactMap { $
 func ayahBody(_ text: String) -> String {
     var t = text
     while let last = t.unicodeScalars.last, [" ", "\u{06DD}", "\u{06DE}", "\u{00A0}"].contains(Character(last)) { t.unicodeScalars.removeLast() }
-    return t
+    // The pause (waqf) marks U+06D6..U+06DC stand alone between two spaces in the Tanzil text, so they read as big
+    // as a word with a wide gap on both sides. Joined to the word before them, the font sets them small above it.
+    return t.replacingOccurrences(of: "[ \\u00A0]+([\\u06D6-\\u06DC])", with: "$1", options: .regularExpression)
 }
 
 /// Theme and text size, as in the Android settings.
