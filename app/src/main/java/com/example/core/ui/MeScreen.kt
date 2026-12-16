@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,6 +60,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.outlined.BrightnessAuto
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Man
@@ -416,7 +418,9 @@ private fun SourcesRow() {
     if (open) {
         val uri = androidx.compose.ui.platform.LocalUriHandler.current
         fun visit(url: String) { runCatching { uri.openUri(url) } }
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { open = false }, containerColor = Sky.Ground) {
+        // Opens fully and closes in one step (with a half-open stop in between it took two swipes or taps).
+        val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { open = false }, sheetState = sheetState, containerColor = Sky.Ground) {
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -437,8 +441,23 @@ private fun SourcesRow() {
                     "tanzil.net"
                 ) { visit("https://tanzil.net") }
                 SourceBlock(stringResource(R.string.src_meal_t), stringResource(R.string.src_meal_d), "alquran.cloud") { visit("https://alquran.cloud") }
+                ThanksBlock(stringResource(R.string.src_thanks_t), stringResource(R.string.src_thanks_d))
                 Text(stringResource(R.string.src_rights), fontSize = 12.sp, lineHeight = 17.sp, color = Sky.Muted)
             }
+        }
+    }
+}
+
+/** The thank-you part of "Sources and thanks": a soft gold card with a heart. */
+@Composable
+private fun ThanksBlock(title: String, body: String) {
+    Surface(shape = RoundedCornerShape(18.dp), color = Sky.AmberBg, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, tint = Sky.Amber, modifier = Modifier.size(18.dp))
+                Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Sky.AmberInk)
+            }
+            Text(body, fontSize = 13.sp, lineHeight = 19.sp, color = Sky.AmberInk)
         }
     }
 }

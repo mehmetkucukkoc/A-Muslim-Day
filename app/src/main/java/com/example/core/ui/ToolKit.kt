@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,6 +71,7 @@ fun ToolScaffold(
     onBack: () -> Unit,
     subtitle: String? = null,
     header: (@Composable ColumnScope.() -> Unit)? = null,
+    titleIcon: ImageVector? = null,
     content: LazyListScope.() -> Unit
 ) {
     Column(Modifier.fillMaxSize().background(Sky.Ground)) {
@@ -94,11 +96,17 @@ fun ToolScaffold(
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.tool_back), tint = Color.White, modifier = Modifier.size(20.dp))
                 }
-                Text(
-                    title, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 34.sp,
-                    modifier = Modifier.padding(start = 4.dp, top = 14.dp)
-                )
+                Row(Modifier.padding(start = 4.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        title, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 34.sp,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (titleIcon != null) {
+                        Spacer(Modifier.width(10.dp))
+                        Icon(titleIcon, contentDescription = null, tint = Sky.Sun, modifier = Modifier.size(28.dp))
+                    }
+                }
                 if (subtitle != null) {
                     Text(
                         subtitle, color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp, lineHeight = 19.sp,

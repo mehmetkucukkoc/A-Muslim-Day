@@ -881,4 +881,6 @@
     <string name="gr_never">Jangan tanya lagi</string>
     <!-- Under the app name on a shared card, instead of the store link -->
     <string name="share_store_line">di Google Play</string>
+    <string name="src_thanks_t">Penghargaan</string>
+    <string name="src_thanks_d">Aplikasi ini wujud berkat mereka yang berkongsi usaha mereka dengan semua: para qari dan EveryAyah, Projek Tanzil, AlQuran.cloud dan para penterjemah, serta pembuat fon Amiri dan Scheherazade New. Terima kasih juga kepada para penguji yang menjadikan aplikasi ini lebih baik melalui cadangan mereka. Semoga Allah membalas mereka semua dengan kebaikan.</string>
 </resources>

@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
+import com.example.core.ui.ArabicFont
 import com.example.ui.theme.LocalAppStrings
 import com.example.ui.theme.AppStrings
 import com.example.util.IslamicCardImageGenerator
@@ -307,9 +308,11 @@ fun ShareCardDialog(
                                 Text(
                                     text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
                                     fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
+                                    lineHeight = 26.sp,
+                                    fontFamily = ArabicFont,
+                                    fontWeight = FontWeight.Normal,
                                     color = selectedTheme.badgeText,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(6.dp))
@@ -320,7 +323,8 @@ fun ShareCardDialog(
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(14.dp))
+                        // Besmelenin esreleri başlık rozetine değmesin diye arada geniş boşluk
+                        Spacer(modifier = Modifier.height(20.dp))
 
                         // Başlık Rozeti
                         Surface(
@@ -355,10 +359,11 @@ fun ShareCardDialog(
                                 ) {
                                     Text(
                                         text = extractedArabic,
-                                        fontSize = 19.sp,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 20.sp,
+                                        fontFamily = ArabicFont,
+                                        fontWeight = FontWeight.Normal,
                                         color = selectedTheme.arabicTextColor,
-                                        lineHeight = 32.sp,
+                                        lineHeight = 38.sp,
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.fillMaxWidth()
                                     )

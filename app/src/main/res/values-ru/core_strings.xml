@@ -881,4 +881,6 @@
     <string name="gr_never">Больше не спрашивать</string>
     <!-- Under the app name on a shared card, instead of the store link -->
     <string name="share_store_line">в Google Play</string>
+    <string name="src_thanks_t">Благодарности</string>
+    <string name="src_thanks_d">Это приложение существует благодаря тем, кто делится своим трудом со всеми: чтецам и EveryAyah, проекту Tanzil, AlQuran.cloud и переводчикам, а также создателям шрифтов Amiri и Scheherazade New. Благодарим и наших тестировщиков, чьи предложения делают приложение лучше. Да вознаградит их всех Аллах.</string>
 </resources>

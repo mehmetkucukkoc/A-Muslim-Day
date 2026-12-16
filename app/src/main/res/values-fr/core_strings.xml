@@ -881,4 +881,6 @@
     <string name="gr_never">Ne plus demander</string>
     <!-- Under the app name on a shared card, instead of the store link -->
     <string name="share_store_line">sur Google Play</string>
+    <string name="src_thanks_t">Remerciements</string>
+    <string name="src_thanks_d">Cette application existe grâce à ceux qui partagent leur travail avec tous : les récitateurs et EveryAyah, le projet Tanzil, AlQuran.cloud et les traducteurs, ainsi que les créateurs des polices Amiri et Scheherazade New. Merci aussi à nos testeurs, dont les suggestions améliorent l’application. Qu’Allah les récompense tous.</string>
 </resources>

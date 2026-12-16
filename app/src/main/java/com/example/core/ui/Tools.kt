@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.ChevronRight
@@ -76,7 +75,7 @@ enum class Tool(@StringRes val title: Int, @StringRes val detail: Int, val icon:
     KAZA(R.string.tool_kaza, R.string.tool_kaza_d, Icons.Outlined.EventRepeat),
     KHATAM(R.string.tool_khatam, R.string.tool_khatam_d, Icons.Outlined.MenuBook),
     DHIKR_TRACKER(R.string.tool_dhikr_tracker, R.string.tool_dhikr_tracker_d, Icons.Outlined.TouchApp),
-    ESMA(R.string.tool_esma, R.string.tool_esma_d, Icons.Outlined.AutoAwesome),
+    ESMA(R.string.tool_esma, R.string.tool_esma_d, AppIcons.EightPointStar),
     ZAKAT(R.string.tool_zakat, R.string.tool_zakat_d, Icons.Outlined.Calculate),
     HADITH(R.string.tool_hadith, R.string.tool_hadith_d, Icons.Outlined.FormatQuote),
     CEVSEN(R.string.tool_cevsen, R.string.tool_cevsen_d, Icons.Outlined.AutoStories),

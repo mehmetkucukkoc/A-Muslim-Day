@@ -145,55 +145,11 @@ object CevsenCatalog {
     }
 
     private fun getReadingAndMeaning(babNumber: Int, bodyArabic: String, lang: String): Pair<String, String> {
+        // v24: full readings generated from the Arabic text (the old word-replace left half the text in Arabic).
         val transliteration = when (lang) {
-            "en", "id" -> {
-                bodyArabic
-                    .replace("اَللّٰهُمَّ اِنِّى اَسْئَلُكَ بِاَسْمَٓائِكَ", "Allāhumma innī as'aluka bi-asmā'ika:")
-                    .replace("وَ اَسْئَلُكَ بِاَسْمَٓائِكَ", "Wa as'aluka bi-asmā'ika:")
-                    .replace("فَاَسْئَلُكَ بِاَسْمَٓائِكَ", "Fa-as'aluka bi-asmā'ika:")
-                    .replace("يَا مَنْ", "Yā Man")
-                    .replace("يَا ذَا", "Yā Dhal-")
-                    .replace("يَا رَبَّ", "Yā Rabba-l-")
-                    .replace("يَا خَيْرَ", "Yā Khayra-l-")
-                    .replace("يَا غَافِرَ", "Yā Ghāfira-l-")
-                    .replace("يَا كَاشِفَ", "Yā Kāshifa-l-")
-                    .replace("يَا اَللّٰهُ", "Yā Allāh")
-                    .replace("يَا رَحْمٰنُ", "Yā Raḥmān")
-                    .replace("يَا رَحِيمُ", "Yā Raḥīm")
-                    .replace("يَا عَلِيمُ", "Yā 'Alīm")
-                    .replace("يَا حَلِيمُ", "Yā Ḥalīm")
-                    .replace("يَا عَظِيمُ", "Yā 'Aẓīm")
-                    .replace("يَا حَكِيمُ", "Yā Ḥakīm")
-                    .replace("يَا قَدِيمُ", "Yā Qadīm")
-                    .replace("يَا مُقِيمُ", "Yā Muqīm")
-                    .replace("يَا كَرِيمُ", "Yā Karīm")
-                    .replace("يَٓا", "Yā")
-                    .replace("يَا", "Yā")
-            }
-            else -> {
-                bodyArabic
-                    .replace("اَللّٰهُمَّ اِنِّى اَسْئَلُكَ بِاَسْمَٓائِكَ", "Allâhümme innî es'elüke bi-esmâike:")
-                    .replace("وَ اَسْئَلُكَ بِاَسْمَٓائِكَ", "Ve es'elüke bi-esmâike:")
-                    .replace("فَاَسْئَلُكَ بِاَسْمَٓائِكَ", "Fe-es'elüke bi-esmâike:")
-                    .replace("يَا مَنْ", "Yâ Men")
-                    .replace("يَا ذَا", "Yâ Ze'l-")
-                    .replace("يَا رَبَّ", "Yâ Rabbe'l-")
-                    .replace("يَا خَيْرَ", "Yâ Hayre'l-")
-                    .replace("يَا غَافِرَ", "Yâ Gâfire'l-")
-                    .replace("يَا كَاشِفَ", "Yâ Kâşife'l-")
-                    .replace("يَا اَللّٰهُ", "Yâ Allâh")
-                    .replace("يَا رَحْمٰنُ", "Yâ Rahmân")
-                    .replace("يَا رَحِيمُ", "Yâ Rahîm")
-                    .replace("يَا عَلِيمُ", "Yâ Alîm")
-                    .replace("يَا حَلِيمُ", "Yâ Halîm")
-                    .replace("يَا عَظِيمُ", "Yâ Azîm")
-                    .replace("يَا حَكِيمُ", "Yâ Hakîm")
-                    .replace("يَا قَدِيمُ", "Yâ Kadîm")
-                    .replace("يَا مُقِيمُ", "Yâ Mukîm")
-                    .replace("يَا كَرِيمُ", "Yâ Kerîm")
-                    .replace("يَٓا", "Yâ")
-                    .replace("يَا", "Yâ")
-            }
+            "tr" -> CevsenReadings.turkish.getOrElse(babNumber - 1) { "" }
+            "en", "id" -> CevsenReadings.latin.getOrElse(babNumber - 1) { "" }
+            else -> "" // Arabic-script languages read the Arabic itself
         }
 
         val meaning = getBabMeaning(babNumber, lang)
