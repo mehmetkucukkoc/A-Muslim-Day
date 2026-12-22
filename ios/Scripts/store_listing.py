@@ -19,7 +19,7 @@ COPYRIGHT = "2026 Mehmet Küçükkoç"
 CONTACT = {"contactFirstName": "Mehmet", "contactLastName": "Kucukkoc",
            "contactPhone": "+905421422436", "contactEmail": "mhmtkckkc@icloud.com"}
 REVIEW_NOTES = ("No account or sign-in. Location permission is optional; a city can be picked by hand. "
-                "The support packs (tea, coffee, feast) are voluntary tips and unlock nothing.")
+                "There are no in-app purchases.")
 FAILED = []
 
 
