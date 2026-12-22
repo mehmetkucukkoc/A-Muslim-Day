@@ -12,7 +12,7 @@ keywords 100 bytes (Arabic, Urdu, Russian and Bangla letters take 2–3 bytes ea
 | Primary category | Lifestyle (secondary: Reference) |
 | Age rating | 4+ (no objectionable content) |
 | Price | Free |
-| In-app purchases | 3 consumables: `support_tea_25`, `support_coffee_50`, `support_feast_100` (tip jar, unlock nothing) |
+| In-app purchases | None in the first release (the donation screen is turned off on iOS; products `support_tea_25`, `support_coffee_50`, `support_feast_100` can be added later) |
 | App Privacy | **Data Not Collected** (no tracking, no analytics, no accounts) |
 | Encryption | Uses only standard HTTPS (`ITSAppUsesNonExemptEncryption = NO`) |
 | Privacy policy URL | the same policy as Android, with the iOS section below added |

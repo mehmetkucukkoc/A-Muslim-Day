@@ -34,4 +34,4 @@ OUTILS
 
 10 langues : Türkçe, English, العربية, Bahasa Indonesia, Bahasa Melayu, اردو, فارسی, বাংলা, Français, Русский
 
-L’application est gratuite. Si vous le souhaitez, vous pouvez soutenir le développeur depuis l’application en lui offrant un thé, un café ou un repas ; c’est entièrement facultatif et ne débloque rien.
+L’application est entièrement gratuite, sans publicité et sans compte.

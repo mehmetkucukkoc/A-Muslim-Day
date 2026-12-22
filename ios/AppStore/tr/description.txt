@@ -34,4 +34,4 @@ ARAÇLAR
 
 10 dil: Türkçe, English, العربية, Bahasa Indonesia, Bahasa Melayu, اردو, فارسی, বাংলা, Français, Русский
 
-Uygulama ücretsizdir. Dilerseniz uygulama içinden geliştiriciye bir çay, kahve ya da yemek ısmarlayarak destek olabilirsiniz; bu tamamen isteğe bağlıdır ve hiçbir özelliği açmaz.
+Uygulama tamamen ücretsizdir; reklam yok, üyelik yok.

@@ -34,4 +34,4 @@ ALAT
 
 10 bahasa: Türkçe, English, العربية, Bahasa Indonesia, Bahasa Melayu, اردو, فارسی, বাংলা, Français, Русский
 
-Aplikasi ini percuma. Jika mahu, anda boleh menyokong pembangun dari dalam aplikasi dengan membelanjanya teh, kopi atau makanan; ini sepenuhnya pilihan dan tidak membuka sebarang ciri.
+Aplikasi ini percuma sepenuhnya, tanpa iklan dan tanpa akaun.

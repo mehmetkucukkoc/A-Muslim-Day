@@ -34,4 +34,4 @@ TOOLS
 
 10 languages: Türkçe, English, العربية, Bahasa Indonesia, Bahasa Melayu, اردو, فارسی, বাংলা, Français, Русский
 
-The app is free. If you wish, you can support the developer from inside the app by buying them a tea, a coffee or a meal; it is entirely optional and unlocks nothing.
+The app is completely free, with no ads and no account.

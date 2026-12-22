@@ -74,7 +74,9 @@ struct RootView: View {
         .environmentObject(router)
         .task {
             DonationNudge.recordActiveDay()
-            await Donations.shared.load()
+            // Donations are off on iOS for the first App Store release: with no products loaded every
+            // support entry point hides itself. shortcut: re-enable by restoring `await Donations.shared.load()`
+            // once the in-app purchases are set up in App Store Connect.
         }
     }
 
