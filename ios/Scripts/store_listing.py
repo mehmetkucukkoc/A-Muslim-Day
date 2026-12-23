@@ -18,8 +18,17 @@ SUPPORT_URL = PRIVACY_URL
 COPYRIGHT = "2026 Mehmet Küçükkoç"
 CONTACT = {"contactFirstName": "Mehmet", "contactLastName": "Kucukkoc",
            "contactPhone": "+905421422436", "contactEmail": "mhmtkckkc@icloud.com"}
-REVIEW_NOTES = ("No account or sign-in. Location permission is optional; a city can be picked by hand. "
-                "There are no in-app purchases.")
+REVIEW_NOTES = """Purpose and audience: A Muslim's Day is a free daily companion for Muslims. It plans the day around the five daily prayers: prayer times for the user's city, the sunnah and voluntary prayers around them, reminders, morning and evening adhkar, the Qur'an with recitation audio, a dhikr counter, qibla and fasting days, in 10 languages.
+
+Setup and main features: No account or sign-in. On first launch the user picks a language and either allows location or chooses a city by hand (location is optional). Today shows the day's prayers and reminders; Qur'an lists the surahs with audio; Dhikr has the counter and adhkar; Tools has qibla, calendar and more; Settings holds calculation method, madhhab, notifications and backup. No credentials or sample files needed.
+
+External services: AlAdhan API (prayer time data), Ezan Vakti / emushaf.net (Diyanet prayer times for Turkey), Al Quran Cloud (Qur'an text), EveryAyah (recitation audio), Apple Core Location and MapKit (optional location, city search). No authentication, payments, analytics, ads or AI services. No personal data is collected.
+
+Regional differences: The app works the same in all regions; only the default calculation method follows the user's country and can be changed in Settings.
+
+Regulated industry / protected material: Not a regulated industry. Qur'an text and recitations come from the public sources above, which allow free non-commercial use.
+
+In-App Purchases: None. The app is completely free, with no subscriptions, paid features or ads."""
 FAILED = []
 
 
